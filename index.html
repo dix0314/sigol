@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.11.29i";</script>
+<script>var APP_VERSION = "2026.11.29j";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -964,7 +964,7 @@
     max-width: 90%; color: #fff; border-radius: 999px; padding: 13px 22px;
     background: linear-gradient(180deg, rgba(66, 64, 80, .9), rgba(40, 38, 50, .9));      /* 위는 살짝 밝고 아래로 진해지는 바탕 */
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);                     /* 살짝 비치게 */
-    font: 400 16px var(--font-title); -webkit-text-stroke: .15px currentColor;           /* 세방고딕 얇은 글씨 + 아주 살짝 굵게 (모든 안내 같은 모양) */
+    font: 400 16px var(--font-body); letter-spacing: .1px;                               /* 에스코어드림 본문 글씨 (모든 안내 같은 모양) */
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 24px -10px rgba(20, 20, 40, .55);   /* 위쪽 가장자리에 빛 · 얇은 테 · 아래 그림자 */
     opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap;
   }

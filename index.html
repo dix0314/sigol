@@ -234,7 +234,7 @@
   }
   .mline .mtrack { position: absolute; inset: 0; will-change: transform; }
   .mline .ms {
-    position: absolute; z-index: 1; top: 14px; width: 54px; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -6px 0; padding: 6px 0;
+    position: absolute; z-index: 1; top: 18px; width: 54px; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -6px 0; padding: 6px 0;
     border: 0; background: none; color: #a99aa1; font: 600 11.5px/1 var(--font-body); letter-spacing: -.02em; -webkit-tap-highlight-color: transparent;
   }
   .mline .ms { color: var(--yc); }
@@ -243,28 +243,30 @@
      · paint-order: 획을 먼저 그리고 글자를 위에 → 획 안쪽 절반은 글자에 가려져 바깥으로 1.5px 만 보임
      · 획 두께: 3px (바깥 1.5px) / 획 색: #f1f1f4 */
   .mline .yrl {
-    position: absolute; z-index: 1; top: 2px; height: 16px; transform: translateX(-50%); pointer-events: none;
+    position: absolute; z-index: 1; top: 4px; height: 12px; transform: translateX(-50%); pointer-events: none;   /* 띠 첫 두 달 사이 가운데 (고른 달 큰 점과 안 겹치게) */
     display: flex; align-items: center;
-    font: 800 12px/1 'Exo 2', var(--font-body); font-style: normal; letter-spacing: .04em; white-space: nowrap; color: var(--yc);
-    -webkit-text-stroke: 3px #f1f1f4; paint-order: stroke fill;
+    font: 800 11px/1 'Exo 2', var(--font-body); font-style: normal; letter-spacing: .04em; white-space: nowrap; color: var(--yc);
   }
+  /* 해마다 은은한 색 띠 (2026 분홍 · 2027 라벤더 …): 그 해 달들 뒤에 깔림 · 연도 글씨는 띠 안 왼쪽 위 */
+  .mline .yb { position: absolute; z-index: 0; top: 0; bottom: 0; border-radius: 16px; background: color-mix(in srgb, var(--yc) 11%, #fff); pointer-events: none; }
   .mline .ms .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--yc); transition: transform .15s; }
   .mline .ms:active:not(:disabled) .dot { transform: scale(1.3); }
   .mline .ms.on span { opacity: 1; }
-  .mline .ms.on .dot { background: var(--yc); box-shadow: 0 0 0 4px rgba(255, 90, 122, .2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--yc) 22%, transparent); transform: scale(1.3); }   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
-  .mline .mk { position: absolute; z-index: 2; top: 0; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid var(--mkc, var(--hot)); border-bottom: 0; transition: border-color .2s; animation: mkBob 1.4s ease-in-out infinite; }   /* ▼: 가운데 고정 · 위아래로 통통 (지하철 '현재 역' 표시처럼) */
+  .mline .ms.on span { font-weight: 700; }
+  .mline .ms.on .dot { background: var(--yc); box-shadow: 0 0 0 3px rgba(255, 90, 122, .2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc) 25%, transparent); transform: scale(1.7); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
+  .mline .mk { display: none; position: absolute; z-index: 2; top: 0; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid var(--mkc, var(--hot)); border-bottom: 0; transition: border-color .2s; animation: mkBob 1.4s ease-in-out infinite; }   /* ▼: 가운데 고정 · 위아래로 통통 (지하철 '현재 역' 표시처럼) */
   @keyframes mkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
   @media (prefers-reduced-motion: reduce) { .mline .mk { animation: none; } }
   .mline .ms .dot, .mline .ms { transition: color .15s; }
   .mline .ms.off span { opacity: 1; }
   .mline .ms:disabled { cursor: default; }
-  .mline .ln { position: absolute; top: 18px; height: 2px; opacity: .45; }   /* 역 사이 선: 해마다 색 · 역끼리 이어짐 */
+  .mline .ln { position: absolute; z-index: 0; top: 22px; height: 2px; opacity: .5; }   /* 역 사이 선: 해마다 색 · 역끼리 이어짐 */
   /* 시작점(2026. 11) 앞 역 사이: 회색 점선 (탁탁 끊김) */
   .mline .ln.dash { opacity: 1; background: repeating-linear-gradient(270deg, #d6d6dd 0 4px, transparent 4px 7px); }   /* 점선: 선 4px · 빈칸 3px */
   /* 이번 달(오늘이 있는 달): 다른 달을 보고 있어도 알아보게 — 분홍 테두리 굵게 + 글자 분홍 */
   .mline .ms.now span { opacity: 1; font-weight: 700; }
   .mline .ms.now .dot { box-shadow: inset 0 0 0 3.5px var(--yc); }
-  .mline .ms.on.now .dot { box-shadow: 0 0 0 4px color-mix(in srgb, var(--yc) 30%, transparent); }
+  .mline .ms.on.now .dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc) 30%, transparent); }
   .cn-title { margin-right: auto; display: flex; align-items: baseline; gap: 5px; font: 700 20px/1 var(--font-title); color: var(--ink); }
   .cn-year { font: 700 16px/1 var(--font-num); color: var(--sub); letter-spacing: .5px; margin-right: 3px; }
   .cn-arrow { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--grey); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
@@ -1936,6 +1938,17 @@
   // n: 가운데에서 양쪽으로 몇 개 그릴지 (기본 MS_N · 여러 달을 한 번에 건너뛸 때는 그만큼 넓게)
   function mlineHtml(pg, n) {
     var h = "", mp = minPage(), N = Math.max(MS_N, n || 0);
+    // 해마다 색 띠: 시작점 이후 같은 해 달끼리 묶어서 한 띠 (띠 사이 6px 틈) + 띠 안 위쪽에 연도
+    for (var j = -N, b0 = null; j <= N + 1; j++) {
+      var q = pg + j, ok = j <= N && q >= mp, y = ok ? monthOf(q).y : null;
+      if (b0 !== null && (!ok || y !== monthOf(pg + b0).y)) {
+        var by = monthOf(pg + b0).y, bc = mlCol(pg + b0, mp), bx = b0 * MS_GAP - MS_GAP / 2 + 3;
+        h += '<i class="yb" style="--yc:' + yearCol(by) + ";left:calc(50% + " + bx + "px);width:" + ((j - b0) * MS_GAP - 6) + 'px"></i>' +
+          '<b class="yrl" style="--yc:' + bc + ";left:calc(50% + " + (j - b0 > 1 ? b0 * MS_GAP + MS_GAP / 2 : b0 * MS_GAP) + 'px)">' + by + "</b>";
+        b0 = null;
+      }
+      if (ok && b0 === null) b0 = j;
+    }
     for (var i = -N; i <= N; i++) {
       var p = pg + i, off = p < mp, mo = monthOf(p), x = i * MS_GAP, c = mlCol(p, mp);
       // 달력 시작점(2026. 11) 앞: 회색 역은 그대로, 역 사이 선만 점선으로 탁탁 끊김
@@ -1947,8 +1960,6 @@
       }
       h += '<button class="ms' + (i === 0 ? " on" : "") + (p === 0 ? " now" : "") + (off ? " off" : "") + '" data-pg="' + p + '" data-i="' + i + '" style="--yc:' + c + ";left:calc(50% + " + (x - 27) + 'px)"' + (off || !i ? " disabled" : "") + ">" +
         '<i class="dot"></i><span>' + mo.m + "월</span></button>";
-      // 1월: 앞 역(12월)과 사이 선 가운데에 연도 (시작점 앞 회색 구간은 빼고)
-      if (mo.m === 1 && !off && i > -N) h += '<b class="yrl" style="left:calc(50% + ' + (x - MS_GAP / 2) + "px);--yc:" + c + ";--yd:" + shade(c.charAt(0) === "#" ? c : yearCol(mo.y), p < 0 ? .6 : .35) + '">' + mo.y + "</b>";
     }
     return h;
   }
@@ -3277,8 +3288,8 @@
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var APP_VERSION = "2026.11.27e";
-  var UPD_NOTE = "달 줄: 해 바뀌는 곳에 연도 · 오늘 버튼 끊김 수정";
+  var APP_VERSION = "2026.11.29a";
+  var UPD_NOTE = "달 줄: 해마다 색 띠 · 업데이트 알림 고침";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -3315,17 +3326,44 @@
     this.disabled = true; this.textContent = "업데이트 중…";
     location.reload();
   });
+  // 새 버전 확인 (sw.js 를 안 고쳤어도 index.html 만 바뀌면 알아챔)
+  //  · 서버의 index.html 을 직접 받아 APP_VERSION 을 비교 → 다르면 저장본을 새 파일로 바꿔 두고 업데이트 창
+  //  · "?vc=" 요청은 서비스 워커가 저장본을 주지 않고 그대로 서버로 보냄 (sw.js)
+  function verOf(t) { var m = /APP_VERSION = "(\d[^"]*)"/.exec(t || ""); return m ? m[1] : null; }
+  var lastChk = 0;
+  function checkNew() {
+    if (!window.fetch || !window.caches || Date.now() - lastChk < 60000) return;
+    lastChk = Date.now();
+    fetch("./index.html?vc=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+      var v = verOf(t);
+      if (!v || v === APP_VERSION) return;
+      return caches.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return k.indexOf("pension-app-") === 0; }).map(function (k) {
+          return caches.open(k).then(function (c) { return c.put("./index.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } })); });
+        }));
+      }).then(forceUpdate);
+    }).catch(function () {});                                   // 오프라인: 조용히 넘어감
+  }
   if ("serviceWorker" in navigator) {
     var had = !!navigator.serviceWorker.controller, swReg = null;
-    navigator.serviceWorker.addEventListener("controllerchange", function () { if (had) forceUpdate(); });
+    // 새 서비스 워커로 바뀜: 저장본 index.html 이 지금 보고 있는 버전과 다를 때만 창 (이미 새 버전이면 또 안 띄움)
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      var first = !had; had = true;
+      if (first) return;                                         // 처음 설치: 알림 없음
+      if (!window.caches) { forceUpdate(); return; }
+      caches.match("./index.html").then(function (r) { return r ? r.text() : null; }).then(function (t) {
+        var v = verOf(t);
+        if (!v || v !== APP_VERSION) forceUpdate();
+      }, forceUpdate);
+    });
+    function ping() { if (swReg) swReg.update().catch(function () {}); checkNew(); }
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { swReg = r; }).catch(function () {});
+      setTimeout(checkNew, 3000);                                // 열자마자 한 번 확인
     });
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible" && swReg) swReg.update().catch(function () {});
-    });
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") ping(); });
     // 앱을 끄지 않고 계속 켜 둔 경우에도: 화면이 켜져 있는 동안 30분마다 새 버전 확인
-    setInterval(function () { if (document.visibilityState === "visible" && swReg) swReg.update().catch(function () {}); }, 30 * 60 * 1000);
+    setInterval(function () { if (document.visibilityState === "visible") ping(); }, 30 * 60 * 1000);
   }
 })();
 </script>

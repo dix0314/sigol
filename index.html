@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.11.29g";</script>
+<script>var APP_VERSION = "2026.11.29h";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -262,9 +262,9 @@
   .mline .ms.on .dot { background: var(--yc); box-shadow: none; transform: scale(1.6); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
   .mline .mk { display: none; position: absolute; z-index: 2; top: 0; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid var(--mkc, var(--hot)); border-bottom: 0; transition: border-color .2s; animation: mkBob 1.4s ease-in-out infinite; }   /* ▼: 가운데 고정 · 위아래로 통통 (지하철 '현재 역' 표시처럼) */
   /* 고른 달: 점에서 같은 색 동그라미가 뿅 · 뿅 퍼져 나감 (두 겹이 번갈아) */
-  .mline .ms.on .dot::before, .mline .ms.on .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--yc); z-index: -1; animation: msPing 2.3s cubic-bezier(.2, .7, .3, 1) infinite; }
-  .mline .ms.on .dot::after { animation-delay: 1.15s; }
-  @keyframes msPing { 0% { transform: scale(1); opacity: .45; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+  .mline .ms.on .dot::before, .mline .ms.on .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--yc); z-index: -1; animation: msPing 1.8s cubic-bezier(.2, .7, .3, 1) infinite; }
+  .mline .ms.on .dot::after { animation-delay: .9s; }
+  @keyframes msPing { 0% { transform: scale(1); opacity: .45; } 88%, 100% { transform: scale(2.1); opacity: 0; } }   /* 범위 2.1배 · 퍼지는 데 약 1.6초 · 쉬는 틈 짧게 */
   @media (prefers-reduced-motion: reduce) { .mline .ms.on .dot::before, .mline .ms.on .dot::after { animation: none; opacity: 0; } }
   @keyframes mkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
   @media (prefers-reduced-motion: reduce) { .mline .mk { animation: none; } }

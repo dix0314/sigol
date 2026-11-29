@@ -170,13 +170,13 @@ function webKeyName_(k) {
         if (key && r[2] === true) map[key] = { name: String(r[0]).trim() || "이름 없음", row: first + i };
       });
     }
-    cache.put("keys", JSON.stringify(map), 600);   // 10분 (새 링크를 만들면 바로 지움)
+    try { cache.put("keys", JSON.stringify(map), 600); } catch (e) {}   // 10분 (새 링크를 만들면 바로 지움) · 너무 커서 못 담아도 다음에 시트를 다시 읽으면 됨
   }
   const hit = map[k];
   if (!hit) return null;
   // 마지막 사용: 한 시간에 한 번만 적음
   if (!cache.get("used_" + k)) {
-    cache.put("used_" + k, "1", 3600);
+    try { cache.put("used_" + k, "1", 3600); } catch (e) {}
     try { SpreadsheetApp.getActiveSpreadsheet().getSheetByName(KEYS_SHEET).getRange(hit.row, KEYS_COL + 3).setValue(new Date()); } catch (e) {}
   }
   return hit.name;
@@ -192,7 +192,7 @@ function webLog_(ss, who, req, cur) {
   }
   const what = { add: "추가", edit: "수정", "delete": "삭제" }[req.mode] || req.mode;
   const b = req.mode === "delete" ? cur : req;
-  sh.appendRow([new Date(), who, what, b.text, b.come, b.go]);
+  sh.appendRow([new Date(), webSafeText_(who), what, webSafeText_(b.text), b.come, b.go]);
 }
 
 // KEYS 시트를 고치면(체크 빼기 등) 기억해 둔 열쇠 목록을 바로 지움 → 끊기가 바로 적용
@@ -245,7 +245,14 @@ function webNewInvite() {
 function webWriteRow_(sheet, row, come, t, go, text, color) {
   const rng = sheet.getRange(row, 2, 1, WEB_NCOLS);   // 서식 · 값을 한 번씩만 씀 (예전엔 칸마다 따로 5번)
   rng.setNumberFormats([["MMdd. ddd", "HH:mm", "MMdd. ddd", "0", WEB_NAME_FORMAT]]);   // B 오는 날 | C 시간 | D 가는 날 | E 색 | F 이름
-  rng.setValues([[come, t == null ? "" : webHM_(t), go, color || "", text]]);
+  rng.setValues([[come, t == null ? "" : webHM_(t), go, color || "", webSafeText_(text)]]);
+}
+
+// 이름이 = + - @ 로 시작하면 시트가 수식으로 읽지 않게 앞에 ' 를 붙임
+//  · ' 는 시트에 보이지 않고, 읽을 때(getValues)도 빠짐 → 앱에 보이는 이름 · 수정 확인은 그대로
+function webSafeText_(v) {
+  const s = v == null ? "" : String(v);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
 // 색 번호 1~6 (아니면 null)

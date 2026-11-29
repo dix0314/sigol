@@ -7,6 +7,8 @@
 <!-- ▲▲▲ -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
+<!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
+<script>var APP_VERSION = "2026.11.29c";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -242,36 +244,27 @@
   /* 해가 바뀌는 곳(12월 ↔ 1월 사이)에 연도: 선 바로 위 · 그 해 색 글자 (엑소 2) + 글자 뒤에 옅은 회색 획
      · paint-order: 획을 먼저 그리고 글자를 위에 → 획 안쪽 절반은 글자에 가려져 바깥으로 1.5px 만 보임
      · 획 두께: 3px (바깥 1.5px) / 획 색: #f1f1f4 */
-  /* 시작한 해(2026): 첫 두 달 위에 옅은 연도 글씨 */
-  .mline .yrl {
-    position: absolute; z-index: 1; top: 3px; height: 12px; transform: translateX(-50%); pointer-events: none;
-    display: flex; align-items: center; opacity: .7;
-    font: 800 11px/1 'Exo 2', var(--font-body); letter-spacing: .06em; white-space: nowrap; color: var(--yc);
-  }
-  /* 해가 바뀌는 곳(12월 │ 1월): 점선 경계 + 경계에 매달린 '2027 ›' 깃발 + 새해 쪽으로 은은한 색이 번짐 */
-  .mline .ydv { position: absolute; z-index: 1; top: 2px; bottom: 5px; width: 0; border-left: 1.5px dotted var(--yc); opacity: .75; pointer-events: none; }
-  .mline .yfl {
-    position: absolute; z-index: 2; top: 2px; height: 13px; padding: 0 5px 0 5px; border-radius: 0 7px 7px 0; pointer-events: none;
-    display: flex; align-items: center; gap: 2px;
-    background: var(--yc); color: #fff; box-shadow: 0 3px 8px -4px var(--yc);
-    font: 800 10px/1 'Exo 2', var(--font-body); letter-spacing: .05em; white-space: nowrap;
-  }
-  .mline .yfl svg { width: 7px; height: 7px; }
-  .mline .yb { position: absolute; z-index: 0; top: 0; bottom: 0; width: 170px; pointer-events: none; background: radial-gradient(170px 34px at 0 50%, color-mix(in srgb, var(--yc) 16%, transparent), transparent); }   /* 경계에서 새해 쪽으로 퍼지는 은은한 빛 */
+  /* 해가 바뀌는 곳(12월 │ 1월): 선 위에 꽂힌 깃대 + 끝이 < 로 갈라진 둥근 깃발 */
+  .mline .ydv { position: absolute; z-index: 1; top: 2px; height: 23px; width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none;
+    background: linear-gradient(var(--yc), color-mix(in srgb, var(--yc) 35%, transparent)); }   /* 깃대: 위는 진하게 → 선 쪽으로 옅게 */
+  .mline .ydv::after { content: ''; position: absolute; left: 50%; bottom: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--yc); }   /* 깃대가 꽂힌 자리: 작은 점 */
+  .mline .yfl { position: absolute; z-index: 2; top: 2px; width: 38px; height: 13px; pointer-events: none; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--yc) 35%, transparent)); }
+  .mline .yfl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .mline .yfl b { position: relative; display: block; padding-left: 5px; font: 800 9.5px/13px 'Exo 2', var(--font-body); letter-spacing: .05em; color: #fff; white-space: nowrap; }
   .mline .ms .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--yc); transition: transform .15s; }
   .mline .ms:active:not(:disabled) .dot { transform: scale(1.3); }
   .mline .ms.on span { opacity: 1; }
   .mline .ms.on span { font-weight: 700; }
-  .mline .ms.on .dot { background: var(--yc); box-shadow: 0 0 0 3px rgba(255, 90, 122, .2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc) 25%, transparent); transform: scale(1.7); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
+  .mline .ms.on .dot { background: var(--yc); box-shadow: 0 0 0 3px rgba(255, 90, 122, .2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc) 25%, transparent); transform: scale(1.6); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
   .mline .mk { display: none; position: absolute; z-index: 2; top: 0; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid var(--mkc, var(--hot)); border-bottom: 0; transition: border-color .2s; animation: mkBob 1.4s ease-in-out infinite; }   /* ▼: 가운데 고정 · 위아래로 통통 (지하철 '현재 역' 표시처럼) */
   @keyframes mkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
   @media (prefers-reduced-motion: reduce) { .mline .mk { animation: none; } }
   .mline .ms .dot, .mline .ms { transition: color .15s; }
   .mline .ms.off span { opacity: 1; }
   .mline .ms:disabled { cursor: default; }
-  .mline .ln { position: absolute; z-index: 0; top: 25px; height: 2px; opacity: .5; }   /* 역 사이 선: 해마다 색 · 역끼리 이어짐 */
+  .mline .ln { position: absolute; z-index: 0; top: 24.5px; height: 3px; opacity: .42; }   /* 역 사이 선: 조금 굵은 레일 · 해마다 색이 부드럽게 이어짐 */   /* 역 사이 선: 해마다 색 · 역끼리 이어짐 */
   /* 시작점(2026. 11) 앞 역 사이: 회색 점선 (탁탁 끊김) */
-  .mline .ln.dash { opacity: 1; background: repeating-linear-gradient(270deg, #d6d6dd 0 4px, transparent 4px 7px); }   /* 점선: 선 4px · 빈칸 3px */
+  .mline .ln.dash { opacity: 1; background: radial-gradient(circle, #d4d4db 1.25px, transparent 1.6px) 1px 50% / 6.2px 3px repeat-x; }   /* 시작점 앞: 동글동글한 점 줄 */   /* 점선: 선 4px · 빈칸 3px */
   /* 이번 달(오늘이 있는 달): 다른 달을 보고 있어도 알아보게 — 분홍 테두리 굵게 + 글자 분홍 */
   .mline .ms.now span { opacity: 1; font-weight: 700; }
   .mline .ms.now .dot { box-shadow: inset 0 0 0 3.5px var(--yc); }
@@ -1954,19 +1947,17 @@
         h += '<i class="ln dash" style="left:calc(50% + ' + (x - MS_GAP) + "px);width:" + MS_GAP + 'px"></i>';
       } else if (i > -N) {                                          // 앞 역 → 이 역 선 (해가 바뀌는 칸은 두 색이 이어짐)
         var c0 = mlCol(p - 1, mp);
-        h += '<i class="ln" style="left:calc(50% + ' + (x - MS_GAP) + "px);width:" + MS_GAP + "px;background:" + (c0 === c ? c : "linear-gradient(90deg," + c0 + " 70%," + c + " 100%)") + '"></i>';
+        h += '<i class="ln" style="left:calc(50% + ' + (x - MS_GAP) + "px);width:" + MS_GAP + "px;background:" + (c0 === c ? c : "linear-gradient(90deg," + c0 + " 30%," + c + " 70%)") + '"></i>';
       }
       h += '<button class="ms' + (i === 0 ? " on" : "") + (p === 0 ? " now" : "") + (off ? " off" : "") + '" data-pg="' + p + '" data-i="' + i + '" style="--yc:' + c + ";left:calc(50% + " + (x - 27) + 'px)"' + (off || !i ? " disabled" : "") + ">" +
         '<i class="dot"></i><span>' + mo.m + "월</span></button>";
-      // 시작한 해: 시작 달과 다음 달 사이 위에 연도 (12월에 시작하면 그 달 위)
-      if (p === mp) h += '<b class="yrl" style="--yc:' + yearCol(mo.y) + ";left:calc(50% + " + (mo.m < 12 ? x + MS_GAP / 2 : x) + 'px)">' + mo.y + "</b>";
-      // 해가 바뀌는 곳: 12월 │ 1월 사이 점선 + 깃발 + 새해 쪽 은은한 색
+      // 해가 바뀌는 곳: 12월 │ 1월 사이에 깃대 + 깃발
       if (mo.m === 1 && p - 1 >= mp && i > -N) {
         var bx = x - MS_GAP / 2;
-        h += '<i class="yb" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)"></i>' +
-          '<i class="ydv" style="--yc:' + c + ";left:calc(50% + " + (bx - .75) + 'px)"></i>' +
-          '<b class="yfl" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)">' + mo.y +
-          '<svg viewBox="0 0 8 8" aria-hidden="true"><path d="M2.5 1.2 5.5 4l-3 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b>';
+        h += '<i class="ydv" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)"></i>' +
+          '<span class="yfl" style="--yc:' + c + ";left:calc(50% + " + (bx + 1) + 'px)">' +
+          '<svg viewBox="0 0 38 13" aria-hidden="true"><path d="M2 2H35.6L30.6 6.5 35.6 11H2Z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
+          "<b>" + mo.y + "</b></span>";
       }
     }
     return h;
@@ -3291,13 +3282,12 @@
 <script>
 // =============================================================
 // 새 버전 알림 + 서비스 워커 등록
-//  · ★ 앱을 고칠 때마다: 아래 APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
+//  · ★ 앱을 고칠 때마다: 맨 위(<head>) APP_VERSION 을 바꾸고, sw.js 맨 위 CACHE 숫자도 하나 올려 주세요
 //  · 새 버전으로 처음 열면: 위에서 "새 버전으로 업데이트됐어요" 알약이 통통 내려옴 (UPD_NOTE = 바뀐 내용 한 줄)
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var APP_VERSION = "2026.11.29b";
-  var UPD_NOTE = "달 줄: 해 바뀌는 곳에 2027 깃발 · 업데이트 알림 고침";
+  var UPD_NOTE = "달 줄 새 디자인 · 업데이트 알림 더 빠르게";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -3338,19 +3328,38 @@
   //  · 서버의 index.html 을 직접 받아 APP_VERSION 을 비교 → 다르면 저장본을 새 파일로 바꿔 두고 업데이트 창
   //  · "?vc=" 요청은 서비스 워커가 저장본을 주지 않고 그대로 서버로 보냄 (sw.js)
   function verOf(t) { var m = /APP_VERSION = "(\d[^"]*)"/.exec(t || ""); return m ? m[1] : null; }
-  var lastChk = 0;
+  // 서버 파일은 앞부분만 읽음 (버전이 맨 위에 있음 → 몇 KB 만 받고 끊음) · 새 버전일 때만 전체를 받음
+  function readVer(r) {
+    if (!r.ok) return null;
+    if (!r.body || !r.body.getReader || !window.TextDecoder) return r.text().then(verOf);
+    var rd = r.body.getReader(), dec = new TextDecoder(), t = "";
+    function step() {
+      return rd.read().then(function (x) {
+        if (x.done) return verOf(t);
+        t += dec.decode(x.value, { stream: true });
+        var v = verOf(t);
+        if (v || t.length > 300000) { rd.cancel().catch(function () {}); return v; }
+        return step();
+      });
+    }
+    return step();
+  }
+  var lastChk = 0, chking = false;
   function checkNew() {
-    if (!window.fetch || !window.caches || Date.now() - lastChk < 60000) return;
-    lastChk = Date.now();
-    fetch("./index.html?vc=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
-      var v = verOf(t);
+    if (!window.fetch || !window.caches || chking || Date.now() - lastChk < 8000) return;   // 8초 안에 또 부르면 건너뜀
+    if (navigator.onLine === false) return;
+    chking = true; lastChk = Date.now();
+    fetch("./index.html?vc=" + Date.now(), { cache: "no-store" }).then(readVer).then(function (v) {
       if (!v || v === APP_VERSION) return;
-      return caches.keys().then(function (ks) {
-        return Promise.all(ks.filter(function (k) { return k.indexOf("pension-app-") === 0; }).map(function (k) {
-          return caches.open(k).then(function (c) { return c.put("./index.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } })); });
-        }));
-      }).then(forceUpdate);
-    }).catch(function () {});                                   // 오프라인: 조용히 넘어감
+      return fetch("./index.html?vc=" + Date.now() + "f", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+        if (verOf(t) !== v) return;
+        return caches.keys().then(function (ks) {
+          return Promise.all(ks.filter(function (k) { return k.indexOf("pension-app-") === 0; }).map(function (k) {
+            return caches.open(k).then(function (c) { return c.put("./index.html", new Response(t, { headers: { "Content-Type": "text/html; charset=utf-8" } })); });
+          }));
+        }).then(forceUpdate);
+      });
+    }).catch(function () {}).then(function () { chking = false; });   // 오프라인: 조용히 넘어감
   }
   if ("serviceWorker" in navigator) {
     var had = !!navigator.serviceWorker.controller, swReg = null;
@@ -3364,14 +3373,18 @@
         if (!v || v !== APP_VERSION) forceUpdate();
       }, forceUpdate);
     });
-    function ping() { if (swReg) swReg.update().catch(function () {}); checkNew(); }
+    function ping() { if (document.visibilityState === "hidden") return; if (swReg) swReg.update().catch(function () {}); checkNew(); }
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { swReg = r; }).catch(function () {});
       setTimeout(checkNew, 3000);                                // 열자마자 한 번 확인
     });
-    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") ping(); });
-    // 앱을 끄지 않고 계속 켜 둔 경우에도: 화면이 켜져 있는 동안 30분마다 새 버전 확인
-    setInterval(function () { if (document.visibilityState === "visible") ping(); }, 30 * 60 * 1000);
+    // 다른 앱 · 다른 창에 갔다 돌아올 때 바로 확인 (폰 · 브라우저마다 오는 신호가 달라서 여러 개를 같이 들음)
+    document.addEventListener("visibilitychange", ping);
+    window.addEventListener("focus", ping);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) ping(); });
+    window.addEventListener("online", ping);
+    // 앱을 끄지 않고 계속 켜 둔 경우에도: 화면이 켜져 있는 동안 5분마다 확인 (앞부분 몇 KB 만 받음)
+    setInterval(ping, 5 * 60 * 1000);
   }
 })();
 </script>

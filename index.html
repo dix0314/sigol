@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.11.29d";</script>
+<script>var APP_VERSION = "2026.11.29e";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,6 +31,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- 에스코어드림: 가장 많이 쓰는 본문(4Regular) · 굵은 글씨(6Bold) 는 페이지와 동시에 미리 받음 → 처음 열 때 글꼴이 늦게 바뀌는 깜빡임 줄임 -->
+<link rel="preload" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff" as="font" type="font/woff" crossorigin>
 <!-- 번지(달력 숫자) -->
 <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
 <!-- 엑소 2 (달 줄 연도 숫자만: 0~9 만 받음) -->
@@ -39,18 +42,17 @@
   /* 한국어: 에스코어드림 (TIMELINE 과 같은 글꼴)
      · 그대로 쓰면 다른 글꼴보다 크고 굵어 보여서: 글자 크기 93% (size-adjust) + 굵기는 한 단계 가늘게 이어 둠
        (예: 화면에서 700 = 6Bold 파일, 600 = 5Medium 파일 · 400 · 500 = 4Regular)
+     · 앱에서 쓰는 굵기만 둠: 400 · 500 · 600 · 700 · 800 (+ 900 은 ⋮ 하나뿐이라 800 과 같은 파일) → 받는 파일 최대 4개
+       (예전: 100 · 200 · 300 · 900 용 파일까지 7개 — 쓰는 곳이 없어서 뺌. 가는 굵기를 다시 쓰려면 그 줄을 되살리기)
      · 크기는 아래 size-adjust 숫자만 바꾸면 전체에 적용 (100% = 원래 크기)
      · ascent · descent-override: 이 글꼴은 한글이 글자 칸 위쪽에 붙어 있어서(폰에서 약 0.07배 위로 뜸) 위아래 가운데로 오게 맞춤
        (실제 글꼴 파일로 화면을 그려 재서 정한 값 — 일정 막대 글자가 막대 가운데에 오도록) */
-  @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-1Thin.woff') format('woff'); font-weight: 100; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
-  @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-1Thin.woff') format('woff'); font-weight: 200; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
-  @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-2ExtraLight.woff') format('woff'); font-weight: 300; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff'); font-weight: 400; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff'); font-weight: 500; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff'); font-weight: 600; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff') format('woff'); font-weight: 700; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
   @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff'); font-weight: 800; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
-  @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-8Heavy.woff') format('woff'); font-weight: 900; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
+  @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff'); font-weight: 900; font-display: swap; size-adjust: 93%; ascent-override: 100%; descent-override: 15%; line-gap-override: 0%; }
 
   /* 세방고딕 2.0 — GitHub 저장소에 같이 올린 글꼴 파일 */
   @font-face {
@@ -209,7 +211,7 @@
   .cn-tab { height: auto; padding: 0; gap: 0; white-space: nowrap; flex: none; }
   /* 2026. 11 칸: 왼쪽에 처음부터 있던 분홍 막대 + 오른쪽 구분선 (색은 영주 할매 칸과 같음) */
   .cn-tab { --tab: #ffd4df; background: #ffd4df; }                           /* 탭 바탕: 분홍 (한 단계 더 짙게) */
-  .cn-tab .ymw { position: relative; display: block; padding: 11px 10px 13px 12px; }   /* 오른쪽: 글씨 끝 바로 뒤 10px */   /* 글자가 탭 보이는 부분 위아래 가운데 (재서 맞춤) */
+  .cn-tab .ymw { position: relative; display: block; padding: 11px 7px 13px 12px; }   /* 오른쪽 여백: 12px → 7px (탭 길이는 달마다 같음) */   /* 글자가 탭 보이는 부분 위아래 가운데 (재서 맞춤) */
   .cn-tab .nm { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 0 11px 0 12px; font-size: 14px; }
   .cn-tab .ymw::before { content: ''; position: absolute; left: 0; top: 10.5px; bottom: 10.5px; width: 1.5px; border-radius: 1px; background: #dba3b4; }   /* 영주 할매 │ 2026. 11 구분선 (탭 높이 거의 전체) */   /* 영주 할매 │ 2026. 11 구분선 */
   .cn-tab .ym { overflow: visible; }
@@ -245,19 +247,19 @@
      · paint-order: 획을 먼저 그리고 글자를 위에 → 획 안쪽 절반은 글자에 가려져 바깥으로 1.5px 만 보임
      · 획 두께: 3px (바깥 1.5px) / 획 색: #f1f1f4 */
   /* 해가 바뀌는 곳(12월 │ 1월): 선 위에 꽂힌 깃대 + 끝이 < 로 갈라진 둥근 깃발 */
-  .mline .ydv { position: absolute; z-index: 3; top: 1px; height: 24px; width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none;
-    background: linear-gradient(var(--yc) 55%, color-mix(in srgb, var(--yc) 40%, transparent)); }   /* 깃대: 깃발 달린 위쪽 절반은 진하게 → 선 쪽으로 옅게 */
-  .mline .ydv::before { content: ''; position: absolute; left: 50%; top: -1.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--yc); }   /* 깃대 꼭대기: 동그란 머리 */
-  .mline .ydv::after { content: ''; position: absolute; left: 50%; bottom: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--yc); }   /* 깃대가 꽂힌 자리: 작은 점 */
-  /* 깃발: 깃대 위쪽 절반에 딱 붙어서 펄럭 (왼쪽은 깃대 뒤로 숨어서 떨어져 보이지 않음) */
+  /* 깃대: 깃발보다 앞에 · 그 해 색을 짙게 한 다른 색 · 아래 점이 선 가운데(26px)에 딱 꽂힘 */
+  .mline .ydv { position: absolute; z-index: 3; top: 1px; height: 25px; width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none; background: var(--pc); }
+  .mline .ydv::before { content: ''; position: absolute; left: 50%; top: -1.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pc); }   /* 깃대 꼭대기: 동그란 머리 */
+  .mline .ydv::after { content: ''; position: absolute; left: 50%; bottom: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--pc); }   /* 깃대가 꽂힌 자리: 선 가운데 */
+  /* 깃발: 깃대 오른쪽에만 (깃대 왼쪽으로 삐져나오지 않음) · 끝은 < 로 파인 둥근 모양 */
   .mline .yfl { position: absolute; z-index: 2; top: 2px; width: 31px; height: 12px; pointer-events: none; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--yc) 35%, transparent)); }
   .mline .yfl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .mline .yfl b { position: relative; display: block; padding-left: 4px; font: 800 9px/12px 'Exo 2', var(--font-body); letter-spacing: .04em; color: #fff; white-space: nowrap; }
+  .mline .yfl b { position: relative; display: block; padding-left: 2.5px; font: 800 9px/12px 'Exo 2', var(--font-body); letter-spacing: .04em; color: #fff; white-space: nowrap; }
   .mline .ms .dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--yc); transition: transform .15s; }
   .mline .ms:active:not(:disabled) .dot { transform: scale(1.3); }
   .mline .ms.on span { opacity: 1; }
   .mline .ms.on span { font-weight: 700; }
-  .mline .ms.on .dot { background: var(--yc); box-shadow: 0 0 0 3px rgba(255, 90, 122, .2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc) 25%, transparent); transform: scale(1.6); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
+  .mline .ms.on .dot { background: var(--yc); box-shadow: none; transform: scale(1.6); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */   /* 고른 달: 꽉 찬 점 + 은은한 같은 색 번짐 */
   .mline .mk { display: none; position: absolute; z-index: 2; top: 0; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid var(--mkc, var(--hot)); border-bottom: 0; transition: border-color .2s; animation: mkBob 1.4s ease-in-out infinite; }   /* ▼: 가운데 고정 · 위아래로 통통 (지하철 '현재 역' 표시처럼) */
   /* 고른 달: 점에서 같은 색 동그라미가 뿅 · 뿅 퍼져 나감 (두 겹이 번갈아) */
   .mline .ms.on .dot::before, .mline .ms.on .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--yc); z-index: -1; animation: msPing 1.8s cubic-bezier(.2, .7, .3, 1) infinite; }
@@ -275,7 +277,7 @@
   /* 이번 달(오늘이 있는 달): 다른 달을 보고 있어도 알아보게 — 분홍 테두리 굵게 + 글자 분홍 */
   .mline .ms.now span { opacity: 1; font-weight: 700; }
   .mline .ms.now .dot { box-shadow: inset 0 0 0 3.5px var(--yc); }
-  .mline .ms.on.now .dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--yc) 30%, transparent); }
+  .mline .ms.on.now .dot { box-shadow: none; }
   .cn-title { margin-right: auto; display: flex; align-items: baseline; gap: 5px; font: 700 20px/1 var(--font-title); color: var(--ink); }
   .cn-year { font: 700 16px/1 var(--font-num); color: var(--sub); letter-spacing: .5px; margin-right: 3px; }
   .cn-arrow { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--grey); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
@@ -1558,7 +1560,7 @@
   // 글자 하나 = 획 여러 개 (가로 w, 세로 100 칸 기준 중심선). 획 순서 = 그어지는 순서
   var HD_GLYPHS = {
     "0": [60, ["M30 14C16 14 10 30 10 50C10 70 16 86 30 86", "M30 86C44 86 50 70 50 50C50 30 44 14 30 14"]],
-    "1": [37, ["M10 26L26 14", "M26 14L26 86"]],   // 폭: 세로획 바로 뒤까지만 (예전 44 → 11 사이가 너무 벌어져 보였음)
+    "1": [60, ["M22 26L38 14", "M38 14L38 86"]],   // 다른 숫자와 같은 폭(60) · 가운데 정렬 → 11 · 12 · 01 어느 달이든 글자 자리가 같아서 커졌다 줄었다 하지 않음
     "2": [60, ["M12 32C12 20 20 14 30 14C40 14 48 20 48 31C48 44 36 54 12 86", "M12 86L49 86"]],
     "3": [60, ["M12 14L46 14", "M46 14L25 42", "M25 42C42 41 49 52 49 63C49 77 40 86 29 86C21 86 15 82 11 76"]],
     "4": [60, ["M37 14L10 62", "M10 62L50 62", "M38 38L38 86"]],
@@ -1722,11 +1724,16 @@
       : { h: YM_H, draw: a.draw, t: a.t, d0: 0, anim: a.mask, uniform: YM_FLIP_MS }).svg;                // 넘길 때: 바뀐 글자 동시에
   }
 
-  // 2026. 11 칸 폭: 지금 보는 달 글씨의 실제 획 끝까지 (예전: 1~12월 중 가장 넓은 폭 → 11월처럼 좁은 달은 뒤가 비어 보였음)
+  // 2026. 11 칸 폭: 그 해 1~12월 중 가장 넓은 글자 폭으로 고정 (11 → 12 로 바뀌어도 탭 길이가 그대로)
   var ymW = {}, YM_H = 16;                                            // 2026. 11 글씨 높이 (YM_O · ymTitle 도 이 값)
   function ymMaxW() {
-    var t = ymText(state.page);
-    return ymW[t] || (ymW[t] = Math.ceil(heroDateSvg(t, { h: YM_H }).ink));   // 글씨 뒤 빈 곳은 빼고 실제 획 끝까지
+    var y = monthOf(state.page).y;
+    if (ymW[y]) return ymW[y];
+    var w = 0;
+    for (var m = 1; m <= 12; m++) {
+      w = Math.max(w, heroDateSvg(y + ". " + pad(m), { h: YM_H }).ink);   // 글씨 뒤 빈 곳은 빼고 실제 획 끝까지
+    }
+    return (ymW[y] = Math.ceil(w));
   }
 
   // ---------- 화면 ----------
@@ -1956,9 +1963,9 @@
       // 해가 바뀌는 곳: 12월 │ 1월 사이에 깃대 + 깃발
       if (mo.m === 1 && p - 1 >= mp && i > -N) {
         var bx = x - MS_GAP / 4;                                    // 12월 → 1월 사이 75% 자리
-        h += '<i class="ydv" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)"></i>' +
+        h += '<i class="ydv" style="--pc:' + shade(yearCol(mo.y), p < 0 ? .55 : .32) + ";left:calc(50% + " + bx + 'px)"></i>' +
           '<span class="yfl" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)">' +
-          '<svg viewBox="0 0 31 12" aria-hidden="true"><path d="M-1 2H29L24.6 6 29 10H-1Z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
+          '<svg viewBox="0 0 31 12" aria-hidden="true"><path d="M1 2H29L24.6 6 29 10H1Z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
           "<b>" + mo.y + "</b></span>";
       }
     }
@@ -3289,7 +3296,7 @@
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var UPD_NOTE = "깃발 · 고른 달 효과 · 제목 숫자 간격 다듬음";
+  var UPD_NOTE = "깃발 · 제목 · 글꼴 다듬음";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

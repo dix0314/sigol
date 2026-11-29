@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.11.29e";</script>
+<script>var APP_VERSION = "2026.11.29f";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -211,7 +211,7 @@
   .cn-tab { height: auto; padding: 0; gap: 0; white-space: nowrap; flex: none; }
   /* 2026. 11 칸: 왼쪽에 처음부터 있던 분홍 막대 + 오른쪽 구분선 (색은 영주 할매 칸과 같음) */
   .cn-tab { --tab: #ffd4df; background: #ffd4df; }                           /* 탭 바탕: 분홍 (한 단계 더 짙게) */
-  .cn-tab .ymw { position: relative; display: block; padding: 11px 7px 13px 12px; }   /* 오른쪽 여백: 12px → 7px (탭 길이는 달마다 같음) */   /* 글자가 탭 보이는 부분 위아래 가운데 (재서 맞춤) */
+  .cn-tab .ymw { position: relative; display: block; padding: 11px 12px 13px 12px; }   /* 오른쪽 12px = 나무 왼쪽 여백(.nm 12px)과 같게 */   /* 글자가 탭 보이는 부분 위아래 가운데 (재서 맞춤) */
   .cn-tab .nm { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 0 11px 0 12px; font-size: 14px; }
   .cn-tab .ymw::before { content: ''; position: absolute; left: 0; top: 10.5px; bottom: 10.5px; width: 1.5px; border-radius: 1px; background: #dba3b4; }   /* 영주 할매 │ 2026. 11 구분선 (탭 높이 거의 전체) */   /* 영주 할매 │ 2026. 11 구분선 */
   .cn-tab .ym { overflow: visible; }
@@ -250,11 +250,11 @@
   /* 깃대: 깃발보다 앞에 · 그 해 색을 짙게 한 다른 색 · 아래 점이 선 가운데(26px)에 딱 꽂힘 */
   .mline .ydv { position: absolute; z-index: 3; top: 1px; height: 25px; width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none; background: var(--pc); }
   .mline .ydv::before { content: ''; position: absolute; left: 50%; top: -1.5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pc); }   /* 깃대 꼭대기: 동그란 머리 */
-  .mline .ydv::after { content: ''; position: absolute; left: 50%; bottom: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--pc); }   /* 깃대가 꽂힌 자리: 선 가운데 */
+  .mline .ydv::after { content: ''; position: absolute; left: 50%; bottom: -2.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 1px; background: var(--pc); }   /* 깃대가 꽂힌 자리: 작은 네모 · 선 가운데 */
   /* 깃발: 깃대 오른쪽에만 (깃대 왼쪽으로 삐져나오지 않음) · 끝은 < 로 파인 둥근 모양 */
-  .mline .yfl { position: absolute; z-index: 2; top: 2px; width: 31px; height: 12px; pointer-events: none; filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--yc) 35%, transparent)); }
+  .mline .yfl { position: absolute; z-index: 2; top: 2px; width: 31px; height: 12px; pointer-events: none; clip-path: inset(-6px -6px -6px 0); filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--yc) 35%, transparent)); }
   .mline .yfl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .mline .yfl b { position: relative; display: block; padding-left: 2.5px; font: 800 9px/12px 'Exo 2', var(--font-body); letter-spacing: .04em; color: #fff; white-space: nowrap; }
+  .mline .yfl b { position: relative; display: block; padding-left: 4px; font: 800 9px/12px 'Exo 2', var(--font-body); letter-spacing: .04em; color: #fff; white-space: nowrap; }
   .mline .ms .dot { position: relative; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--yc); transition: transform .15s; }
   .mline .ms:active:not(:disabled) .dot { transform: scale(1.3); }
   .mline .ms.on span { opacity: 1; }
@@ -1560,7 +1560,7 @@
   // 글자 하나 = 획 여러 개 (가로 w, 세로 100 칸 기준 중심선). 획 순서 = 그어지는 순서
   var HD_GLYPHS = {
     "0": [60, ["M30 14C16 14 10 30 10 50C10 70 16 86 30 86", "M30 86C44 86 50 70 50 50C50 30 44 14 30 14"]],
-    "1": [60, ["M22 26L38 14", "M38 14L38 86"]],   // 다른 숫자와 같은 폭(60) · 가운데 정렬 → 11 · 12 · 01 어느 달이든 글자 자리가 같아서 커졌다 줄었다 하지 않음
+    "1": [44, ["M10 26L26 14", "M26 14L26 86"]],
     "2": [60, ["M12 32C12 20 20 14 30 14C40 14 48 20 48 31C48 44 36 54 12 86", "M12 86L49 86"]],
     "3": [60, ["M12 14L46 14", "M46 14L25 42", "M25 42C42 41 49 52 49 63C49 77 40 86 29 86C21 86 15 82 11 76"]],
     "4": [60, ["M37 14L10 62", "M10 62L50 62", "M38 38L38 86"]],
@@ -1965,7 +1965,7 @@
         var bx = x - MS_GAP / 4;                                    // 12월 → 1월 사이 75% 자리
         h += '<i class="ydv" style="--pc:' + shade(yearCol(mo.y), p < 0 ? .55 : .32) + ";left:calc(50% + " + bx + 'px)"></i>' +
           '<span class="yfl" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)">' +
-          '<svg viewBox="0 0 31 12" aria-hidden="true"><path d="M1 2H29L24.6 6 29 10H1Z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
+          '<svg viewBox="0 0 31 12" aria-hidden="true"><rect x="0" y="0" width="8" height="12" fill="' + c + '"/><path d="M6 2H29L24.6 6 29 10H6Z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
           "<b>" + mo.y + "</b></span>";
       }
     }

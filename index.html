@@ -8,9 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01";</script>
+<script>var APP_VERSION = "2026.12.01.2";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fffaf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="영주 할매">
@@ -1024,6 +1024,305 @@
   @media (prefers-reduced-motion: reduce) { #arrow { animation: none; } }
   #gate { font-family: var(--font-body); color: var(--ink); }
   #gate .steps b { color: var(--ink); }
+
+  /* =============================================================
+     🌳 숲속 나무집 테마 (디자인만 덮어씀)
+     · 색 · 그라데이션 · 그림자 · 질감만 바꿈 → 크기 · 여백 · 배치 · 글꼴 · 움직임(기능)은 위 코드 그대로
+     · 느낌: 나무 · 꿀빛 금테 · 딸기 빨강 · 새싹 초록 + 말랑한 3D 버튼 (요즘 캐주얼 게임 UI)
+     · 이 블록을 통째로 지우면 예전 분홍 디자인으로 돌아감 (JS 안 색 3곳 HD_COL · YEAR_COL · 예약 버튼 아이콘 색은 따로)
+     ============================================================= */
+  :root {
+    --hot: #ff6150;          /* 딸기 빨강 (주 색) */
+    --hot-dk: #d9422f;       /* 짙은 딸기 (가는 날 등) */
+    --pink: #f9a48f;
+    --soft: #fff1e0;         /* 아주 옅은 살구 */
+    --rose: #c2452c;         /* 강조 글자 */
+    --navy: #5a3a1f;
+    --dotline: #f0b98a;
+    --ink: #3b2a1c;          /* 짙은 나무색 글자 */
+    --sub: #a8957f;
+    --line: #f1e6d3;
+    --grey: #f5eddf;         /* 회색 대신 따뜻한 크림 */
+    --leaf: #5cae3e; --leaf-dk: #3f8c2a; --leaf-lt: #eaf6dc;
+    --honey: #ffcf4d; --honey-dk: #e6a325;
+    --wood: #8a5a33; --wood-dk: #5e3a1e;
+    --cream: #fffaf0;
+    --edge: rgba(120, 72, 28, .16);                  /* 3D 버튼 아래 두께 */
+    --shadow-warm: 0 4px 10px -4px rgba(110, 66, 24, .22), 0 1px 2px rgba(110, 66, 24, .08);
+  }
+
+  /* ---------- 바탕: 크림 + 은은한 숲빛 (화면에 고정 · 배치와 상관없음) ---------- */
+  html { background: var(--cream); }
+  body { background: transparent; }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(120% 60% at -10% -10%, rgba(140, 205, 110, .28), transparent 60%),
+      radial-gradient(90% 50% at 110% 0%, rgba(255, 207, 77, .26), transparent 62%),
+      radial-gradient(80% 50% at 50% 115%, rgba(255, 140, 110, .14), transparent 65%),
+      var(--cream);
+  }
+
+  /* ---------- 위 탭 [🌳 영주 할매 │ 2026. 12]: 꿀빛 나무 명패 ---------- */
+  .cn-tab {
+    --tab: #f8c662;
+    color: var(--wood-dk); border-color: #e0a447;
+    background:
+      repeating-linear-gradient(176deg, rgba(160, 96, 30, .05) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, #ffe39a 0%, #f8c662 100%);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .65), inset 0 -2px 0 rgba(190, 120, 40, .18);
+  }
+  .cn-tab::after {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f8c662'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e0a447'/%3E%3C/svg%3E") no-repeat;
+  }
+  .cn-tab .nm svg { color: var(--leaf-dk); filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
+  .cn-tab .nm span { text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
+  .cn-tab .ymw::before { background: #d39a3f; box-shadow: 1px 0 0 rgba(255, 255, 255, .5); }
+
+  /* 새로고침 · 동기화 시각 */
+  .ibtn, .calnav .ibtn {
+    background: linear-gradient(180deg, #fffdf7, #f6ebd6); color: var(--wood);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge), 0 3px 8px -4px rgba(110, 66, 24, .35);
+  }
+  .ibtn:active { box-shadow: inset 0 1px 2px rgba(110, 66, 24, .2); }
+  .status { color: var(--sub); }
+  .status .ok { color: var(--leaf); }
+  .status .dots i { background: var(--hot); }
+
+  /* ---------- 달력: 흰 종이 + 꿀빛 테 + 따뜻한 그림자 ---------- */
+  .cal {
+    border-color: #ebd3a8; border-radius: 8px;
+    box-shadow: 0 10px 24px -14px rgba(120, 72, 28, .35), 0 2px 4px -1px rgba(120, 72, 28, .1);
+  }
+  .cal-page::after { background: #ebd3a8; }
+  .cal > .cal-head {
+    background: linear-gradient(180deg, #fffaf0 0%, #fff0d2 100%);
+    box-shadow: inset 0 -1px 0 #f1dcb4, inset 0 1px 0 #fff;
+  }
+  .cal > .cal-head span { color: var(--wood-dk); }
+  .cal > .cal-head .sun, .cal-head .sun { color: #e5432f; }
+  .cday + .cday { box-shadow: inset 1px 0 0 #f5eee2; }
+  .cday.past { background: #faf6ee; }
+  .cday.past { --cbg: #faf6ee; }
+  .cday.sel { background: #fff4dc; --cbg: #fff4dc; }
+  .cday.sun .cnum { color: #e5432f; }
+  .cday.past .cnum { color: #cfc6b8; }
+  .cday.out .cnum { color: #ddd5c8; }
+  .cday.out.sun .cnum { color: #f5c0b2; }
+  .cday.past.sel { background: #ece5d8; --cbg: #ece5d8; }
+  .cday.past.sel .cnum { color: #5a4a3a; }
+  .cday.past.sel .cnum::after { background: #5a4a3a; }
+  /* 오늘: 게임 스테이지 배지처럼 — 반짝이는 딸기 동그라미 + 꿀빛 금테 */
+  .cday.today .cnum {
+    --cbg: #ff6150; color: #fff;
+    background: radial-gradient(circle at 35% 28%, #ffb199 0%, #ff6a55 45%, #e2412e 100%);
+    box-shadow: 0 0 0 2px #ffd25e, 0 0 0 3px rgba(200, 128, 30, .35), 0 3px 6px -1px rgba(217, 66, 47, .55);
+    text-shadow: 0 1px 0 rgba(150, 30, 10, .35);
+  }
+  .cday.sel .cnum::after { background: linear-gradient(90deg, var(--honey-dk), var(--hot)); }
+  .cmon { color: var(--rose); }
+  .cday.past .cmon, .cday.out .cmon { color: #a89a88; }
+
+  /* 일정 막대: 각 색은 그대로 + 위쪽에 젤리 같은 윤기 */
+  .bar {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 70%);
+    box-shadow: 0 1px 2px rgba(110, 66, 24, .1);
+  }
+
+  /* ---------- 아래 [↩ 오늘] 탭 (위 명패와 같은 나무) + 달 줄 ---------- */
+  .cb-today {
+    color: var(--wood-dk); border-color: #e0a447;
+    background:
+      repeating-linear-gradient(176deg, rgba(160, 96, 30, .05) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, #f8c662 0%, #ffe39a 100%);
+    box-shadow: inset 0 -1.5px 0 rgba(255, 255, 255, .5);
+  }
+  .cb-today::after {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f8c662'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e0a447'/%3E%3C/svg%3E") no-repeat;
+  }
+  .cb-today:active { background: linear-gradient(180deg, #efb54a, #f8d27e); }
+  .cb-today.hid { background: #f5efe4; color: #d3c8b8; border-color: #ebe1d0; box-shadow: none; }
+  .cb-today.hid::after {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f5efe4'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23ebe1d0'/%3E%3C/svg%3E") no-repeat;
+  }
+  .mline .ms .dot { box-shadow: inset 0 0 0 2px var(--yc), 0 1px 2px rgba(110, 66, 24, .15); }
+  .mline .ms.now .dot { box-shadow: inset 0 0 0 3.5px var(--yc), 0 1px 2px rgba(110, 66, 24, .15); }
+  .mline .ms.on .dot { box-shadow: 0 0 0 1.5px #fff, 0 2px 4px -1px color-mix(in srgb, var(--yc) 70%, transparent); }
+  .mline .ln.dash { background: radial-gradient(circle, #dccfbd 1.25px, transparent 1.6px) 1px 50% / 6.2px 3px repeat-x; }
+
+  /* ---------- 목록 [12월 1일 | 전체 예약]: 새싹 초록 젤리 버튼 ---------- */
+  .segb {
+    background: linear-gradient(180deg, #fbf5ea, #f2e7d4); color: #a38d72;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge);
+  }
+  .segb.on {
+    background: linear-gradient(180deg, #8fd36a 0%, #5cae3e 55%, #4a9a30 100%); color: #fff;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(40, 100, 20, .35), 0 6px 12px -7px rgba(63, 140, 42, .9);
+    text-shadow: 0 1px 0 rgba(30, 80, 15, .35);
+  }
+  .segb.on .cnt { background: #fff; color: var(--leaf-dk); text-shadow: none; }
+  .segb:not(.on) .cnt { background: #fffdf8; color: #8a755c; box-shadow: inset 0 0 0 1px #e8dcc6; }
+  .segb:active { transform: translateY(1px); }
+
+  /* ---------- 예약 카드: 색은 그대로 + 윤기 · 따뜻한 그림자 ---------- */
+  .bk {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 55%);
+    box-shadow: 0 6px 14px -8px rgba(110, 66, 24, .32), 0 1px 2px rgba(110, 66, 24, .08), inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  .bk.done { box-shadow: 0 3px 8px -5px rgba(110, 66, 24, .2), 0 1px 2px rgba(110, 66, 24, .05); }
+  .bk-name { color: var(--ink); }
+  .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
+  .bk-dates .lab { color: #ab9a85; }
+  .bk-dates .val .dw, .pk-f .pk-v .dw { color: #6e5a47; }
+  .bk-dates .tm { color: #e2503c; }
+  .bk-dates .tm.none, .pk-f .pk-v.none { color: #bdb1a2; }
+  .st { background: #ffe6dc; color: #d9422f; }
+  .st.come {
+    background: linear-gradient(180deg, #ff8a6c, #f2493a); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 5px -2px rgba(217, 66, 47, .6);
+  }
+  .st.go {
+    background: linear-gradient(180deg, #e85a3f, #c23a26); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 5px -2px rgba(194, 58, 38, .6);
+  }
+  .st.stay { background: linear-gradient(180deg, #f6eedf, #ebdfca); color: #6e5640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .st.done { background: #efe9df; color: #8f8273; }
+  .empty { border-color: #e6d3b4; background: rgba(255, 255, 255, .55); }
+
+  /* ---------- 예약하기 동그란 버튼: 반짝이는 딸기 + 꿀빛 금테 ---------- */
+  .addbtn {
+    background: radial-gradient(circle at 34% 26%, #ffb099 0%, #ff6a55 42%, #e2412e 100%);
+    box-shadow: 0 0 0 3px #ffd25e, 0 0 0 4.5px rgba(200, 128, 30, .35), 0 10px 20px -6px rgba(217, 66, 47, .7), inset 0 -3px 0 rgba(140, 30, 10, .22), inset 0 2px 0 rgba(255, 255, 255, .35);
+  }
+
+  /* ---------- 아래에서 올라오는 창 ---------- */
+  .sheetbg { background: rgba(48, 30, 12, .42); }
+  .popbg { background: rgba(48, 30, 12, .36); }
+  .sheet { background: linear-gradient(180deg, #fffcf5 0%, #fff8ec 100%); box-shadow: 0 -10px 30px -12px rgba(80, 48, 16, .35), inset 0 1px 0 #fff; }
+  #sheetbg h3::before, #actbg h3::before, #updbg h3::before, .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--hot)); }
+  .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--pa)); }
+  #actbg .sheet.delmode h3::before { background: #e0344f; }
+  .sheet h3, .pop-t { color: var(--ink); }
+  .acx { color: #ad9c87; }
+  .acx:active { background: rgba(110, 66, 24, .08); }
+  .acnote { color: #907f6c; }
+  .acnote b { color: var(--wood-dk); }
+  .flab { color: var(--sub); }
+  #edTitle .tti { color: #bfb1a0; }
+
+  /* 입력 칸 · 일정 칸 */
+  .sheet input[type=text], .frow input {
+    border-color: #eadcc5; background: #fffefb;
+    box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .07);
+  }
+  .frow input::placeholder { color: #cfc3b2; }
+  .frow input:disabled { background: var(--grey); color: #c9bdad; }
+  #sheetbg .frow, .pk-f { --g1: #ff6150; --g2: #ffcf4d; --g3: #7cc35a; }
+  .pk-f[data-pf="go"].on { --g1: #d9422f; --g2: #ffb347; --g3: #5cae3e; }
+  .pk-pair, .pk-go { background: linear-gradient(180deg, #f8f0e1, #f2e7d3); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 72, 28, .08); }
+  .pk-pair .pk-f + .pk-f::before { background: #e3d5bd; }
+  .pk-arrow { color: #cdbfa9; }
+  .pk-f .pk-l { color: var(--sub); }
+  .pk-f .pk-v.tm { color: #e2503c; }
+  .pk-f.on { background: #fff; box-shadow: 0 3px 8px -4px rgba(110, 66, 24, .3); }
+  .pk-f[data-pf="go"].on .pk-l { color: var(--hot-dk); }
+
+  /* 1박 ~ 5박 */
+  .nslide { background: #f3ead9; box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .14), inset 0 -1px 0 rgba(255, 255, 255, .85); }
+  .ns-fill { background: linear-gradient(90deg, rgba(255, 207, 77, .12), rgba(255, 140, 90, .22)); }
+  .ns-stop { color: #b3a28c; }
+  .ns-stop.in { color: #d98a5e; }
+  .ns-thumb {
+    background: linear-gradient(180deg, #ffffff, #fff6e6);
+    box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .35), 0 3px 7px -2px rgba(110, 66, 24, .3);
+  }
+  .nslide.drag .ns-thumb { box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .45), 0 6px 12px -3px rgba(110, 66, 24, .35); }
+
+  /* 색 고르기: 고른 색은 살짝 더 또렷하게 */
+  .sw.sel svg { filter: drop-shadow(0 3px 4px rgba(90, 50, 15, .28)); }
+
+  /* ---------- 3D 젤리 버튼 (저장 · 취소 · 삭제하기 · 수정하기 · 확인) ---------- */
+  .b-save {
+    background: linear-gradient(180deg, #ff8a6c 0%, #ff6150 50%, #ec4a37 100%); color: #fff;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -3.5px 0 rgba(150, 35, 15, .25), 0 8px 16px -10px rgba(217, 66, 47, .9);
+    text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
+  }
+  .pop .b-save { background: linear-gradient(180deg, color-mix(in srgb, var(--pa) 72%, #ffd0a0) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 88%, #6b1a08) 100%); }
+  .b-cancel, #actbg .b-cancel {
+    background: linear-gradient(180deg, #fdf7ec 0%, #f2e7d4 100%); color: var(--ink);
+    box-shadow: inset 0 1.5px 0 #fff, inset 0 -3px 0 var(--edge), 0 6px 12px -10px rgba(110, 66, 24, .6);
+  }
+  .b-del {
+    background: linear-gradient(180deg, #ffffff, #fff4ee); color: var(--rose);
+    box-shadow: inset 0 0 0 1.5px #f2b4a3, inset 0 -3px 0 rgba(194, 69, 44, .12);
+  }
+  .b-save:active, .b-cancel:active, .b-del:active { transform: translateY(1.5px); }
+  .b-save:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1.5px 0 rgba(150, 35, 15, .25); }
+  .b-cancel:active { box-shadow: inset 0 1px 0 #fff, inset 0 -1.5px 0 var(--edge); }
+  .actions button:disabled { box-shadow: none; text-shadow: none; transform: none; }
+  .chip { background: linear-gradient(180deg, #faf3e6, #f0e4cf); color: #7d6850; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 var(--edge); }
+  .chip.sel { background: linear-gradient(180deg, #ff8a6c, #ec4a37); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(150, 35, 15, .25); }
+
+  /* ---------- 날짜 · 시간 고르는 창 ---------- */
+  .popbg { --pa: var(--hot); --pa-soft: #fff0e2; --pa-head: #fff3de; --pa-dim: #f7b4a0; --pa-sh: rgba(255, 97, 80, .5); }
+  .popbg[data-w="go"] { --pa: #d9422f; --pa-soft: #fde5da; --pa-head: #fde9dd; --pa-dim: #e9a28e; --pa-sh: rgba(217, 66, 47, .45); }
+  .pop { background: linear-gradient(180deg, #fffcf5, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .18), 0 24px 48px -16px rgba(70, 40, 12, .45); }
+  .popbg .pk-cal .cal-head { background: linear-gradient(180deg, #fffaf0, var(--pa-head)); }
+  .pk-cal { border-color: #eedfc6; background: #fff; }
+  .pk-cal .cal-head span { color: var(--wood-dk); }
+  .pk-cal .cal-head .sun, .pd.sun .pn { color: #e5432f; }
+  .pk-track > .pk-grid::after { background: #f1e6d3; }
+  .popbg[data-w="come"] .pk-cal { --bg: #fff6ee; }
+  .popbg[data-w="come"] .pd.e:not(.s) .pn { --cbg: #fde6dc; background: #fde6dc; }
+  .popbg .pd.today .pn { color: #f39a85; }
+  .popbg .pd.today:disabled .pn { color: #f6c6b8; }
+  .popbg[data-w="come"] .pd.s .pn, .popbg[data-w="go"] .pd.e .pn {
+    background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--pa) 55%, #fff) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 85%, #5a1406) 100%);
+    box-shadow: 0 0 0 2px #ffd25e, 0 3px 8px -3px var(--pa-sh);
+  }
+  .pd:disabled .pn { color: #dbd2c5; }
+  .wheel .wsel { background: linear-gradient(180deg, #fff3df, #ffe9cf); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .25); }
+  .wi { color: #cbbfae; }
+  .wi.on, .wsep { color: #e2503c; }
+  .pk-hint { color: #cbbfae; }
+  #edNoTime { background: #efe6d6; color: #86725b; box-shadow: inset 0 1px 2.5px rgba(110, 66, 24, .2), inset 0 -1px 0 rgba(255, 255, 255, .6); }
+  #edNoTime.sel { background: linear-gradient(180deg, #fff3e8, #ffe3d4); color: #e2503c;
+    box-shadow: 0 2px 6px -1px rgba(255, 97, 80, .4), 0 1px 1.5px rgba(194, 58, 38, .16), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 97, 80, .12); }
+
+  /* ---------- 알림 · 업데이트 ---------- */
+  .toast {
+    background: linear-gradient(180deg, rgba(92, 62, 36, .92), rgba(58, 36, 18, .92));
+    box-shadow: inset 0 1px 0 rgba(255, 220, 150, .28), inset 0 0 0 1px rgba(255, 210, 94, .18), 0 10px 24px -10px rgba(50, 28, 8, .6);
+  }
+  .upd { background: linear-gradient(180deg, #fffdf7, #fff6e6); box-shadow: 0 10px 24px -12px rgba(110, 66, 24, .4), 0 0 0 1px #eedab6; }
+  .upd .ui, .updmsg .ui { color: var(--leaf-dk); }
+  .upd small, .updmsg small { color: #93826e; }
+  .updmsg { background: linear-gradient(180deg, #fff4df, #ffedd0); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .22); }
+  .updmsg .ui { box-shadow: 0 0 0 2px #ffd25e, 0 3px 6px -2px rgba(110, 66, 24, .3); }
+
+  /* 넓은 화면 손잡이 */
+  html.wide .mvh { color: #cdb99c; }
+  .mvh .grip { background: #e6d6bd; }
+  @media (hover: hover) { html.wide .mvh:hover .grip { background: #f3b98a; } }
+
+  /* ---------- 설치 안내 화면 ---------- */
+  #gate { background:
+      radial-gradient(120% 50% at 0% 0%, rgba(140, 205, 110, .3), transparent 60%),
+      radial-gradient(90% 45% at 100% 0%, rgba(255, 207, 77, .3), transparent 62%),
+      var(--cream); }
+  #gate .logo { box-shadow: 0 0 0 4px #ffd25e, 0 14px 28px -12px rgba(150, 80, 20, .55); }
+  #gate .msg { color: #6b5a48; }
+  #gate .btn.main {
+    background: linear-gradient(180deg, #ff8a6c 0%, #ff6150 50%, #ec4a37 100%);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(150, 35, 15, .25), 0 12px 22px -10px rgba(217, 66, 47, .85);
+    text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
+  }
+  #gate .btn.sub { background: linear-gradient(180deg, #fdf7ec, #f2e7d4); box-shadow: inset 0 2px 0 #fff, inset 0 -3.5px 0 var(--edge); }
+  #gate .steps li { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px #f0e0c4, 0 4px 10px -8px rgba(110, 66, 24, .4); }
+  #gate .steps .no {
+    background: radial-gradient(circle at 35% 28%, #ffb099 0%, #ff6a55 45%, #e2412e 100%);
+    box-shadow: 0 0 0 2.5px #ffd25e, 0 3px 6px -2px rgba(217, 66, 47, .5);
+  }
 </style>
 </head>
 <body>
@@ -1033,7 +1332,7 @@
   <!-- 넓은 화면: 앱 옆 빈 곳의 손잡이 (누르면 앱이 그쪽으로 옮겨감) -->
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
   <button class="mvh r" id="mvR" aria-label="앱을 오른쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="8.5" height="14" rx="2.2"/><path d="M5 13.2h1.5"/><path d="M13 9h7.2M17.4 6.2L20.2 9l-2.8 2.8"/></svg></button>
-  <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path d="M19 15v7M15.5 18.5h7" stroke="#ff5a7a" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
+  <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path d="M19 15v7M15.5 18.5h7" stroke="#f0503d" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
 
   <!-- 예약을 눌렀을 때: 메인 화면과 똑같은 예약 카드 + 버튼 2개 / 삭제하기 → 창이 늘어나며 확인 모드 -->
   <div class="sheetbg" id="actbg">
@@ -1623,7 +1922,7 @@
     return [mn, mx];
   }
   // 색: [획 시작(접힌 면, 밝게), 획 본색, 가운데 점(·)]
-  var HD_COL = { mag: ["#7a3a5c", "#2e0e1f", "#ff5a7a"], red: ["#c0485a", "#7a0b1d", "#ff5a7a"] };   // 거의 검정에 가까운 진한 자두색 / 빨간 날은 진한 다홍
+  var HD_COL = { mag: ["#9a6234", "#3a2210", "#ff6150"], red: ["#c0485a", "#7a0b1d", "#ff5a7a"] };   // 거의 검정에 가까운 진한 자두색 / 빨간 날은 진한 다홍
   var hdSeq = 0;                              // 그라데이션 · 그림자 이름이 화면 안에서 겹치지 않게
   // 글자열 → 획으로 그린 SVG
   //  o.h: 화면 높이(px) / o.red: 일요일·빨간 날 색 / o.draw: 획이 그어지는 효과 / o.t: 이미 지난 시간(다시 그려져도 이어지게)
@@ -1938,7 +2237,7 @@
   //  · ▼ 는 가운데에 고정, 역(동그라미)들이 그 밑으로 미끄러져 지나감 (MS_GAP 간격으로 가운데 기준 배치)
   var MS_GAP = 62, MS_N = 14;                                        // 역 사이 간격(px) · 가운데에서 양쪽으로 몇 개 (끌어도 끝이 비지 않게 넉넉히)
   // 해마다 다른 색 (2026 분홍 · 2027 보라 · 2028 초록 → 다시 분홍)
-  var YEAR_COL = ["#ff5a7a", "#8f6ee8", "#22a889"];
+  var YEAR_COL = ["#ff6150", "#4ea83a", "#e59a17"];   // 🌳 숲속 나무집 테마: 딸기 · 새싹 · 꿀
   function yearCol(y) { return YEAR_COL[((y - 2026) % YEAR_COL.length + YEAR_COL.length) % YEAR_COL.length]; }
   // 역 색: 시작점 앞 = 회색 / 지난 달(이번 달보다 앞) = 그 해 색을 어둡게 / 이번 달부터 = 그 해 색
   function mlCol(p, mp) {

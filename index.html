@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.4";</script>
+<script>var APP_VERSION = "2026.12.01.5";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#fffaf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1437,6 +1437,23 @@
   .bar.delwait::before { background: #d9cebd !important; box-shadow: none; }
   .dwait { background: #fffdf8; color: #d9422f; box-shadow: inset 0 0 0 1px #f4c2b2; }
   .dwait i { border-color: #f4c2b2; border-top-color: #d9422f; }
+
+  /* ---------- 지난 일정 (달력 칩 · 카드): 차가운 회색 대신 따뜻한 빛바랜 톤 ----------
+     · 색은 살짝 남기고 채도만 뺌 (원래 규칙 그대로) — 섞는 회색을 크림빛 회색으로 */
+  .bar.past {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 70%), color-mix(in srgb, var(--bg) 38%, #f2ece2);
+    color: color-mix(in srgb, var(--fg) 40%, #a89886);
+  }
+  .bar.past::before { background: color-mix(in srgb, var(--c) 40%, #d9cfc0); }
+  .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08), inset 0 1px 0 rgba(255, 255, 255, .5); }
+  .bk.done { background-color: color-mix(in srgb, var(--tint) 45%, #f5f0e8); }
+  .bk.done .bk-dates .val, .bk.done .bk-dates .val .dw { color: #8d7f70; }
+  .bk.done .bk-dates .tm { color: color-mix(in srgb, #e2503c 38%, #ab9d8c); }
+  .bk.done .bk-dates .tm.none { color: #c2b6a6; }
+  .bk.done .bk-dates .lab { color: #b6a896; }
+  .bk.done .bk-dates .tl s svg * { stroke: color-mix(in srgb, var(--c) 40%, #d3c8b8); }
+  .bk.done .bk-dates .tl b { color: #a59684; }
+  .st.done { background: linear-gradient(180deg, #f5f0e8, #ede5d9); color: #8f8070; box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08); }
 </style>
 </head>
 <body>

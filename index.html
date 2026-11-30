@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.5";</script>
+<script>var APP_VERSION = "2026.12.01.6";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#fffaf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1368,12 +1368,19 @@
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, .8);
   }
   /* 6번(단체): 과일 샐러드 카드 */
-  .bk.mix { background: linear-gradient(120deg, #ffece6 0%, #fff6da 50%, #e8f6e0 100%); }
   .bk.mix::before { background: linear-gradient(180deg, #ff7a66 0%, #f5b82e 50%, #5fb84e 100%); }
-  .bk.mix.live {
-    background: linear-gradient(120deg, #ffdfd6 0%, #fff0c4 25%, #dcf2d0 50%, #fff0c4 75%, #ffdfd6 100%);
-    background-size: 300% 100%;
+  /* 6번(단체): 과일 샐러드 카드 + 다른 카드와 같은 윤기 · 나뭇잎 무늬 */
+  .bk.mix {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ffece6 0%, #fff6da 50%, #e8f6e0 100%);
+    background-repeat: no-repeat; background-position: 0 0, right -6px bottom -10px, 0 0; background-size: auto, 62px 62px, auto;
   }
+  .bk.mix.live {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ffdfd6 0%, #fff0c4 25%, #dcf2d0 50%, #fff0c4 75%, #ffdfd6 100%);
+    background-repeat: no-repeat; background-position: 0 0, right -6px bottom -10px, 0% 0; background-size: auto, 62px 62px, 300% 100%;
+    animation-name: bkMixLeaf;
+  }
+  /* 흐르는 무지개 바탕만 움직이고 윤기 · 나뭇잎은 제자리 */
+  @keyframes bkMixLeaf { from { background-position: 0 0, right -6px bottom -10px, 0% 0; } to { background-position: 0 0, right -6px bottom -10px, 150% 0; } }
   .bk.mix .bk-dates { border-top-color: rgba(150, 100, 30, .22); }
   .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 122, 102, .28) 0%, rgba(245, 184, 46, .3) 52%, rgba(95, 184, 78, .3) 100%); color: #7a4a12; }
   .bk.mix.done { background: linear-gradient(120deg, #f6eeeb 0%, #f7f2e6 50%, #edf2ea 100%); }
@@ -1454,6 +1461,26 @@
   .bk.done .bk-dates .tl s svg * { stroke: color-mix(in srgb, var(--c) 40%, #d3c8b8); }
   .bk.done .bk-dates .tl b { color: #a59684; }
   .st.done { background: linear-gradient(180deg, #f5f0e8, #ede5d9); color: #8f8070; box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08); }
+
+  /* ---------- [무박 | 1박 ~ 4박] ----------
+     · 무박 칸: 새싹빛이 살짝 도는 다른 바탕 + 1박 칸과 가는 이음선 → 따로지만 이어진 한 줄
+     · 무박을 고르면 손잡이 글자 · 테두리도 새싹색 */
+  .ns-zero {
+    position: absolute; left: var(--pad); top: var(--pad); bottom: var(--pad); border-radius: 11px 5px 5px 11px; pointer-events: none;
+    background: linear-gradient(180deg, #f3faec, #e5f3d9);
+    box-shadow: inset 0 0 0 1px rgba(92, 174, 62, .2), inset 0 1px 0 #fff;
+  }
+  .ns-zero::after {
+    content: ''; position: absolute; right: -1px; top: 8px; bottom: 8px; width: 2px; border-radius: 1px;
+    background: repeating-linear-gradient(180deg, rgba(92, 140, 60, .35) 0 2px, transparent 2px 4px);
+  }
+  .ns-stop.z { color: #6f9a55; }
+  .ns-stop.z.in { color: #8bb36f; }
+  .nslide.zero .ns-thumb {
+    color: var(--leaf-dk);
+    box-shadow: inset 0 -2px 0 rgba(92, 174, 62, .25), 0 0 0 1px rgba(92, 174, 62, .4), 0 3px 7px -2px rgba(60, 110, 30, .3);
+  }
+  .nslide.zero .ns-fill { background: linear-gradient(90deg, rgba(92, 174, 62, .08), rgba(92, 174, 62, .14)); }
 </style>
 </head>
 <body>
@@ -1513,7 +1540,7 @@
            누르면 위에 달력 / 시간 휠 창이 열림 -->
       <div class="flab">일정</div>
       <div class="pk-fields" id="pkFields"></div>
-      <div class="nslide" id="edNights" role="slider" aria-label="몇 박" aria-valuemin="1" aria-valuemax="5"></div>
+      <div class="nslide" id="edNights" role="slider" aria-label="몇 박" aria-valuemin="0" aria-valuemax="4"></div>
       <div class="actions">
         <button class="b-cancel" id="edCancel">취소</button>
         <button class="b-save" id="edSave">저장</button>
@@ -3401,32 +3428,35 @@
     state.edit.color = +c.getAttribute("data-c");
     renderEdit();
   });
-  // ----- 1박 ~ 5박 슬라이드 바 -----
-  // 틀은 한 번만 만들고 값만 바꿈 → 손잡이가 부드럽게 미끄러짐 (당일은 가는 날을 직접 고르면 됨)
-  var NS_MAX = 5;
-  // 손잡이 위치 f: 0 (1박 칸) ~ 0.8 (5박 칸) — 칸 안쪽 폭(양옆 4px 뺀 폭)에 대한 비율
-  function nsF(v) { return (v - 1) / NS_MAX; }
+  // ----- [무박 | 1박 ~ 4박] 슬라이드 바 -----
+  // 틀은 한 번만 만들고 값만 바꿈 → 손잡이가 부드럽게 미끄러짐 (5박 이상은 가는 날을 직접 고르면 됨)
+  //  · 맨 왼쪽 무박 칸은 바탕색이 살짝 다르고 1박 칸과 가는 이음선으로 이어짐 (.ns-zero)
+  var NS_MIN = 0, NS_MAX = 4, NS_N = NS_MAX - NS_MIN + 1;
+  // 손잡이 위치 f: 0 (무박 칸) ~ 0.8 (4박 칸) — 칸 안쪽 폭(양옆 4px 뺀 폭)에 대한 비율
+  function nsF(v) { return (v - NS_MIN) / NS_N; }
+  function nsLabel(v) { return v ? v + "박" : "무박"; }
   function nsCalc(f) { return "calc(var(--pad) + " + f.toFixed(4) + " * (100% - 2 * var(--pad)))"; }
   function nsOff(ed, i) { return isKey(ed.come) && !pastOk(ed, addDays(ed.come, i), "go"); }   // 가는 날이 지난 날이 되는 칸
   function renderNights(ed, n) {
     var el = $("edNights");
     if (!el._built) {
-      var h = '<div class="ns-fill"></div>';
-      for (var i = 1; i <= NS_MAX; i++) h += '<span class="ns-stop" style="left:' + nsCalc(nsF(i)) + '">' + i + "박</span>";
+      var h = '<span class="ns-zero" style="width:calc(' + (1 / NS_N).toFixed(4) + ' * (100% - 2 * var(--pad)))"></span><div class="ns-fill"></div>';
+      for (var i = NS_MIN; i <= NS_MAX; i++) h += '<span class="ns-stop' + (i === 0 ? " z" : "") + '" style="left:' + nsCalc(nsF(i)) + '">' + nsLabel(i) + "</span>";
       el.innerHTML = h + '<span class="ns-thumb"></span>';
       el._built = true;
     }
-    var on = n >= 1 && n <= NS_MAX;
+    var on = n >= NS_MIN && n <= NS_MAX;
     // 끄는 중이면 손가락 위치(raw), 아니면 고른 칸
     var f = el._raw != null ? el._raw : on ? nsF(n) : n > NS_MAX ? nsF(NS_MAX) : 0;
     el.classList.toggle("none", !on && el._raw == null);
+    el.classList.toggle("zero", on && n === 0 && el._raw == null);
     var th = el.querySelector(".ns-thumb");
     th.style.left = nsCalc(f);
-    th.textContent = on ? n + "박" : "";
-    el.querySelector(".ns-fill").style.width = on || el._raw != null ? "calc(" + (f + 1 / NS_MAX).toFixed(4) + " * (100% - 2 * var(--pad)))" : n > NS_MAX ? "calc(100% - 2 * var(--pad))" : "0px";
+    th.textContent = on ? nsLabel(n) : "";
+    el.querySelector(".ns-fill").style.width = on || el._raw != null ? "calc(" + (f + 1 / NS_N).toFixed(4) + " * (100% - 2 * var(--pad)))" : n > NS_MAX ? "calc(100% - 2 * var(--pad))" : "0px";
     [].forEach.call(el.querySelectorAll(".ns-stop"), function (s, j) {
-      s.classList.toggle("in", nsF(j + 1) < f - .01);
-      s.classList.toggle("off", nsOff(ed, j + 1));
+      s.classList.toggle("in", nsF(j + NS_MIN) < f - .01);
+      s.classList.toggle("off", nsOff(ed, j + NS_MIN));
     });
     el.setAttribute("aria-valuenow", on ? n : "");
   }
@@ -3444,7 +3474,7 @@
       var r = el.getBoundingClientRect();
       return Math.max(0, Math.min(1, (e.clientX - r.left - 4) / (r.width - 8)));
     }
-    function nearest(p) { return Math.max(1, Math.min(NS_MAX, Math.floor(p * NS_MAX) + 1)); }   // 손가락이 있는 칸
+    function nearest(p) { return Math.max(NS_MIN, Math.min(NS_MAX, Math.floor(p * NS_N) + NS_MIN)); }   // 손가락이 있는 칸
     // 누르기: 그 칸으로 손잡이가 미끄러져 감
     el.addEventListener("pointerdown", function (e) {
       if (!state.edit) return;
@@ -3457,7 +3487,7 @@
       if (!drag || !state.edit) return;
       if (!el.classList.contains("drag")) { if (Math.abs(e.clientX - x0) < 4) return; el.classList.add("drag"); }
       var p = at(e);
-      el._raw = Math.max(0, Math.min(nsF(NS_MAX), p - .5 / NS_MAX));   // 손잡이 가운데가 손가락 밑에 오게
+      el._raw = Math.max(0, Math.min(nsF(NS_MAX), p - .5 / NS_N));   // 손잡이 가운데가 손가락 밑에 오게
       nsSet(nearest(p));
       renderNights(state.edit, dayDiff(state.edit.come, state.edit.go));
     });
@@ -3733,7 +3763,7 @@
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var UPD_NOTE = "12월 UI 대응";
+  var UPD_NOTE = "테마 개선";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

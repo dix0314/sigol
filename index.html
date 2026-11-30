@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.11.30c";</script>
+<script>var APP_VERSION = "2026.12.01";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1943,8 +1943,11 @@
   // 역 색: 시작점 앞 = 회색 / 지난 달(이번 달보다 앞) = 그 해 색을 어둡게 / 이번 달부터 = 그 해 색
   function mlCol(p, mp) {
     if (p < mp) return "#e4e4e9";                                    // 2026. 10 이전: 더 옅은 회색
-    var c = yearCol(monthOf(p).y);
-    return p < 0 ? shade(c, .38) : c;
+    if (p < 0) {                                                     // 지난 달: 회색 · 오래될수록 옅게 (해 단위)
+      var age = monthOf(0).y - monthOf(p).y;                         // 올해 = 0 / 작년 = 1 / 재작년부터 = 2+
+      return age <= 0 ? "#80808a" : age === 1 ? "#a4a4ad" : "#c6c6ce";   // 올해 진한 회색 · 작년 회색 · 그 전 연한 회색 (시작점 앞 #e4e4e9 보다는 진함)
+    }
+    return yearCol(monthOf(p).y);
   }
   function shade(hex, k) {                                           // k 만큼 검정 쪽으로
     var n = parseInt(hex.slice(1), 16), f = function (v) { return Math.round(v * (1 - k)); };
@@ -1967,7 +1970,7 @@
       // 해가 바뀌는 곳: 12월 │ 1월 사이에 깃대 + 깃발
       if (mo.m === 1 && p - 1 >= mp && i > -N) {
         var bx = x - MS_GAP / 4;                                    // 12월 → 1월 사이 75% 자리
-        h += '<i class="ydv" style="--pc:' + shade(yearCol(mo.y), p < 0 ? .55 : .32) + ";left:calc(50% + " + bx + 'px)"></i>' +
+        h += '<i class="ydv" style="--pc:' + shade(p < 0 ? c : yearCol(mo.y), p < 0 ? .25 : .32) + ";left:calc(50% + " + bx + 'px)"></i>' +
           '<span class="yfl" style="--yc:' + c + ";left:calc(50% + " + bx + 'px)">' +
           '<svg viewBox="0 0 31 12" aria-hidden="true"><rect x="0" y="0" width="8" height="12" fill="' + c + '"/><path d="M6 2H29L24.6 6 29 10H6Z" fill="' + c + '" stroke="' + c + '" stroke-width="4" stroke-linejoin="round"/></svg>' +
           "<b>" + mo.y + "</b></span>";
@@ -3300,7 +3303,7 @@
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var UPD_NOTE = "아래 안내 문구 모양 다듬음";
+  var UPD_NOTE = "12월 UI 대응";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

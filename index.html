@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.2";</script>
+<script>var APP_VERSION = "2026.12.01.4";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#fffaf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1057,23 +1057,23 @@
   body::before {
     content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(120% 60% at -10% -10%, rgba(140, 205, 110, .28), transparent 60%),
-      radial-gradient(90% 50% at 110% 0%, rgba(255, 207, 77, .26), transparent 62%),
-      radial-gradient(80% 50% at 50% 115%, rgba(255, 140, 110, .14), transparent 65%),
+      radial-gradient(120% 60% at -10% -10%, rgba(140, 205, 110, .2), transparent 60%),
+      radial-gradient(90% 50% at 110% 0%, rgba(255, 207, 77, .18), transparent 62%),
+      radial-gradient(80% 50% at 50% 115%, rgba(255, 140, 110, .09), transparent 65%),
       var(--cream);
   }
 
   /* ---------- 위 탭 [🌳 영주 할매 │ 2026. 12]: 꿀빛 나무 명패 ---------- */
   .cn-tab {
     --tab: #f8c662;
-    color: var(--wood-dk); border-color: #e0a447;
+    color: var(--wood-dk); border-color: #e8b65e;
     background:
-      repeating-linear-gradient(176deg, rgba(160, 96, 30, .05) 0 2px, transparent 2px 7px),
-      linear-gradient(180deg, #ffe39a 0%, #f8c662 100%);
+      repeating-linear-gradient(176deg, rgba(160, 96, 30, .035) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, #ffe8ad 0%, #fbd383 100%);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .65), inset 0 -2px 0 rgba(190, 120, 40, .18);
   }
   .cn-tab::after {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f8c662'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e0a447'/%3E%3C/svg%3E") no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23fbd383'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e8b65e'/%3E%3C/svg%3E") no-repeat;
   }
   .cn-tab .nm svg { color: var(--leaf-dk); filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
   .cn-tab .nm span { text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
@@ -1081,7 +1081,7 @@
 
   /* 새로고침 · 동기화 시각 */
   .ibtn, .calnav .ibtn {
-    background: linear-gradient(180deg, #fffdf7, #f6ebd6); color: var(--wood);
+    background: linear-gradient(180deg, #fffdf8, #f9f1e3); color: var(--wood);
     box-shadow: inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge), 0 3px 8px -4px rgba(110, 66, 24, .35);
   }
   .ibtn:active { box-shadow: inset 0 1px 2px rgba(110, 66, 24, .2); }
@@ -1096,7 +1096,7 @@
   }
   .cal-page::after { background: #ebd3a8; }
   .cal > .cal-head {
-    background: linear-gradient(180deg, #fffaf0 0%, #fff0d2 100%);
+    background: linear-gradient(180deg, #fffbf3 0%, #fff4df 100%);
     box-shadow: inset 0 -1px 0 #f1dcb4, inset 0 1px 0 #fff;
   }
   .cal > .cal-head span { color: var(--wood-dk); }
@@ -1115,7 +1115,7 @@
   /* 오늘: 게임 스테이지 배지처럼 — 반짝이는 딸기 동그라미 + 꿀빛 금테 */
   .cday.today .cnum {
     --cbg: #ff6150; color: #fff;
-    background: radial-gradient(circle at 35% 28%, #ffb199 0%, #ff6a55 45%, #e2412e 100%);
+    background: radial-gradient(circle at 35% 28%, #ffb8a5 0%, #ff6e5a 50%, #f2533f 100%);
     box-shadow: 0 0 0 2px #ffd25e, 0 0 0 3px rgba(200, 128, 30, .35), 0 3px 6px -1px rgba(217, 66, 47, .55);
     text-shadow: 0 1px 0 rgba(150, 30, 10, .35);
   }
@@ -1123,24 +1123,18 @@
   .cmon { color: var(--rose); }
   .cday.past .cmon, .cday.out .cmon { color: #a89a88; }
 
-  /* 일정 막대: 각 색은 그대로 + 위쪽에 젤리 같은 윤기 */
-  .bar {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 70%);
-    box-shadow: 0 1px 2px rgba(110, 66, 24, .1);
-  }
-
   /* ---------- 아래 [↩ 오늘] 탭 (위 명패와 같은 나무) + 달 줄 ---------- */
   .cb-today {
-    color: var(--wood-dk); border-color: #e0a447;
+    color: var(--wood-dk); border-color: #e8b65e;
     background:
-      repeating-linear-gradient(176deg, rgba(160, 96, 30, .05) 0 2px, transparent 2px 7px),
-      linear-gradient(180deg, #f8c662 0%, #ffe39a 100%);
+      repeating-linear-gradient(176deg, rgba(160, 96, 30, .035) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, #fbd383 0%, #ffe8ad 100%);
     box-shadow: inset 0 -1.5px 0 rgba(255, 255, 255, .5);
   }
   .cb-today::after {
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f8c662'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e0a447'/%3E%3C/svg%3E") no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23fbd383'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e8b65e'/%3E%3C/svg%3E") no-repeat;
   }
-  .cb-today:active { background: linear-gradient(180deg, #efb54a, #f8d27e); }
+  .cb-today:active { background: linear-gradient(180deg, #f5c565, #fbd98f); }
   .cb-today.hid { background: #f5efe4; color: #d3c8b8; border-color: #ebe1d0; box-shadow: none; }
   .cb-today.hid::after {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f5efe4'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23ebe1d0'/%3E%3C/svg%3E") no-repeat;
@@ -1152,11 +1146,11 @@
 
   /* ---------- 목록 [12월 1일 | 전체 예약]: 새싹 초록 젤리 버튼 ---------- */
   .segb {
-    background: linear-gradient(180deg, #fbf5ea, #f2e7d4); color: #a38d72;
+    background: linear-gradient(180deg, #fbf7ef, #f5ede0); color: #a38d72;
     box-shadow: inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge);
   }
   .segb.on {
-    background: linear-gradient(180deg, #8fd36a 0%, #5cae3e 55%, #4a9a30 100%); color: #fff;
+    background: linear-gradient(180deg, #80c95f 0%, #5cae3e 60%, #53a338 100%); color: #fff;
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(40, 100, 20, .35), 0 6px 12px -7px rgba(63, 140, 42, .9);
     text-shadow: 0 1px 0 rgba(30, 80, 15, .35);
   }
@@ -1165,10 +1159,6 @@
   .segb:active { transform: translateY(1px); }
 
   /* ---------- 예약 카드: 색은 그대로 + 윤기 · 따뜻한 그림자 ---------- */
-  .bk {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 55%);
-    box-shadow: 0 6px 14px -8px rgba(110, 66, 24, .32), 0 1px 2px rgba(110, 66, 24, .08), inset 0 1px 0 rgba(255, 255, 255, .7);
-  }
   .bk.done { box-shadow: 0 3px 8px -5px rgba(110, 66, 24, .2), 0 1px 2px rgba(110, 66, 24, .05); }
   .bk-name { color: var(--ink); }
   .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
@@ -1178,27 +1168,27 @@
   .bk-dates .tm.none, .pk-f .pk-v.none { color: #bdb1a2; }
   .st { background: #ffe6dc; color: #d9422f; }
   .st.come {
-    background: linear-gradient(180deg, #ff8a6c, #f2493a); color: #fff;
+    background: linear-gradient(180deg, #ff7c63, #f8543f); color: #fff;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 5px -2px rgba(217, 66, 47, .6);
   }
   .st.go {
-    background: linear-gradient(180deg, #e85a3f, #c23a26); color: #fff;
+    background: linear-gradient(180deg, #e2563f, #d0452f); color: #fff;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 5px -2px rgba(194, 58, 38, .6);
   }
-  .st.stay { background: linear-gradient(180deg, #f6eedf, #ebdfca); color: #6e5640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .st.stay { background: linear-gradient(180deg, #f6efe2, #efe5d4); color: #6e5640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
   .st.done { background: #efe9df; color: #8f8273; }
   .empty { border-color: #e6d3b4; background: rgba(255, 255, 255, .55); }
 
   /* ---------- 예약하기 동그란 버튼: 반짝이는 딸기 + 꿀빛 금테 ---------- */
   .addbtn {
-    background: radial-gradient(circle at 34% 26%, #ffb099 0%, #ff6a55 42%, #e2412e 100%);
+    background: radial-gradient(circle at 34% 26%, #ffb3a0 0%, #ff6e5a 48%, #f2533f 100%);
     box-shadow: 0 0 0 3px #ffd25e, 0 0 0 4.5px rgba(200, 128, 30, .35), 0 10px 20px -6px rgba(217, 66, 47, .7), inset 0 -3px 0 rgba(140, 30, 10, .22), inset 0 2px 0 rgba(255, 255, 255, .35);
   }
 
   /* ---------- 아래에서 올라오는 창 ---------- */
   .sheetbg { background: rgba(48, 30, 12, .42); }
   .popbg { background: rgba(48, 30, 12, .36); }
-  .sheet { background: linear-gradient(180deg, #fffcf5 0%, #fff8ec 100%); box-shadow: 0 -10px 30px -12px rgba(80, 48, 16, .35), inset 0 1px 0 #fff; }
+  .sheet { background: linear-gradient(180deg, #fffcf6 0%, #fffaf1 100%); box-shadow: 0 -10px 30px -12px rgba(80, 48, 16, .35), inset 0 1px 0 #fff; }
   #sheetbg h3::before, #actbg h3::before, #updbg h3::before, .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--hot)); }
   .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--pa)); }
   #actbg .sheet.delmode h3::before { background: #e0344f; }
@@ -1219,7 +1209,7 @@
   .frow input:disabled { background: var(--grey); color: #c9bdad; }
   #sheetbg .frow, .pk-f { --g1: #ff6150; --g2: #ffcf4d; --g3: #7cc35a; }
   .pk-f[data-pf="go"].on { --g1: #d9422f; --g2: #ffb347; --g3: #5cae3e; }
-  .pk-pair, .pk-go { background: linear-gradient(180deg, #f8f0e1, #f2e7d3); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 72, 28, .08); }
+  .pk-pair, .pk-go { background: linear-gradient(180deg, #f8f1e5, #f5ecde); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 72, 28, .08); }
   .pk-pair .pk-f + .pk-f::before { background: #e3d5bd; }
   .pk-arrow { color: #cdbfa9; }
   .pk-f .pk-l { color: var(--sub); }
@@ -1229,11 +1219,11 @@
 
   /* 1박 ~ 5박 */
   .nslide { background: #f3ead9; box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .14), inset 0 -1px 0 rgba(255, 255, 255, .85); }
-  .ns-fill { background: linear-gradient(90deg, rgba(255, 207, 77, .12), rgba(255, 140, 90, .22)); }
+  .ns-fill { background: linear-gradient(90deg, rgba(255, 207, 77, .1), rgba(255, 140, 90, .16)); }
   .ns-stop { color: #b3a28c; }
   .ns-stop.in { color: #d98a5e; }
   .ns-thumb {
-    background: linear-gradient(180deg, #ffffff, #fff6e6);
+    background: linear-gradient(180deg, #ffffff, #fff9ef);
     box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .35), 0 3px 7px -2px rgba(110, 66, 24, .3);
   }
   .nslide.drag .ns-thumb { box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .45), 0 6px 12px -3px rgba(110, 66, 24, .35); }
@@ -1243,13 +1233,13 @@
 
   /* ---------- 3D 젤리 버튼 (저장 · 취소 · 삭제하기 · 수정하기 · 확인) ---------- */
   .b-save {
-    background: linear-gradient(180deg, #ff8a6c 0%, #ff6150 50%, #ec4a37 100%); color: #fff;
+    background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f6533f 100%); color: #fff;
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -3.5px 0 rgba(150, 35, 15, .25), 0 8px 16px -10px rgba(217, 66, 47, .9);
     text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
   }
-  .pop .b-save { background: linear-gradient(180deg, color-mix(in srgb, var(--pa) 72%, #ffd0a0) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 88%, #6b1a08) 100%); }
+  .pop .b-save { background: linear-gradient(180deg, color-mix(in srgb, var(--pa) 84%, #ffd0a0) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 94%, #6b1a08) 100%); }
   .b-cancel, #actbg .b-cancel {
-    background: linear-gradient(180deg, #fdf7ec 0%, #f2e7d4 100%); color: var(--ink);
+    background: linear-gradient(180deg, #fdf8f0 0%, #f6eee0 100%); color: var(--ink);
     box-shadow: inset 0 1.5px 0 #fff, inset 0 -3px 0 var(--edge), 0 6px 12px -10px rgba(110, 66, 24, .6);
   }
   .b-del {
@@ -1260,8 +1250,8 @@
   .b-save:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1.5px 0 rgba(150, 35, 15, .25); }
   .b-cancel:active { box-shadow: inset 0 1px 0 #fff, inset 0 -1.5px 0 var(--edge); }
   .actions button:disabled { box-shadow: none; text-shadow: none; transform: none; }
-  .chip { background: linear-gradient(180deg, #faf3e6, #f0e4cf); color: #7d6850; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 var(--edge); }
-  .chip.sel { background: linear-gradient(180deg, #ff8a6c, #ec4a37); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(150, 35, 15, .25); }
+  .chip { background: linear-gradient(180deg, #faf5eb, #f3eadb); color: #7d6850; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 var(--edge); }
+  .chip.sel { background: linear-gradient(180deg, #ff7c63, #f6533f); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(150, 35, 15, .25); }
 
   /* ---------- 날짜 · 시간 고르는 창 ---------- */
   .popbg { --pa: var(--hot); --pa-soft: #fff0e2; --pa-head: #fff3de; --pa-dim: #f7b4a0; --pa-sh: rgba(255, 97, 80, .5); }
@@ -1277,16 +1267,16 @@
   .popbg .pd.today .pn { color: #f39a85; }
   .popbg .pd.today:disabled .pn { color: #f6c6b8; }
   .popbg[data-w="come"] .pd.s .pn, .popbg[data-w="go"] .pd.e .pn {
-    background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--pa) 55%, #fff) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 85%, #5a1406) 100%);
+    background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--pa) 68%, #fff) 0%, var(--pa) 60%, color-mix(in srgb, var(--pa) 93%, #5a1406) 100%);
     box-shadow: 0 0 0 2px #ffd25e, 0 3px 8px -3px var(--pa-sh);
   }
   .pd:disabled .pn { color: #dbd2c5; }
-  .wheel .wsel { background: linear-gradient(180deg, #fff3df, #ffe9cf); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .25); }
+  .wheel .wsel { background: linear-gradient(180deg, #fff5e5, #ffeedb); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .25); }
   .wi { color: #cbbfae; }
   .wi.on, .wsep { color: #e2503c; }
   .pk-hint { color: #cbbfae; }
   #edNoTime { background: #efe6d6; color: #86725b; box-shadow: inset 0 1px 2.5px rgba(110, 66, 24, .2), inset 0 -1px 0 rgba(255, 255, 255, .6); }
-  #edNoTime.sel { background: linear-gradient(180deg, #fff3e8, #ffe3d4); color: #e2503c;
+  #edNoTime.sel { background: linear-gradient(180deg, #fff5ec, #ffe9dd); color: #e2503c;
     box-shadow: 0 2px 6px -1px rgba(255, 97, 80, .4), 0 1px 1.5px rgba(194, 58, 38, .16), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 97, 80, .12); }
 
   /* ---------- 알림 · 업데이트 ---------- */
@@ -1294,10 +1284,10 @@
     background: linear-gradient(180deg, rgba(92, 62, 36, .92), rgba(58, 36, 18, .92));
     box-shadow: inset 0 1px 0 rgba(255, 220, 150, .28), inset 0 0 0 1px rgba(255, 210, 94, .18), 0 10px 24px -10px rgba(50, 28, 8, .6);
   }
-  .upd { background: linear-gradient(180deg, #fffdf7, #fff6e6); box-shadow: 0 10px 24px -12px rgba(110, 66, 24, .4), 0 0 0 1px #eedab6; }
+  .upd { background: linear-gradient(180deg, #fffdf8, #fff9ef); box-shadow: 0 10px 24px -12px rgba(110, 66, 24, .4), 0 0 0 1px #eedab6; }
   .upd .ui, .updmsg .ui { color: var(--leaf-dk); }
   .upd small, .updmsg small { color: #93826e; }
-  .updmsg { background: linear-gradient(180deg, #fff4df, #ffedd0); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .22); }
+  .updmsg { background: linear-gradient(180deg, #fff6e6, #fff0da); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .22); }
   .updmsg .ui { box-shadow: 0 0 0 2px #ffd25e, 0 3px 6px -2px rgba(110, 66, 24, .3); }
 
   /* 넓은 화면 손잡이 */
@@ -1313,16 +1303,140 @@
   #gate .logo { box-shadow: 0 0 0 4px #ffd25e, 0 14px 28px -12px rgba(150, 80, 20, .55); }
   #gate .msg { color: #6b5a48; }
   #gate .btn.main {
-    background: linear-gradient(180deg, #ff8a6c 0%, #ff6150 50%, #ec4a37 100%);
+    background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f6533f 100%);
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(150, 35, 15, .25), 0 12px 22px -10px rgba(217, 66, 47, .85);
     text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
   }
-  #gate .btn.sub { background: linear-gradient(180deg, #fdf7ec, #f2e7d4); box-shadow: inset 0 2px 0 #fff, inset 0 -3.5px 0 var(--edge); }
+  #gate .btn.sub { background: linear-gradient(180deg, #fdf8f0, #f6eee0); box-shadow: inset 0 2px 0 #fff, inset 0 -3.5px 0 var(--edge); }
   #gate .steps li { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px #f0e0c4, 0 4px 10px -8px rgba(110, 66, 24, .4); }
   #gate .steps .no {
-    background: radial-gradient(circle at 35% 28%, #ffb099 0%, #ff6a55 45%, #e2412e 100%);
+    background: radial-gradient(circle at 35% 28%, #ffb3a0 0%, #ff6e5a 50%, #f2533f 100%);
     box-shadow: 0 0 0 2.5px #ffd25e, 0 3px 6px -2px rgba(217, 66, 47, .5);
   }
+
+  /* 안드로이드 하단(제스처 · 버튼 막대) 자리: 분홍 대신 바탕과 같은 크림 */
+  .navfill { background: var(--cream); }
+
+  /* ---------- 🌳 달력 일정 칩: 말랑한 젤리 사탕 ----------
+     · 위는 밝고 아래로 진해지는 그라데이션 + 위 가장자리 빛 + 아래 두께 → 톡 튀어나온 느낌
+     · 왼쪽 띠는 반짝이는 작은 젤리 막대 (자리 · 크기 그대로) */
+  .bar {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 68%, #fff) 0%, var(--bg) 60%, color-mix(in srgb, var(--bg) 92%, var(--c)) 100%);
+    box-shadow: 0 2px 3px -1.5px color-mix(in srgb, var(--c) 55%, transparent);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+  }
+  .bar::before {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 92%, #3a1a05) 100%);
+    box-shadow: 0 0 0 .5px rgba(255, 255, 255, .7);
+  }
+  .bar::after {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1.5px 0 color-mix(in srgb, var(--c) 22%, transparent);
+  }
+  .bar.past { box-shadow: none; text-shadow: none; }
+  .bar.past::before { box-shadow: none; }
+  .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .07); }
+  /* 6번(단체): 과일 샐러드 — 딸기 · 꿀 · 새싹 */
+  .bar.mix { background: linear-gradient(90deg, #ffe0d8 0%, #fff0c2 50%, #dcf2d0 100%); }
+  .bar.mix::before { background: linear-gradient(180deg, #ff7a66, #f5b82e, #5fb84e); }
+  .bar.mix.past { background: linear-gradient(90deg, #f7ebe7 0%, #f8f2e1 50%, #e9f1e5 100%); color: #9a8670; }
+  .bar.mix.past::before { background: linear-gradient(180deg, #e8b4aa, #e6d09a, #b2d5a8); }
+
+  /* ---------- 🌳 예약 카드: 게임 퀘스트 카드 ----------
+     · 윗부분 윤기 + 오른쪽 아래 흰 나뭇잎 무늬(은은하게) + 아래 두께(카드 색) + 카드 색 그림자
+     · 왼쪽 띠: 반짝이는 막대 / 오는 날 ↔ 가는 날 사이 선: 게임 길처럼 점선 */
+  .bk {
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat, no-repeat;
+    background-position: 0 0, right -6px bottom -10px;
+    background-size: auto, 62px 62px;
+    box-shadow:
+      0 8px 16px -10px color-mix(in srgb, var(--c, #f9a48f) 60%, rgba(80, 40, 10, .45)),
+      0 1px 2px rgba(110, 66, 24, .08),
+      inset 0 1px 0 rgba(255, 255, 255, .85),
+      inset 0 -3px 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent);
+  }
+  .bk::before {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 92%, #3a1a05) 100%);
+    box-shadow: inset -1px 0 0 rgba(255, 255, 255, .35);
+  }
+  .bk-dates { border-top: 1px dashed color-mix(in srgb, var(--c, #c9a87a) 38%, transparent); }
+  .bk-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+  .st.later {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff) 0%, color-mix(in srgb, var(--c) 21%, var(--tint)) 100%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, .8);
+  }
+  /* 6번(단체): 과일 샐러드 카드 */
+  .bk.mix { background: linear-gradient(120deg, #ffece6 0%, #fff6da 50%, #e8f6e0 100%); }
+  .bk.mix::before { background: linear-gradient(180deg, #ff7a66 0%, #f5b82e 50%, #5fb84e 100%); }
+  .bk.mix.live {
+    background: linear-gradient(120deg, #ffdfd6 0%, #fff0c4 25%, #dcf2d0 50%, #fff0c4 75%, #ffdfd6 100%);
+    background-size: 300% 100%;
+  }
+  .bk.mix .bk-dates { border-top-color: rgba(150, 100, 30, .22); }
+  .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 122, 102, .28) 0%, rgba(245, 184, 46, .3) 52%, rgba(95, 184, 78, .3) 100%); color: #7a4a12; }
+  .bk.mix.done { background: linear-gradient(120deg, #f6eeeb 0%, #f7f2e6 50%, #edf2ea 100%); }
+  .bk.mix.done::before { background: linear-gradient(180deg, #e8b4aa 0%, #e6d09a 50%, #b2d5a8 100%); }
+  .bk.mix.done .bk-dates .tl s svg * { stroke: #d2c1a6; }
+  /* 끝난 일정: 차분하게 (윤기 · 나뭇잎은 옅게) */
+  .bk.done {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 50%);
+    box-shadow: 0 3px 8px -5px rgba(110, 66, 24, .2), 0 1px 2px rgba(110, 66, 24, .05), inset 0 1px 0 rgba(255, 255, 255, .6);
+  }
+  .bk.done::before { background: color-mix(in srgb, var(--c) 38%, #d8cfc2); box-shadow: none; }
+  .bk.done .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
+  .bk.done .bk-name { color: #7e6f60; }
+
+  /* ---------- 🗑 삭제 효과 ---------- */
+  /* 카드 위 막: 카드 색을 짙은 나무빛으로 + 아주 옅은 사선 무늬 */
+  .delov {
+    --dk: color-mix(in srgb, var(--dc, #ff6150) 52%, #2a1206);
+    background:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 8px, transparent 8px 16px),
+      radial-gradient(120% 150% at 50% 50%, color-mix(in srgb, var(--dk) 90%, transparent) 0%, color-mix(in srgb, var(--dk) 98%, #000) 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 214, 110, .35), inset 0 1px 0 rgba(255, 255, 255, .15);
+  }
+  .delov.mix {
+    --dk: #7a3e12;
+    background:
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 8px, transparent 8px 16px),
+      linear-gradient(120deg, rgba(178, 52, 34, .93) 0%, rgba(170, 112, 14, .93) 50%, rgba(52, 120, 36, .93) 100%);
+    background-size: auto, 200% 100%;
+  }
+  /* 휴지통: 반짝이는 흰 구슬 + 꿀빛 금테, 물결도 금빛 */
+  .cfm-ico {
+    background: radial-gradient(circle at 35% 28%, #ffffff 0%, #fff9f0 60%, #f6eadb 100%);
+    box-shadow: 0 0 0 3px #ffd25e, 0 0 0 4.5px rgba(160, 100, 20, .35), 0 8px 18px -6px rgba(0, 0, 0, .55), inset 0 -2px 0 rgba(150, 90, 20, .15);
+  }
+  .delov.ready .cfm-ico::before, .delov.ready .cfm-ico::after { box-shadow: 0 0 0 2.5px rgba(255, 214, 110, .85); }
+  @keyframes icoBlink { 0%, 100% { background: #fff; } 50% { background: color-mix(in srgb, var(--dc, #ff6150) 18%, #fff7e0); } }
+  .cfm-q { text-shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .25); }
+  #actbg .sheet.delmode h3::before { background: linear-gradient(180deg, #ff7c63, #e04a35); }
+  /* 삭제 버튼: 하얀 젤리 → 딸기빨강이 차오름 → 다 차면 톡 + 빛 */
+  .b-kill {
+    background: linear-gradient(180deg, #ffffff, #fff7f2); color: #d9422f;
+    box-shadow: inset 0 0 0 1.5px #f4b8a6, inset 0 -3px 0 rgba(194, 69, 44, .1);
+  }
+  .b-kill .kfill, .b-kill[data-fill="water"] .kfill {
+    background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f2533f 100%);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -3.5px 0 rgba(150, 35, 15, .28);
+    text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
+  }
+  .b-kill[data-fill="water"] .kwave::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 5.5 Q10 2 20 5.5 T40 5.5 V8 H0z' fill='%23ff7a62'/%3E%3C/svg%3E") 0 0 / 40px 8px repeat-x;
+  }
+  .b-kill .kline rect { stroke: #e2412e; }
+  .b-kill.ready { box-shadow: 0 0 0 2px #ffd25e, 0 8px 16px -8px rgba(217, 66, 47, .85); }
+  .b-kill.ready::after { background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 240, 200, .6), rgba(255, 255, 255, 0)); }
+  /* 삭제 대기중: 따뜻한 회색 빗금 */
+  .bk.delwait { background: repeating-linear-gradient(135deg, #f7f1e7 0 6px, #efe7d9 6px 12px) !important; box-shadow: 0 2px 6px -4px rgba(110, 66, 24, .2), inset 0 0 0 1px rgba(110, 66, 24, .06); }
+  .bk.delwait::before { background: #d9cebd !important; box-shadow: none; }
+  .bk.delwait .bk-name { color: #a99a88; text-shadow: none; }
+  .bar.delwait { background: repeating-linear-gradient(135deg, #f5efe5 0 5px, #ebe2d3 5px 10px) !important; color: #a99a88; box-shadow: none; text-shadow: none; }
+  .bar.delwait::before { background: #d9cebd !important; box-shadow: none; }
+  .dwait { background: #fffdf8; color: #d9422f; box-shadow: inset 0 0 0 1px #f4c2b2; }
+  .dwait i { border-color: #f4c2b2; border-top-color: #d9422f; }
 </style>
 </head>
 <body>
@@ -1596,12 +1710,12 @@
   //    (따뜻한 색 셋 / 차가운 색 둘로 고르게 — 비슷해 보이던 초록·청록, 보라·단체 짝을 없앰)
   //  · 6번 = 단체: 분홍 · 라벤더 · 민트가 섞인 홀로그램 (카드 · 막대 · 페인트 모두 그라데이션, 선 색은 보라분홍)
   var COLORS = [
-    ["#ff5a7a", "#ffdbe3", "#c4304f", "#ffeef2", "#ffd9e2"],
-    ["#f2905f", "#ffe2d1", "#a24e1f", "#fff1e8", "#ffdcc8"],
-    ["#e6c229", "#fbf2c4", "#7a6200", "#fffbe8", "#f8edb5"],
-    ["#1fb894", "#cff3e6", "#0b6650", "#eafaf4", "#c6eedf"],   // 4: 청록 → 살짝 민트 쪽으로
-    ["#4a90e2", "#dceafc", "#1f4f8f", "#eef5fe", "#d6e6fb"],
-    ["#b46ad6", "#efe0fb", "#7a3f9e", "#f6eefd", "#ecdcfc"]
+    ["#ff5f6d", "#ffdade", "#b52a3c", "#fff0f1", "#ffd6db"],   // 🌳 1: 딸기
+    ["#ff8f3d", "#ffe2c9", "#a14a0c", "#fff3e6", "#ffdcbf"],   // 2: 귤
+    ["#f0b419", "#fcefbd", "#775400", "#fffaea", "#f9e8ad"],   // 3: 꿀
+    ["#4cb050", "#d6f1d3", "#1f6624", "#eefaec", "#cdeec8"],   // 4: 새싹
+    ["#3d97e0", "#d8eafb", "#1b5185", "#eef6fe", "#d1e5fa"],   // 5: 하늘
+    ["#e0902f", "#fff0c4", "#7a4a12", "#fff7e4", "#fde6bc"]    // 6: 단체 (과일 샐러드)
   ];
   var MIX = 6;   // 단체 색 번호
 
@@ -2389,7 +2503,7 @@
 
   // 단체 색 카드의 화살표 선 · 테두리 빛 그라데이션: 문서에 한 번만 넣고 모든 카드가 같이 씀
   //  (카드마다 넣으면 같은 id 가 여러 개 → 아이폰에서 카드 하나가 사라질 때 다른 카드 선 색이 없어질 수 있음)
-  var MIX_STOPS = '<stop offset="0" stop-color="#ff86a3"/><stop offset=".5" stop-color="#b98cf0"/><stop offset="1" stop-color="#6fcfb6"/>';
+  var MIX_STOPS = '<stop offset="0" stop-color="#ff7a66"/><stop offset=".5" stop-color="#f5b82e"/><stop offset="1" stop-color="#5fb84e"/>';
   var LN_MIX = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
     '<linearGradient id="lnmix" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">' + MIX_STOPS + '</linearGradient>' +
     '<linearGradient id="ringmix" x1="0" y1="0" x2="1" y2="1">' + MIX_STOPS + "</linearGradient></defs></svg>";
@@ -2852,9 +2966,9 @@
     if (SHEET_STILL || !sh.animate) { done(); return; }
     var tint = sh.querySelector(".sheet-tint"), D = 560;
     sh.style.transformOrigin = "50% 70%";
-    tint.style.background = "#ff4d66";
+    tint.style.background = "#ff6150";
     tint.animate([{ opacity: 0 }, { opacity: .32, offset: .18 }, { opacity: .5 }], { duration: D, fill: "forwards" });
-    bg.animate([{ backgroundColor: "rgba(20, 20, 40, .35)" }, { backgroundColor: "rgba(20, 20, 40, 0)" }], { duration: D, easing: "ease-in", fill: "forwards" });
+    bg.animate([{ backgroundColor: "rgba(48, 30, 12, .42)" }, { backgroundColor: "rgba(48, 30, 12, 0)" }], { duration: D, easing: "ease-in", fill: "forwards" });
     var a = sh.animate([
       { transform: "none", opacity: 1, filter: "blur(0px)", borderRadius: "20px 20px 0 0" },
       { transform: "scale(1.025)", opacity: 1, filter: "blur(0px)", borderRadius: "22px", offset: .16 },

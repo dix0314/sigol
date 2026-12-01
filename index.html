@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.20";</script>
+<script>var APP_VERSION = "2026.12.01.21";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1622,10 +1622,10 @@
      ============================================================= */
   html[data-theme="dark"] {
     color-scheme: dark;
-    --hot: #ec5f7f; --pink: #f08aa3;   /* 버튼 · 알약 분홍: 살짝 어둡게 (#ff6b8a → #ec5f7f) */ --soft: #3a2436; --rose: #ff8fa8; --navy: #c7d2f0; --dotline: #7a4a5c;
+    --hot: #d6567a; --pink: #f08aa3;   /* 버튼 · 알약 분홍: 한 단계 더 어둡게 (#ff6b8a → #ec5f7f → #d6567a) */ --soft: #3a2436; --rose: #ff8fa8; --navy: #c7d2f0; --dotline: #7a4a5c;
     --ink: #e7ecf6; --sub: #8a96b0; --line: #253049; --grey: #212b3f;
     --bg0: #0e1420; --s1: #151d2c; --s2: #1d2638; --s3: #26314a;
-    --fabcut: #ec5f7f;
+    --fabcut: #d6567a;
     --pastline: #1f2839;     /* 지난 날짜 칸 선: 다크는 원래와 같은 색 */
   }
   html:where([data-theme="dark"]), :where(html[data-theme="dark"]) body { background: var(--bg0); }
@@ -1665,7 +1665,7 @@
   :where(html[data-theme="dark"]) .cday.past.sel .cnum::after { background: #c7cfe0; }
   :where(html[data-theme="dark"]) .cday.past .cmon, :where(html[data-theme="dark"]) .cday.out .cmon { color: #5d6884; }
   /* 일정 칩: 예약 색을 짙은 바탕에 은은하게 */
-  :where(html[data-theme="dark"]) .bar { background: color-mix(in srgb, var(--c) 24%, #151d2c); color: color-mix(in srgb, var(--c) 42%, #fff); }
+  :where(html[data-theme="dark"]) .bar { background: color-mix(in srgb, var(--c) 20%, #151d2c); color: color-mix(in srgb, var(--c) 40%, #e7ecf6); }
   :where(html[data-theme="dark"]) .bar::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 34%, transparent); }
   :where(html[data-theme="dark"]) .bar.past { background: color-mix(in srgb, var(--c) 11%, #141b29); color: #6f7a94; }
   :where(html[data-theme="dark"]) .bar.past::before { background: color-mix(in srgb, var(--c) 40%, #3a4560); }
@@ -1688,16 +1688,16 @@
   :where(html[data-theme="dark"]) .segb.on { background: var(--hot); color: #fff; }
   :where(html[data-theme="dark"]) .segb:not(.on) .cnt { background: var(--s1); color: #a9b4cc; box-shadow: inset 0 0 0 1px #2b3550; }
   /* 예약 카드 */
-  :where(html[data-theme="dark"]) .bk { background: color-mix(in srgb, var(--c) 14%, #151d2c); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7), 0 1px 2px rgba(0, 0, 0, .3); }
+  :where(html[data-theme="dark"]) .bk { background: color-mix(in srgb, var(--c) 12%, #151d2c); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7), 0 1px 2px rgba(0, 0, 0, .3); }
   :where(html[data-theme="dark"]) .bk.live { animation-name: bkBreathD; }
-  @keyframes bkBreathD { 0%, 100% { background-color: color-mix(in srgb, var(--c) 14%, #151d2c); } 50% { background-color: color-mix(in srgb, var(--c) 20%, #151d2c); } }
+  @keyframes bkBreathD { 0%, 100% { background-color: color-mix(in srgb, var(--c) 12%, #151d2c); } 50% { background-color: color-mix(in srgb, var(--c) 17%, #151d2c); } }
   :where(html[data-theme="dark"]) .bk.live::after { background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .09) 50%, rgba(255, 255, 255, 0) 100%); }
   :where(html[data-theme="dark"]) .bk-name { color: var(--ink); }
   :where(html[data-theme="dark"]) .nt { color: var(--rose); }
   :where(html[data-theme="dark"]) .st { background: #3a2232; color: #ff8fa8; }
   :where(html[data-theme="dark"]) .st.come { background: var(--hot); color: #fff; }
   :where(html[data-theme="dark"]) .st.stay { background: #27324a; color: #b5c0d8; }
-  :where(html[data-theme="dark"]) .st.go { background: #c13a63; color: #fff; }
+  :where(html[data-theme="dark"]) .st.go { background: #aa3459; color: #fff; }
   :where(html[data-theme="dark"]) .st.done { background: #222b3d; color: #7c88a2; }
   :where(html[data-theme="dark"]) .st.later { background: color-mix(in srgb, var(--c) 28%, #151d2c); color: color-mix(in srgb, var(--c) 50%, #fff); box-shadow: inset 0 1px 2.5px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .05); }
   :where(html[data-theme="dark"]) .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 134, 163, .24) 0%, rgba(185, 140, 240, .24) 52%, rgba(111, 207, 182, .26) 100%); color: #dcc4ff; }
@@ -1729,7 +1729,7 @@
   :where(html[data-theme="dark"]) .dwait i { border-color: #4a2a38; border-top-color: #ff7d98; }
   :where(html[data-theme="dark"]) .dwait.up { color: color-mix(in srgb, var(--c) 50%, #fff); }
   :where(html[data-theme="dark"]) .empty { border-color: #2b3550; color: var(--sub); }
-  :where(html[data-theme="dark"]) .addbtn { box-shadow: 0 8px 20px -6px rgba(236, 95, 127, .5), 0 2px 5px rgba(0, 0, 0, .35); }
+  :where(html[data-theme="dark"]) .addbtn { box-shadow: 0 8px 20px -6px rgba(214, 86, 122, .45), 0 2px 5px rgba(0, 0, 0, .35); }
   /* 아래에서 올라오는 창 */
   :where(html[data-theme="dark"]) .sheetbg { background: rgba(3, 6, 14, .6); }
   :where(html[data-theme="dark"]) .sheet { background: var(--s1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
@@ -1817,9 +1817,9 @@
   :where(html[data-theme="dark"]) .thbtn { background: var(--s2); color: var(--rose); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
   :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
   :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
-  :where(html[data-theme="dark"]) .thmenu button.on { background: #9c4766; color: #fff; }
-  /* 고른 테마 칸: 차분한 분홍 (너무 밝지도 어둡지도 않게) + 흰 글자 */
-  :where(html[data-theme="dark"]) .thmenu button.on .thk { color: #fff; }
+  :where(html[data-theme="dark"]) .thmenu button.on { background: rgba(150, 168, 255, .16); color: #eef1ff; box-shadow: inset 0 0 0 1.5px rgba(165, 182, 255, .55); }
+  /* 고른 테마 칸: 옅은 라벤더빛 + 또렷한 테두리 */
+  :where(html[data-theme="dark"]) .thmenu button.on .thk { color: #aebcff; }
   /* 처음 달에서 오른쪽으로 끌 때 빈 칸 */
   :where(html[data-theme="dark"]) .cal-page:empty + .cal-page::before { background: #070a12; --emptyline: #253049; }
 </style>

@@ -8,14 +8,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.9";</script>
+<script>var APP_VERSION = "2026.12.01.10";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
-  // 테마: 영주 산(forest, 기본) · 클래식(classic) · 다크(dark) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
+  // 테마: 영주 마을(forest, 기본) · 클래식(classic) · 다크(dark) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
   //  · 화면을 그리기 전에 바로 붙여서 처음 열 때 다른 테마가 번쩍 보이지 않게
   (function () {
-    var t = "forest"; try { t = localStorage.getItem("pension_theme") || t; } catch (e) {}
+    // 새 버전으로 처음 열 때는 무조건 영주 마을로 시작 (그 뒤 고른 테마는 다음 업데이트 전까지 유지)
+    //  · 업데이트해도 고른 테마를 그대로 두고 싶으면 THEME_RESET_ON_UPDATE 를 false 로
+    var THEME_RESET_ON_UPDATE = true;
+    var t = "forest";
+    try {
+      if (THEME_RESET_ON_UPDATE && localStorage.getItem("pension_theme_ver") !== APP_VERSION) {
+        localStorage.removeItem("pension_theme"); localStorage.setItem("pension_theme_ver", APP_VERSION);
+      }
+      t = localStorage.getItem("pension_theme") || t;
+    } catch (e) {}
     if (!/^(forest|classic|dark)$/.test(t)) t = "forest";
     document.documentElement.setAttribute("data-theme", t);
     var m = document.querySelector('meta[name="theme-color"]');
@@ -1038,7 +1047,7 @@
 
   /* =============================================================
      테마 공통 (모든 테마)
-     · 테마: <html data-theme="forest | classic | dark"> — 왼쪽 아래 테마 버튼으로 바꿈 (localStorage pension_theme)
+     · 테마: <html data-theme="forest(영주 마을) | classic(클래식) | dark(다크)"> — 왼쪽 아래 테마 버튼으로 바꿈 (localStorage pension_theme)
      · 테마별 색은 아래 :where(html[data-theme="…"]) 블록에만 있음 → :where 라서 원래 규칙과 우선순위가 같고, 뒤에 있어서 덮어씀
      ============================================================= */
   /* 예약 버튼 아이콘: 더하기 뒤 빈 틈 색 = 버튼 색 */
@@ -1061,12 +1070,12 @@
     bottom: calc(26px + env(safe-area-inset-bottom));
     width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    background: #fff; color: var(--hot);
+    background: #fff; color: var(--rose);
     box-shadow: 0 6px 14px -6px rgba(40, 30, 60, .35), 0 0 0 1px rgba(40, 30, 60, .06);
     transition: transform .15s, translate .42s cubic-bezier(.2, .8, .2, 1); touch-action: manipulation;
   }
   .thbtn:active { transform: scale(.92); }
-  .thbtn svg { display: block; }
+  .thbtn svg { display: block; position: relative; top: -.5px; }
   .thmenu {
     position: fixed; z-index: 31; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
     bottom: calc(82px + env(safe-area-inset-bottom));
@@ -1083,10 +1092,17 @@
   }
   .thmenu button:active { background: rgba(40, 30, 60, .05); }
   .thmenu button.on { background: var(--soft); }
-  .thmenu .ths { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
-  .thmenu .ths.forest { background: conic-gradient(from 200deg, #ffcf4d 0 33%, #5cae3e 0 66%, #ff6150 0); box-shadow: 0 0 0 2px #ffd25e; }
-  .thmenu .ths.classic { background: linear-gradient(135deg, #fff 0 50%, #ff5a7a 50%); }
-  .thmenu .ths.dark { background: linear-gradient(135deg, #1b2537 0 50%, #ff6b8a 50%); }
+  /* 메뉴 왼쪽: 타이틀 "영주 할매" 탭처럼 — 각 테마의 탭 색 위에 나무 */
+  .thmenu .thi {
+    flex: none; width: 30px; height: 30px; border-radius: 9px 9px 9px 3px; display: flex; align-items: center; justify-content: center;
+  }
+  .thmenu .thi svg { display: block; }
+  .thmenu .thi.forest {
+    color: #3f8c2a; box-shadow: inset 0 0 0 1px #e8b65e, inset 0 1.5px 0 rgba(255, 255, 255, .65);
+    background: repeating-linear-gradient(176deg, rgba(160, 96, 30, .05) 0 2px, transparent 2px 6px), linear-gradient(180deg, #ffe8ad, #fbd383);
+  }
+  .thmenu .thi.classic { color: #c4506a; background: #ffd4df; box-shadow: inset 0 0 0 1px #efcfd8; }
+  .thmenu .thi.dark { color: #ff8fa8; background: #33263f; box-shadow: inset 0 0 0 1px #4a3550; }
   .thmenu .thn { flex: 1; }
   .thmenu .thk { flex: none; opacity: 0; color: var(--hot); }
   .thmenu button.on .thk { opacity: 1; }
@@ -1094,7 +1110,7 @@
   @media (prefers-reduced-motion: reduce) { .thmenu, .thmenu.open { transition: none; } }
 
   /* =============================================================
-     🌳 영주 산 (기본 테마)
+     🌳 영주 마을 (기본 테마)
      ============================================================= */
   /* =============================================================
      🌳 숲속 나무집 테마 (디자인만 덮어씀)
@@ -1526,9 +1542,9 @@
     background: repeating-linear-gradient(180deg, rgba(110, 66, 24, .32) 0 3px, transparent 3px 6px);
   }
   :where(html[data-theme="forest"]) .ns-stop.z, :where(html[data-theme="forest"]) .ns-stop.z.in { color: #a08c74; }
-  /* ---------- 테마 버튼 · 메뉴 (영주 산) ---------- */
+  /* ---------- 테마 버튼 · 메뉴 (영주 마을) ---------- */
   :where(html[data-theme="forest"]) .thbtn {
-    background: linear-gradient(180deg, #fffdf8, #f9f1e3); color: var(--wood);
+    background: linear-gradient(180deg, #fffdf8, #f9f1e3); color: var(--leaf-dk);
     box-shadow: 0 0 0 2px #f6dc9a, inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge), 0 8px 16px -8px rgba(110, 66, 24, .5);
   }
   :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
@@ -1735,11 +1751,10 @@
   :where(html[data-theme="dark"]) #gate .ico { background: var(--s2); box-shadow: 0 0 0 1px #2b3550; }
   :where(html[data-theme="dark"]) #gate .ico[style] { color: var(--ink) !important; }
   /* 테마 버튼 · 메뉴 */
-  :where(html[data-theme="dark"]) .thbtn { background: var(--s2); color: #c9d1e4; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
+  :where(html[data-theme="dark"]) .thbtn { background: var(--s2); color: var(--rose); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
   :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
   :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
   :where(html[data-theme="dark"]) .thmenu button.on { background: #2a2236; }
-  :where(html[data-theme="dark"]) .thmenu .ths { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
 </style>
 </head>
 <body>
@@ -1750,8 +1765,8 @@
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
   <button class="mvh r" id="mvR" aria-label="앱을 오른쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="8.5" height="14" rx="2.2"/><path d="M5 13.2h1.5"/><path d="M13 9h7.2M17.4 6.2L20.2 9l-2.8 2.8"/></svg></button>
     <!-- 테마 버튼 (왼쪽 아래) + 고르기 메뉴 -->
-  <button class="thbtn" id="thBtn" aria-label="테마" title="테마" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0 0 17.6c1.3 0 2-.9 2-1.9 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h2.1c2.3 0 4-1.9 4-4.2 0-3.9-3.9-7-8.8-7z"/><circle cx="7.6" cy="11.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="14.8" cy="7.4" r="1.25" fill="currentColor" stroke="none"/></svg></button>
-  <div class="thmenu" id="thMenu" role="menu"><div class="tht">테마</div><button role="menuitemradio" data-th="forest"><i class="ths forest"></i><span class="thn">영주 산</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" data-th="classic"><i class="ths classic"></i><span class="thn">클래식</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" data-th="dark"><i class="ths dark"></i><span class="thn">다크</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+  <button class="thbtn" id="thBtn" aria-label="테마" title="테마" aria-haspopup="true" aria-expanded="false"><svg viewBox="5.3 1.3 13.4 21.4" width="17" height="27" aria-hidden="true"><rect x="10.75" y="18.8" width="2.5" height="3.7" rx="1.25" fill="currentColor"/><path fill="currentColor" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L17.6 13C18.2 14.3 18.4 15.3 18.4 16.3C18.4 18.8 16.9 20.4 14.5 20.4H9.5C7.1 20.4 5.6 18.8 5.6 16.3C5.6 15.3 5.8 14.3 6.4 13Z"/><path fill="#fff" opacity=".45" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L16.05 9.6H7.95Z"/><g fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2V18.4"/><path d="M9.3 12.5L12 14.4L14.7 12.5"/><path d="M8.3 15.2L12 17.6L15.7 15.2"/></g></svg></button>
+  <div class="thmenu" id="thMenu" role="menu"><div class="tht">테마</div><button role="menuitemradio" data-th="forest"><i class="thi forest"><svg viewBox="5.3 1.3 13.4 21.4" width="13" height="20" aria-hidden="true"><rect x="10.75" y="18.8" width="2.5" height="3.7" rx="1.25" fill="currentColor"/><path fill="currentColor" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L17.6 13C18.2 14.3 18.4 15.3 18.4 16.3C18.4 18.8 16.9 20.4 14.5 20.4H9.5C7.1 20.4 5.6 18.8 5.6 16.3C5.6 15.3 5.8 14.3 6.4 13Z"/><path fill="#fff" opacity=".45" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L16.05 9.6H7.95Z"/><g fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2V18.4"/><path d="M9.3 12.5L12 14.4L14.7 12.5"/><path d="M8.3 15.2L12 17.6L15.7 15.2"/></g></svg></i><span class="thn">영주 마을</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" data-th="classic"><i class="thi classic"><svg viewBox="5.3 1.3 13.4 21.4" width="13" height="20" aria-hidden="true"><rect x="10.75" y="18.8" width="2.5" height="3.7" rx="1.25" fill="currentColor"/><path fill="currentColor" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L17.6 13C18.2 14.3 18.4 15.3 18.4 16.3C18.4 18.8 16.9 20.4 14.5 20.4H9.5C7.1 20.4 5.6 18.8 5.6 16.3C5.6 15.3 5.8 14.3 6.4 13Z"/><path fill="#fff" opacity=".45" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L16.05 9.6H7.95Z"/><g fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2V18.4"/><path d="M9.3 12.5L12 14.4L14.7 12.5"/><path d="M8.3 15.2L12 17.6L15.7 15.2"/></g></svg></i><span class="thn">클래식</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" data-th="dark"><i class="thi dark"><svg viewBox="5.3 1.3 13.4 21.4" width="13" height="20" aria-hidden="true"><rect x="10.75" y="18.8" width="2.5" height="3.7" rx="1.25" fill="currentColor"/><path fill="currentColor" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L17.6 13C18.2 14.3 18.4 15.3 18.4 16.3C18.4 18.8 16.9 20.4 14.5 20.4H9.5C7.1 20.4 5.6 18.8 5.6 16.3C5.6 15.3 5.8 14.3 6.4 13Z"/><path fill="#fff" opacity=".45" d="M11.2 2.3C11.6 1.6 12.4 1.6 12.8 2.3L16.05 9.6H7.95Z"/><g fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.2V18.4"/><path d="M9.3 12.5L12 14.4L14.7 12.5"/><path d="M8.3 15.2L12 17.6L15.7 15.2"/></g></svg></i><span class="thn">다크</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
   <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path class="fabcut" d="M19 15v7M15.5 18.5h7" stroke="#ff5a7a" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
 
   <!-- 예약을 눌렀을 때: 메인 화면과 똑같은 예약 카드 + 버튼 2개 / 삭제하기 → 창이 늘어나며 확인 모드 -->
@@ -2015,9 +2030,9 @@
   //  · 1 분홍 · 2 살구 · 3 레몬 노랑 · 4 청록(예전 6번) · 5 하늘 파랑 · 6 단체
   //    (따뜻한 색 셋 / 차가운 색 둘로 고르게 — 비슷해 보이던 초록·청록, 보라·단체 짝을 없앰)
   //  · 6번 = 단체: 분홍 · 라벤더 · 민트가 섞인 홀로그램 (카드 · 막대 · 페인트 모두 그라데이션, 선 색은 보라분홍)
-  // 테마 (head 에서 정함): forest = 영주 산 · classic = 클래식 · dark = 다크
+  // 테마 (head 에서 정함): forest = 영주 마을 · classic = 클래식 · dark = 다크
   var THEME = document.documentElement.getAttribute("data-theme") || "forest";
-  // 영주 산: 같은 색 계열을 숲속 과일빛으로 (순서 · 번호 그대로 → 시트에 저장된 색 번호와 그대로 맞음) / 클래식 · 다크: 원래 색
+  // 영주 마을: 같은 색 계열을 숲속 과일빛으로 (순서 · 번호 그대로 → 시트에 저장된 색 번호와 그대로 맞음) / 클래식 · 다크: 원래 색
   var COLORS = THEME === "forest" ? [
     ["#ff5f6d", "#ffdade", "#b52a3c", "#fff0f1", "#ffd6db"],   // 🌳 1: 딸기
     ["#ff8f3d", "#ffe2c9", "#a14a0c", "#fff3e6", "#ffdcbf"],   // 2: 귤

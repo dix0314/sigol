@@ -8,21 +8,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.10";</script>
+<script>var APP_VERSION = "2026.12.01.11";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
   // 테마: 영주 마을(forest, 기본) · 클래식(classic) · 다크(dark) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
   //  · 화면을 그리기 전에 바로 붙여서 처음 열 때 다른 테마가 번쩍 보이지 않게
   (function () {
-    // 새 버전으로 처음 열 때는 무조건 영주 마을로 시작 (그 뒤 고른 테마는 다음 업데이트 전까지 유지)
-    //  · 업데이트해도 고른 테마를 그대로 두고 싶으면 THEME_RESET_ON_UPDATE 를 false 로
-    var THEME_RESET_ON_UPDATE = true;
+    // 이번 버전(2026.12.01.11)을 처음 열 때 한 번만 영주 마을로 시작 → 그 뒤 업데이트에서는 고른 테마 그대로 유지
+    //  · 나중에 다시 한 번 모두 영주 마을로 돌리고 싶으면 THEME_RESET 값을 그 버전 번호로 바꾸기
+    var THEME_RESET = "2026.12.01.11";
     var t = "forest";
     try {
-      if (THEME_RESET_ON_UPDATE && localStorage.getItem("pension_theme_ver") !== APP_VERSION) {
-        localStorage.removeItem("pension_theme"); localStorage.setItem("pension_theme_ver", APP_VERSION);
+      if (localStorage.getItem("pension_theme_reset") !== THEME_RESET) {
+        localStorage.removeItem("pension_theme"); localStorage.setItem("pension_theme_reset", THEME_RESET);
       }
+      localStorage.removeItem("pension_theme_ver");   // 예전(2026.12.01.10) 방식 표시 정리
       t = localStorage.getItem("pension_theme") || t;
     } catch (e) {}
     if (!/^(forest|classic|dark)$/.test(t)) t = "forest";
@@ -1109,6 +1110,14 @@
   html.th-go body { opacity: 0; transition: opacity .16s; }                 /* 테마를 바꿀 때 살짝 사라졌다 새 테마로 */
   @media (prefers-reduced-motion: reduce) { .thmenu, .thmenu.open { transition: none; } }
 
+  /* 지난 날짜: 조금 더 어둡게 (클래식 기준 — 영주 마을 · 다크는 각 테마에서 덮어씀)
+     · 지난 다른 달 날짜(.out.past)도 같은 어두운 칸, 숫자는 다른 달처럼 흐리게 */
+  .cday.past, .cday.out.past { background: #eeeef2; --cbg: #eeeef2; }
+  .cday.past .cnum { color: #b4b4be; }
+  .cday.out.past .cnum { color: #c8c8d0; }
+  .cday.out.past.sun .cnum { color: #eab3be; }
+  .cday.past.sel, .cday.out.past.sel { background: #dcdce3; --cbg: #dcdce3; }
+
   /* =============================================================
      🌳 영주 마을 (기본 테마)
      ============================================================= */
@@ -1186,14 +1195,15 @@
   :where(html[data-theme="forest"]) .cal > .cal-head span { color: var(--wood-dk); }
   :where(html[data-theme="forest"]) .cal > .cal-head .sun, :where(html[data-theme="forest"]) .cal-head .sun { color: #e5432f; }
   :where(html[data-theme="forest"]) .cday + .cday { box-shadow: inset 1px 0 0 #f5eee2; }
-  :where(html[data-theme="forest"]) .cday.past { background: #faf6ee; }
-  :where(html[data-theme="forest"]) .cday.past { --cbg: #faf6ee; }
+  :where(html[data-theme="forest"]) .cday.past, :where(html[data-theme="forest"]) .cday.out.past { background: #f1e9dc; --cbg: #f1e9dc; }
   :where(html[data-theme="forest"]) .cday.sel { background: #fff4dc; --cbg: #fff4dc; }
   :where(html[data-theme="forest"]) .cday.sun .cnum { color: #e5432f; }
-  :where(html[data-theme="forest"]) .cday.past .cnum { color: #cfc6b8; }
+  :where(html[data-theme="forest"]) .cday.past .cnum { color: #bbaf9e; }
+  :where(html[data-theme="forest"]) .cday.out.past .cnum { color: #cdc2b2; }
+  :where(html[data-theme="forest"]) .cday.out.past.sun .cnum { color: #ecb3a5; }
   :where(html[data-theme="forest"]) .cday.out .cnum { color: #ddd5c8; }
   :where(html[data-theme="forest"]) .cday.out.sun .cnum { color: #f5c0b2; }
-  :where(html[data-theme="forest"]) .cday.past.sel { background: #ece5d8; --cbg: #ece5d8; }
+  :where(html[data-theme="forest"]) .cday.past.sel, :where(html[data-theme="forest"]) .cday.out.past.sel { background: #e3d9c8; --cbg: #e3d9c8; }
   :where(html[data-theme="forest"]) .cday.past.sel .cnum { color: #5a4a3a; }
   :where(html[data-theme="forest"]) .cday.past.sel .cnum::after { background: #5a4a3a; }
   /* 오늘: 게임 스테이지 배지처럼 — 반짝이는 딸기 동그라미 + 꿀빛 금테 */
@@ -1590,14 +1600,16 @@
   :where(html[data-theme="dark"]) .cal > .cal-head .sun, :where(html[data-theme="dark"]) .cal-head .sun { color: #ff6b81; }
   :where(html[data-theme="dark"]) .cday + .cday { box-shadow: inset 1px 0 0 #1f2839; }
   :where(html[data-theme="dark"]) .cday { --cbg: #151d2c; }
-  :where(html[data-theme="dark"]) .cday.past { background: #121926; --cbg: #121926; }
+  :where(html[data-theme="dark"]) .cday.past, :where(html[data-theme="dark"]) .cday.out.past { background: #0b1019; --cbg: #0b1019; }
   :where(html[data-theme="dark"]) .cday.sel { background: #2a2236; --cbg: #2a2236; }
   :where(html[data-theme="dark"]) .cnum { color: var(--ink); }
   :where(html[data-theme="dark"]) .cday.sun .cnum { color: #ff6b81; }
   :where(html[data-theme="dark"]) .cday.past .cnum { color: #4a5570; }
   :where(html[data-theme="dark"]) .cday.out .cnum { color: #3d4760; }
   :where(html[data-theme="dark"]) .cday.out.sun .cnum { color: #6b3a4a; }
-  :where(html[data-theme="dark"]) .cday.past.sel { background: #263048; --cbg: #263048; }
+  :where(html[data-theme="dark"]) .cday.out.past .cnum { color: #353f57; }
+  :where(html[data-theme="dark"]) .cday.out.past.sun .cnum { color: #5a3442; }
+  :where(html[data-theme="dark"]) .cday.past.sel, :where(html[data-theme="dark"]) .cday.out.past.sel { background: #263048; --cbg: #263048; }
   :where(html[data-theme="dark"]) .cday.past.sel .cnum { color: #c7cfe0; }
   :where(html[data-theme="dark"]) .cday.past.sel .cnum::after { background: #c7cfe0; }
   :where(html[data-theme="dark"]) .cday.past .cmon, :where(html[data-theme="dark"]) .cday.out .cmon { color: #5d6884; }
@@ -2767,7 +2779,7 @@
       wk.forEach(function (k, i) {
         var d = new Date(keyMs(k)), past = k < tk, out = d.getMonth() + 1 !== mo.m;
         var off = k < CAL_START;                                  // 시작점 이전만 누를 수 없음 (지난 날도 눌러서 그날 일정 보기)
-        var cls = "cday" + (out ? " out" : past ? " past" : "") + (k === tk ? " today" : "") +
+        var cls = "cday" + (out ? " out" : "") + (past ? " past" : "")   /* 지난 다른 달 날짜(예: 12월 화면의 11/29 · 30)도 지난 날로 어둡게 */ + (k === tk ? " today" : "") +
           (state.mode === "day" && k === state.sel ? " sel" : "") + (isRed(k) ? " sun" : "");
         var mon = k === tk ? '<span class="cmon">오늘</span>'
           : d.getDate() === 1 ? '<span class="cmon">' + (d.getMonth() + 1) + "월</span>" : "";   // 매달 1일 위에 "N월"

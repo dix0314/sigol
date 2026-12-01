@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.12";</script>
+<script>var APP_VERSION = "2026.12.01.13";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1110,16 +1110,13 @@
   html.th-go body { opacity: 0; transition: opacity .16s; }                 /* 테마를 바꿀 때 살짝 사라졌다 새 테마로 */
   @media (prefers-reduced-motion: reduce) { .thmenu, .thmenu.open { transition: none; } }
 
-  /* 지난 날짜: 조금 더 어둡게 (클래식 기준 — 영주 마을 · 다크는 각 테마에서 덮어씀)
+  /* 지난 날짜: 원래보다 살짝 어둡게 — 원래 색과 2026.12.01.11 색의 중간 (클래식 기준 — 영주 마을 · 다크는 각 테마에서 덮어씀)
      · 지난 다른 달 날짜(.out.past)도 같은 어두운 칸, 숫자는 다른 달처럼 흐리게 */
-  .cday.past, .cday.out.past { background: #eeeef2; --cbg: #eeeef2; }
-  .cday.past .cnum { color: #b4b4be; }
-  .cday.out.past .cnum { color: #c8c8d0; }
-  .cday.out.past.sun .cnum { color: #eab3be; }
-  .cday.past.sel, .cday.out.past.sel { background: #dcdce3; --cbg: #dcdce3; }
-  /* 달력 줄 선: 어두워진 지난 날짜 칸 위에서도 보이게 조금 짙게 (클래식 기준) */
-  .wk { border-top-color: #dcdce3; }
-  .cday + .cday.past { box-shadow: inset 1px 0 0 #e1e1e8; }
+  .cday.past, .cday.out.past { background: #f3f3f6; --cbg: #f3f3f6; }
+  .cday.past .cnum { color: #bebec7; }
+  .cday.out.past .cnum { color: #d0d0d7; }
+  .cday.out.past.sun .cnum { color: #f0bbc5; }
+  .cday.past.sel, .cday.out.past.sel { background: #e0e0e6; --cbg: #e0e0e6; }
 
   /* =============================================================
      🌳 영주 마을 (기본 테마)
@@ -1198,15 +1195,15 @@
   :where(html[data-theme="forest"]) .cal > .cal-head span { color: var(--wood-dk); }
   :where(html[data-theme="forest"]) .cal > .cal-head .sun, :where(html[data-theme="forest"]) .cal-head .sun { color: #e5432f; }
   :where(html[data-theme="forest"]) .cday + .cday { box-shadow: inset 1px 0 0 #f5eee2; }
-  :where(html[data-theme="forest"]) .cday.past, :where(html[data-theme="forest"]) .cday.out.past { background: #f1e9dc; --cbg: #f1e9dc; }
+  :where(html[data-theme="forest"]) .cday.past, :where(html[data-theme="forest"]) .cday.out.past { background: #f5efe5; --cbg: #f5efe5; }
   :where(html[data-theme="forest"]) .cday.sel { background: #fff4dc; --cbg: #fff4dc; }
   :where(html[data-theme="forest"]) .cday.sun .cnum { color: #e5432f; }
-  :where(html[data-theme="forest"]) .cday.past .cnum { color: #bbaf9e; }
-  :where(html[data-theme="forest"]) .cday.out.past .cnum { color: #cdc2b2; }
-  :where(html[data-theme="forest"]) .cday.out.past.sun .cnum { color: #ecb3a5; }
+  :where(html[data-theme="forest"]) .cday.past .cnum { color: #c5baab; }
+  :where(html[data-theme="forest"]) .cday.out.past .cnum { color: #d5cbbd; }
+  :where(html[data-theme="forest"]) .cday.out.past.sun .cnum { color: #f0b9ab; }
   :where(html[data-theme="forest"]) .cday.out .cnum { color: #ddd5c8; }
   :where(html[data-theme="forest"]) .cday.out.sun .cnum { color: #f5c0b2; }
-  :where(html[data-theme="forest"]) .cday.past.sel, :where(html[data-theme="forest"]) .cday.out.past.sel { background: #e3d9c8; --cbg: #e3d9c8; }
+  :where(html[data-theme="forest"]) .cday.past.sel, :where(html[data-theme="forest"]) .cday.out.past.sel { background: #e7dfd0; --cbg: #e7dfd0; }
   :where(html[data-theme="forest"]) .cday.past.sel .cnum { color: #5a4a3a; }
   :where(html[data-theme="forest"]) .cday.past.sel .cnum::after { background: #5a4a3a; }
   /* 오늘: 게임 스테이지 배지처럼 — 반짝이는 딸기 동그라미 + 꿀빛 금테 */
@@ -1563,9 +1560,6 @@
   :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
   :where(html[data-theme="forest"]) .thmenu button:active { background: rgba(110, 66, 24, .06); }
   :where(html[data-theme="forest"]) .thmenu button.on { background: #fff1dc; }
-  /* 달력 줄 선: 어두워진 지난 날짜 칸 위에서도 보이게 */
-  :where(html[data-theme="forest"]) .wk { border-top-color: #e6d5b8; }
-  :where(html[data-theme="forest"]) .cday + .cday.past { box-shadow: inset 1px 0 0 #e7dac5; }
   /* =============================================================
      🌸 클래식 (원래 분홍 디자인) — 원래 CSS 그대로 + 아래 몇 가지만
      ============================================================= */
@@ -1773,9 +1767,6 @@
   :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
   :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
   :where(html[data-theme="dark"]) .thmenu button.on { background: #2a2236; }
-  /* 달력 줄 선: 다크는 원래대로 */
-  :where(html[data-theme="dark"]) .wk { border-top-color: var(--line); }
-  :where(html[data-theme="dark"]) .cday + .cday.past { box-shadow: inset 1px 0 0 #1f2839; }
 </style>
 </head>
 <body>

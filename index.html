@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.14";</script>
+<script>var APP_VERSION = "2026.12.01.15";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1122,6 +1122,18 @@
      · 색은 테마마다 --pastline 으로 (없으면 안 보임) */
   .cday.past::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--pastline, transparent); pointer-events: none; }
   .cday + .cday.past { box-shadow: inset 1px 0 0 var(--pastline, #f4f4f7); }
+  /* 어두운 지난 날짜 칸과 맞닿은 선도 같은 짙은 색 (예: 오늘 1일 칸의 위 · 왼쪽 선)
+     · 위: 바로 위 줄의 같은 자리 칸이 지난 날이면 / 왼쪽: 바로 왼쪽 칸이 지난 날이면 */
+  .wk:has(> .cday:nth-child(1).past) + .wk > .cday:nth-child(1):not(.past)::before,
+  .wk:has(> .cday:nth-child(2).past) + .wk > .cday:nth-child(2):not(.past)::before,
+  .wk:has(> .cday:nth-child(3).past) + .wk > .cday:nth-child(3):not(.past)::before,
+  .wk:has(> .cday:nth-child(4).past) + .wk > .cday:nth-child(4):not(.past)::before,
+  .wk:has(> .cday:nth-child(5).past) + .wk > .cday:nth-child(5):not(.past)::before,
+  .wk:has(> .cday:nth-child(6).past) + .wk > .cday:nth-child(6):not(.past)::before,
+  .wk:has(> .cday:nth-child(7).past) + .wk > .cday:nth-child(7):not(.past)::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--pastline, transparent); pointer-events: none;
+  }
+  .cday.past + .cday:not(.past) { box-shadow: inset 1px 0 0 var(--pastline, #f4f4f7); }
 
   /* =============================================================
      🌳 영주 마을 (기본 테마)

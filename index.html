@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.16";</script>
+<script>var APP_VERSION = "2026.12.01.17";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1172,7 +1172,9 @@
   :where(html[data-theme="forest"]) body { background: transparent; }
   :where(html[data-theme="forest"]) body::before {
     content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    /* 맨 위 띠는 폰 상단(시계 · 배터리) 막대와 같은 크림색 → 막대와 바탕이 끊김 없이 이어져 보이게 */
     background:
+      linear-gradient(180deg, #fffaf0 0, rgba(255, 250, 240, 0) 120px),
       radial-gradient(120% 60% at -10% -10%, rgba(140, 205, 110, .2), transparent 60%),
       radial-gradient(90% 50% at 110% 0%, rgba(255, 207, 77, .18), transparent 62%),
       radial-gradient(80% 50% at 50% 115%, rgba(255, 140, 110, .09), transparent 65%),
@@ -2087,6 +2089,10 @@
   // sel: 고른 날짜 / mode: "day" (고른 날) | "all" (전체)
   // 열 때마다 항상 처음 화면 (이번 달 · 오늘 · 고른 날 목록) 으로 시작 — 마지막에 본 화면은 저장하지 않음
   var state = { page: 0, slide: null, sel: null, mode: "day", all: null, seq: 0, lastLoad: null, loading: false, err: null, act: null, edit: null };
+  // 테마를 바꿀 때(다시 열기 직전) 지금 보던 달 · 고른 날 · 목록 · 스크롤 위치를 잠깐 저장 → 다시 열리면 그대로 (아래 start)
+  window.pensionKeepView = function () {
+    try { sessionStorage.setItem("pension_keep", JSON.stringify({ day: todayKey(), page: state.page, sel: state.sel, mode: state.mode, y: window.scrollY })); } catch (e) {}
+  };
   try { localStorage.removeItem("sigol_view_v2"); } catch (e) {}   // 예전에 저장해 둔 화면 기록 지우기
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // 스크롤 위치도 기억하지 않음
 
@@ -4075,9 +4081,21 @@
   (function start() {
     resetView();
     window.scrollTo(0, 0);
+    // 테마를 바꿔서 다시 열린 경우: 보던 달 · 고른 날 · 목록 · 스크롤 그대로 (같은 날 · 한 번만)
+    var keep = null;
+    try { keep = JSON.parse(sessionStorage.getItem("pension_keep") || "null"); sessionStorage.removeItem("pension_keep"); } catch (e) {}
+    if (keep && keep.day === todayKey()) {
+      state.page = Math.max(minPage(), keep.page | 0);
+      if (keep.sel) state.sel = keep.sel;
+      state.mode = keep.mode === "all" ? "all" : "day";
+    } else keep = null;
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
     if (cached && cached.bookings) { state.loading = true; onAll(cached, true); }
+    if (keep && keep.y) {
+      window.scrollTo(0, keep.y);
+      requestAnimationFrame(function () { window.scrollTo(0, keep.y); });
+    }
     if (!window.PENSION_KEY || !API_URL) { $("main").innerHTML = ""; return; }   // 초대 링크 없음: 안내 화면만
     state.wantSync = true;
     load();
@@ -4208,6 +4226,7 @@
     var t = b.getAttribute("data-th");
     if (t === cur) { setOpen(false); return; }
     try { localStorage.setItem("pension_theme", t); } catch (x) {}
+    if (window.pensionKeepView) window.pensionKeepView();      // 다시 열려도 보던 자리 그대로
     document.documentElement.classList.add("th-go");
     setTimeout(function () { location.reload(); }, 170);
   });

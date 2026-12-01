@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.18";</script>
+<script>var APP_VERSION = "2026.12.01.19";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -28,6 +28,7 @@
     } catch (e) {}
     if (!/^(forest|classic|dark)$/.test(t)) t = "forest";
     document.documentElement.setAttribute("data-theme", t);
+    try { if (sessionStorage.getItem("pension_keep")) document.documentElement.classList.add("th-still"); } catch (e) {}   // 테마 바꿔 다시 열림: 움직임 없이 그 자리에
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", { forest: "#fffaf0", classic: "#ffffff", dark: "#0e1420" }[t]);
   })();
@@ -1140,8 +1141,10 @@
      · 빈 페이지는 높이가 0이라(달력 높이 계산에 쓰임) 대신 현재 달 페이지 왼쪽 바깥에 같은 높이의 칸을 덧그림 */
   .cal-page:empty + .cal-page::before {
     content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: calc(100% + 1px); pointer-events: none;
-    background: #e9e9ee;
+    background: #e9e9ee; box-shadow: inset -1px 0 0 var(--emptyline, #d9d9e1);   /* 오른쪽 끝 = 첫 달 왼쪽 선 */
   }
+  /* 테마를 바꿔 다시 열린 첫 순간: 옆으로 옮겨 둔 앱 위치(넓은 화면) 등이 스르륵 움직이지 않고 그 자리에 바로 (head 에서 붙이고 두 프레임 뒤 뗌) */
+  html.th-still *, html.th-still *::before, html.th-still *::after { transition: none !important; }
 
   /* =============================================================
      🌳 영주 마을 (기본 테마)
@@ -1179,9 +1182,7 @@
   :where(html[data-theme="forest"]) body { background: transparent; }
   :where(html[data-theme="forest"]) body::before {
     content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    /* 맨 위 띠는 폰 상단(시계 · 배터리) 막대와 같은 크림색 → 막대와 바탕이 끊김 없이 이어져 보이게 */
     background:
-      linear-gradient(180deg, #fffaf0 0, rgba(255, 250, 240, 0) 120px),
       radial-gradient(120% 60% at -10% -10%, rgba(140, 205, 110, .2), transparent 60%),
       radial-gradient(90% 50% at 110% 0%, rgba(255, 207, 77, .18), transparent 62%),
       radial-gradient(80% 50% at 50% 115%, rgba(255, 140, 110, .09), transparent 65%),
@@ -1588,9 +1589,14 @@
   }
   :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
   :where(html[data-theme="forest"]) .thmenu button:active { background: rgba(110, 66, 24, .06); }
-  :where(html[data-theme="forest"]) .thmenu button.on { background: #fff1dc; }
+  :where(html[data-theme="forest"]) .thmenu button.on {
+    background: linear-gradient(180deg, #80c95f 0%, #5cae3e 60%, #53a338 100%); color: #fff;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -2.5px 0 rgba(40, 100, 20, .3); text-shadow: 0 1px 0 rgba(30, 80, 15, .3);
+  }
+  :where(html[data-theme="forest"]) .thmenu button.on .thk { color: #fff; }
+  :where(html[data-theme="forest"]) .thmenu button.on .thi { box-shadow: inset 0 0 0 1px #e8b65e, inset 0 1.5px 0 rgba(255, 255, 255, .65), 0 0 0 1.5px rgba(255, 255, 255, .7); }
   /* 처음 달에서 오른쪽으로 끌 때 빈 칸 */
-  :where(html[data-theme="forest"]) .cal-page:empty + .cal-page::before { background: #ece2d1; }
+  :where(html[data-theme="forest"]) .cal-page:empty + .cal-page::before { background: #ece2d1; --emptyline: #dccaa9; }
   /* =============================================================
      🌸 클래식 (원래 분홍 디자인) — 원래 CSS 그대로 + 아래 몇 가지만
      ============================================================= */
@@ -1604,10 +1610,10 @@
      ============================================================= */
   html[data-theme="dark"] {
     color-scheme: dark;
-    --hot: #ff6b8a; --pink: #f08aa3; --soft: #3a2436; --rose: #ff8fa8; --navy: #c7d2f0; --dotline: #7a4a5c;
+    --hot: #ec5f7f; --pink: #f08aa3;   /* 버튼 · 알약 분홍: 살짝 어둡게 (#ff6b8a → #ec5f7f) */ --soft: #3a2436; --rose: #ff8fa8; --navy: #c7d2f0; --dotline: #7a4a5c;
     --ink: #e7ecf6; --sub: #8a96b0; --line: #253049; --grey: #212b3f;
     --bg0: #0e1420; --s1: #151d2c; --s2: #1d2638; --s3: #26314a;
-    --fabcut: #ff6b8a;
+    --fabcut: #ec5f7f;
     --pastline: #1f2839;     /* 지난 날짜 칸 선: 다크는 원래와 같은 색 */
   }
   html:where([data-theme="dark"]), :where(html[data-theme="dark"]) body { background: var(--bg0); }
@@ -1679,7 +1685,7 @@
   :where(html[data-theme="dark"]) .st { background: #3a2232; color: #ff8fa8; }
   :where(html[data-theme="dark"]) .st.come { background: var(--hot); color: #fff; }
   :where(html[data-theme="dark"]) .st.stay { background: #27324a; color: #b5c0d8; }
-  :where(html[data-theme="dark"]) .st.go { background: #d0406c; color: #fff; }
+  :where(html[data-theme="dark"]) .st.go { background: #c13a63; color: #fff; }
   :where(html[data-theme="dark"]) .st.done { background: #222b3d; color: #7c88a2; }
   :where(html[data-theme="dark"]) .st.later { background: color-mix(in srgb, var(--c) 28%, #151d2c); color: color-mix(in srgb, var(--c) 50%, #fff); box-shadow: inset 0 1px 2.5px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .05); }
   :where(html[data-theme="dark"]) .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 134, 163, .24) 0%, rgba(185, 140, 240, .24) 52%, rgba(111, 207, 182, .26) 100%); color: #dcc4ff; }
@@ -1711,7 +1717,7 @@
   :where(html[data-theme="dark"]) .dwait i { border-color: #4a2a38; border-top-color: #ff7d98; }
   :where(html[data-theme="dark"]) .dwait.up { color: color-mix(in srgb, var(--c) 50%, #fff); }
   :where(html[data-theme="dark"]) .empty { border-color: #2b3550; color: var(--sub); }
-  :where(html[data-theme="dark"]) .addbtn { box-shadow: 0 8px 20px -6px rgba(255, 107, 138, .55), 0 2px 5px rgba(0, 0, 0, .35); }
+  :where(html[data-theme="dark"]) .addbtn { box-shadow: 0 8px 20px -6px rgba(236, 95, 127, .5), 0 2px 5px rgba(0, 0, 0, .35); }
   /* 아래에서 올라오는 창 */
   :where(html[data-theme="dark"]) .sheetbg { background: rgba(3, 6, 14, .6); }
   :where(html[data-theme="dark"]) .sheet { background: var(--s1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
@@ -1799,10 +1805,11 @@
   :where(html[data-theme="dark"]) .thbtn { background: var(--s2); color: var(--rose); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
   :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
   :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
-  :where(html[data-theme="dark"]) .thmenu button.on { background: #3a2c48; }
-  /* 고른 테마 칸: 메뉴 바탕보다 확실히 밝게 */
+  :where(html[data-theme="dark"]) .thmenu button.on { background: #ffc3d2; color: #2a1622; }
+  /* 고른 테마 칸: 밝은 분홍 + 짙은 글자 */
+  :where(html[data-theme="dark"]) .thmenu button.on .thk { color: #c23a62; }
   /* 처음 달에서 오른쪽으로 끌 때 빈 칸 */
-  :where(html[data-theme="dark"]) .cal-page:empty + .cal-page::before { background: #070a12; }
+  :where(html[data-theme="dark"]) .cal-page:empty + .cal-page::before { background: #070a12; --emptyline: #253049; }
 </style>
 </head>
 <body>
@@ -3322,17 +3329,20 @@
     delLineFit(ok);
     void ok.offsetWidth;                                         // 다시 열 때도 처음부터 채워지게
     ok.classList.add("arm");
+    // 삭제 버튼이 차오르는 동안 천천히 톡 · 톡 (차오름에 맞춰 조금씩 세게) → 다 차면 아래 vib 로 한 번 더
+    vib([12, 388, 14, 386, 16, 384, 18, 382, 20]);
     clearTimeout(delT);
     delT = setTimeout(function () {
       if (!sh.classList.contains("delmode")) return;
       ok.disabled = false;
       ok.classList.add("ready");
       ov.classList.add("ready");
-      vib(10);
+      vib(28);                                                   // 다 찼음: 조금 더 또렷하게 한 번
     }, DEL_ARM_MS);
   }
   function closeDel() {
     clearTimeout(delT);
+    vib(0);                                                      // 취소하면 진동도 바로 멈춤
     var sh = $("actbg").querySelector(".sheet"), ok = $("delOk");
     ok.disabled = true;
     ok.classList.remove("arm", "ready");
@@ -4225,6 +4235,8 @@
 <script>
 // ---------- 테마 버튼: 누르면 메뉴 → 고르면 저장하고 새 테마로 다시 열림 ----------
 (function () {
+  // 다시 열린 첫 화면이 다 그려진 뒤(두 프레임) 움직임 막기를 풂
+  requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.remove("th-still"); }); });
   var btn = document.getElementById("thBtn"), menu = document.getElementById("thMenu");
   var cur = document.documentElement.getAttribute("data-theme");
   [].forEach.call(menu.querySelectorAll("[data-th]"), function (b) {

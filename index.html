@@ -8,9 +8,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.8";</script>
+<script>var APP_VERSION = "2026.12.01.9";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
-<meta name="theme-color" content="#fffaf0">
+<meta name="theme-color" content="#ffffff">
+<script>
+  // 테마: 영주 산(forest, 기본) · 클래식(classic) · 다크(dark) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
+  //  · 화면을 그리기 전에 바로 붙여서 처음 열 때 다른 테마가 번쩍 보이지 않게
+  (function () {
+    var t = "forest"; try { t = localStorage.getItem("pension_theme") || t; } catch (e) {}
+    if (!/^(forest|classic|dark)$/.test(t)) t = "forest";
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", { forest: "#fffaf0", classic: "#ffffff", dark: "#0e1420" }[t]);
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="영주 할매">
@@ -1026,12 +1037,72 @@
   #gate .steps b { color: var(--ink); }
 
   /* =============================================================
+     테마 공통 (모든 테마)
+     · 테마: <html data-theme="forest | classic | dark"> — 왼쪽 아래 테마 버튼으로 바꿈 (localStorage pension_theme)
+     · 테마별 색은 아래 :where(html[data-theme="…"]) 블록에만 있음 → :where 라서 원래 규칙과 우선순위가 같고, 뒤에 있어서 덮어씀
+     ============================================================= */
+  /* 예약 버튼 아이콘: 더하기 뒤 빈 틈 색 = 버튼 색 */
+  .addbtn .fabcut { stroke: var(--fabcut, #ff5a7a); }
+
+  /* [무박 | 1박 ~ 4박]: 무박 구역 (바 왼쪽 끝 ~ 구분선) + 위아래 끝까지 이어지는 점선 */
+  .ns-zero {
+    position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px 0 0 15px; pointer-events: none;
+    background: #e9e9ee; box-shadow: inset 0 1px 3px rgba(40, 30, 60, .1), inset 0 -1px 0 rgba(255, 255, 255, .7);
+  }
+  .ns-zero::after {
+    content: ''; position: absolute; right: -.75px; top: 0; bottom: 0; width: 1.5px;
+    background: repeating-linear-gradient(180deg, rgba(40, 30, 60, .28) 0 3px, transparent 3px 6px);
+  }
+  .ns-stop.z, .ns-stop.z.in { color: #9a9aa5; }
+
+  /* ---------- 테마 버튼 (왼쪽 아래) + 고르기 메뉴 ---------- */
+  .thbtn {
+    position: fixed; z-index: 30; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: var(--hot);
+    box-shadow: 0 6px 14px -6px rgba(40, 30, 60, .35), 0 0 0 1px rgba(40, 30, 60, .06);
+    transition: transform .15s, translate .42s cubic-bezier(.2, .8, .2, 1); touch-action: manipulation;
+  }
+  .thbtn:active { transform: scale(.92); }
+  .thbtn svg { display: block; }
+  .thmenu {
+    position: fixed; z-index: 31; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    width: 176px; padding: 6px; border-radius: 18px;
+    background: #fff; box-shadow: 0 18px 40px -14px rgba(30, 30, 60, .45), 0 0 0 1px rgba(40, 30, 60, .06);
+    transform-origin: 23px calc(100% + 33px); transform: scale(.6); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .2s cubic-bezier(.3, 1.3, .5, 1), opacity .15s, visibility 0s linear .2s;
+  }
+  .thmenu.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1), opacity .15s, visibility 0s; }
+  .thmenu .tht { padding: 8px 10px 6px; font: 700 12px/1 var(--font-body); color: var(--sub); }
+  .thmenu button {
+    width: 100%; height: 46px; padding: 0 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink);
+    display: flex; align-items: center; gap: 10px; font: 400 15px/1 var(--font-title); -webkit-text-stroke: .3px currentColor; text-align: left;
+  }
+  .thmenu button:active { background: rgba(40, 30, 60, .05); }
+  .thmenu button.on { background: var(--soft); }
+  .thmenu .ths { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); }
+  .thmenu .ths.forest { background: conic-gradient(from 200deg, #ffcf4d 0 33%, #5cae3e 0 66%, #ff6150 0); box-shadow: 0 0 0 2px #ffd25e; }
+  .thmenu .ths.classic { background: linear-gradient(135deg, #fff 0 50%, #ff5a7a 50%); }
+  .thmenu .ths.dark { background: linear-gradient(135deg, #1b2537 0 50%, #ff6b8a 50%); }
+  .thmenu .thn { flex: 1; }
+  .thmenu .thk { flex: none; opacity: 0; color: var(--hot); }
+  .thmenu button.on .thk { opacity: 1; }
+  html.th-go body { opacity: 0; transition: opacity .16s; }                 /* 테마를 바꿀 때 살짝 사라졌다 새 테마로 */
+  @media (prefers-reduced-motion: reduce) { .thmenu, .thmenu.open { transition: none; } }
+
+  /* =============================================================
+     🌳 영주 산 (기본 테마)
+     ============================================================= */
+  /* =============================================================
      🌳 숲속 나무집 테마 (디자인만 덮어씀)
      · 색 · 그라데이션 · 그림자 · 질감만 바꿈 → 크기 · 여백 · 배치 · 글꼴 · 움직임(기능)은 위 코드 그대로
      · 느낌: 나무 · 꿀빛 금테 · 딸기 빨강 · 새싹 초록 + 말랑한 3D 버튼 (요즘 캐주얼 게임 UI)
      · 이 블록을 통째로 지우면 예전 분홍 디자인으로 돌아감 (JS 안 색 3곳 HD_COL · YEAR_COL · 예약 버튼 아이콘 색은 따로)
      ============================================================= */
-  :root {
+  html[data-theme="forest"] {
     --hot: #ff6150;          /* 딸기 빨강 (주 색) */
     --hot-dk: #d9422f;       /* 짙은 딸기 (가는 날 등) */
     --pink: #f9a48f;
@@ -1047,14 +1118,14 @@
     --honey: #ffcf4d; --honey-dk: #e6a325;
     --wood: #8a5a33; --wood-dk: #5e3a1e;
     --cream: #fffaf0;
+    --fabcut: #f0503d;
     --edge: rgba(120, 72, 28, .16);                  /* 3D 버튼 아래 두께 */
     --shadow-warm: 0 4px 10px -4px rgba(110, 66, 24, .22), 0 1px 2px rgba(110, 66, 24, .08);
   }
-
   /* ---------- 바탕: 크림 + 은은한 숲빛 (화면에 고정 · 배치와 상관없음) ---------- */
-  html { background: var(--cream); }
-  body { background: transparent; }
-  body::before {
+  html:where([data-theme="forest"]) { background: var(--cream); }
+  :where(html[data-theme="forest"]) body { background: transparent; }
+  :where(html[data-theme="forest"]) body::before {
     content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
       radial-gradient(120% 60% at -10% -10%, rgba(140, 205, 110, .2), transparent 60%),
@@ -1062,9 +1133,8 @@
       radial-gradient(80% 50% at 50% 115%, rgba(255, 140, 110, .09), transparent 65%),
       var(--cream);
   }
-
   /* ---------- 위 탭 [🌳 영주 할매 │ 2026. 12]: 꿀빛 나무 명패 ---------- */
-  .cn-tab {
+  :where(html[data-theme="forest"]) .cn-tab {
     --tab: #f8c662;
     color: var(--wood-dk); border-color: #e8b65e;
     background:
@@ -1072,279 +1142,263 @@
       linear-gradient(180deg, #ffe8ad 0%, #fbd383 100%);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .65), inset 0 -2px 0 rgba(190, 120, 40, .18);
   }
-  .cn-tab::after {
+  :where(html[data-theme="forest"]) .cn-tab::after {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23fbd383'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e8b65e'/%3E%3C/svg%3E") no-repeat;
   }
-  .cn-tab .nm svg { color: var(--leaf-dk); filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
-  .cn-tab .nm span { text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
-  .cn-tab .ymw::before { background: #d39a3f; box-shadow: 1px 0 0 rgba(255, 255, 255, .5); }
-
+  :where(html[data-theme="forest"]) .cn-tab .nm svg { color: var(--leaf-dk); filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
+  :where(html[data-theme="forest"]) .cn-tab .nm span { text-shadow: 0 1px 0 rgba(255, 255, 255, .55); }
+  :where(html[data-theme="forest"]) .cn-tab .ymw::before { background: #d39a3f; box-shadow: 1px 0 0 rgba(255, 255, 255, .5); }
   /* 새로고침 · 동기화 시각 */
-  .ibtn, .calnav .ibtn {
+  :where(html[data-theme="forest"]) .ibtn, :where(html[data-theme="forest"]) .calnav .ibtn {
     background: linear-gradient(180deg, #fffdf8, #f9f1e3); color: var(--wood);
     box-shadow: inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge), 0 3px 8px -4px rgba(110, 66, 24, .35);
   }
-  .ibtn:active { box-shadow: inset 0 1px 2px rgba(110, 66, 24, .2); }
-  .status { color: var(--sub); }
-  .status .ok { color: var(--leaf); }
-  .status .dots i { background: var(--hot); }
-
+  :where(html[data-theme="forest"]) .ibtn:active { box-shadow: inset 0 1px 2px rgba(110, 66, 24, .2); }
+  :where(html[data-theme="forest"]) .status { color: var(--sub); }
+  :where(html[data-theme="forest"]) .status .ok { color: var(--leaf); }
+  :where(html[data-theme="forest"]) .status .dots i { background: var(--hot); }
   /* ---------- 달력: 흰 종이 + 꿀빛 테 + 따뜻한 그림자 ---------- */
-  .cal {
+  :where(html[data-theme="forest"]) .cal {
     border-color: #ebd3a8; border-radius: 8px;
     box-shadow: 0 10px 24px -14px rgba(120, 72, 28, .35), 0 2px 4px -1px rgba(120, 72, 28, .1);
   }
-  .cal-page::after { background: #ebd3a8; }
-  .cal > .cal-head {
+  :where(html[data-theme="forest"]) .cal-page::after { background: #ebd3a8; }
+  :where(html[data-theme="forest"]) .cal > .cal-head {
     background: linear-gradient(180deg, #fffbf3 0%, #fff4df 100%);
     box-shadow: inset 0 -1px 0 #f1dcb4, inset 0 1px 0 #fff;
   }
-  .cal > .cal-head span { color: var(--wood-dk); }
-  .cal > .cal-head .sun, .cal-head .sun { color: #e5432f; }
-  .cday + .cday { box-shadow: inset 1px 0 0 #f5eee2; }
-  .cday.past { background: #faf6ee; }
-  .cday.past { --cbg: #faf6ee; }
-  .cday.sel { background: #fff4dc; --cbg: #fff4dc; }
-  .cday.sun .cnum { color: #e5432f; }
-  .cday.past .cnum { color: #cfc6b8; }
-  .cday.out .cnum { color: #ddd5c8; }
-  .cday.out.sun .cnum { color: #f5c0b2; }
-  .cday.past.sel { background: #ece5d8; --cbg: #ece5d8; }
-  .cday.past.sel .cnum { color: #5a4a3a; }
-  .cday.past.sel .cnum::after { background: #5a4a3a; }
+  :where(html[data-theme="forest"]) .cal > .cal-head span { color: var(--wood-dk); }
+  :where(html[data-theme="forest"]) .cal > .cal-head .sun, :where(html[data-theme="forest"]) .cal-head .sun { color: #e5432f; }
+  :where(html[data-theme="forest"]) .cday + .cday { box-shadow: inset 1px 0 0 #f5eee2; }
+  :where(html[data-theme="forest"]) .cday.past { background: #faf6ee; }
+  :where(html[data-theme="forest"]) .cday.past { --cbg: #faf6ee; }
+  :where(html[data-theme="forest"]) .cday.sel { background: #fff4dc; --cbg: #fff4dc; }
+  :where(html[data-theme="forest"]) .cday.sun .cnum { color: #e5432f; }
+  :where(html[data-theme="forest"]) .cday.past .cnum { color: #cfc6b8; }
+  :where(html[data-theme="forest"]) .cday.out .cnum { color: #ddd5c8; }
+  :where(html[data-theme="forest"]) .cday.out.sun .cnum { color: #f5c0b2; }
+  :where(html[data-theme="forest"]) .cday.past.sel { background: #ece5d8; --cbg: #ece5d8; }
+  :where(html[data-theme="forest"]) .cday.past.sel .cnum { color: #5a4a3a; }
+  :where(html[data-theme="forest"]) .cday.past.sel .cnum::after { background: #5a4a3a; }
   /* 오늘: 게임 스테이지 배지처럼 — 반짝이는 딸기 동그라미 + 꿀빛 금테 */
-  .cday.today .cnum {
+  :where(html[data-theme="forest"]) .cday.today .cnum {
     --cbg: #ff6150; color: #fff;
     background: radial-gradient(circle at 35% 28%, #ffb8a5 0%, #ff6e5a 50%, #f2533f 100%);
     box-shadow: 0 0 0 2px #ffd25e, 0 0 0 3px rgba(200, 128, 30, .35), 0 3px 6px -1px rgba(217, 66, 47, .55);
     text-shadow: 0 1px 0 rgba(150, 30, 10, .35);
   }
-  .cday.sel .cnum::after { background: linear-gradient(90deg, var(--honey-dk), var(--hot)); }
-  .cmon { color: var(--rose); }
-  .cday.past .cmon, .cday.out .cmon { color: #a89a88; }
-
+  :where(html[data-theme="forest"]) .cday.sel .cnum::after { background: linear-gradient(90deg, var(--honey-dk), var(--hot)); }
+  :where(html[data-theme="forest"]) .cmon { color: var(--rose); }
+  :where(html[data-theme="forest"]) .cday.past .cmon, :where(html[data-theme="forest"]) .cday.out .cmon { color: #a89a88; }
   /* ---------- 아래 [↩ 오늘] 탭 (위 명패와 같은 나무) + 달 줄 ---------- */
-  .cb-today {
+  :where(html[data-theme="forest"]) .cb-today {
     color: var(--wood-dk); border-color: #e8b65e;
     background:
       repeating-linear-gradient(176deg, rgba(160, 96, 30, .035) 0 2px, transparent 2px 7px),
       linear-gradient(180deg, #fbd383 0%, #ffe8ad 100%);
     box-shadow: inset 0 -1.5px 0 rgba(255, 255, 255, .5);
   }
-  .cb-today::after {
+  :where(html[data-theme="forest"]) .cb-today::after {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23fbd383'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23e8b65e'/%3E%3C/svg%3E") no-repeat;
   }
-  .cb-today:active { background: linear-gradient(180deg, #f5c565, #fbd98f); }
-  .cb-today.hid { background: #f5efe4; color: #d3c8b8; border-color: #ebe1d0; box-shadow: none; }
-  .cb-today.hid::after {
+  :where(html[data-theme="forest"]) .cb-today:active { background: linear-gradient(180deg, #f5c565, #fbd98f); }
+  :where(html[data-theme="forest"]) .cb-today.hid { background: #f5efe4; color: #d3c8b8; border-color: #ebe1d0; box-shadow: none; }
+  :where(html[data-theme="forest"]) .cb-today.hid::after {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23f5efe4'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23ebe1d0'/%3E%3C/svg%3E") no-repeat;
   }
-  .mline .ms .dot { box-shadow: inset 0 0 0 2px var(--yc), 0 1px 2px rgba(110, 66, 24, .15); }
-  .mline .ms.now .dot { box-shadow: inset 0 0 0 3.5px var(--yc), 0 1px 2px rgba(110, 66, 24, .15); }
-  .mline .ms.on .dot { box-shadow: 0 0 0 1.5px #fff, 0 2px 4px -1px color-mix(in srgb, var(--yc) 70%, transparent); }
-  .mline .ln.dash { background: radial-gradient(circle, #dccfbd 1.25px, transparent 1.6px) 1px 50% / 6.2px 3px repeat-x; }
-
+  :where(html[data-theme="forest"]) .mline .ms .dot { box-shadow: inset 0 0 0 2px var(--yc), 0 1px 2px rgba(110, 66, 24, .15); }
+  :where(html[data-theme="forest"]) .mline .ms.now .dot { box-shadow: inset 0 0 0 3.5px var(--yc), 0 1px 2px rgba(110, 66, 24, .15); }
+  :where(html[data-theme="forest"]) .mline .ms.on .dot { box-shadow: 0 0 0 1.5px #fff, 0 2px 4px -1px color-mix(in srgb, var(--yc) 70%, transparent); }
+  :where(html[data-theme="forest"]) .mline .ln.dash { background: radial-gradient(circle, #dccfbd 1.25px, transparent 1.6px) 1px 50% / 6.2px 3px repeat-x; }
   /* ---------- 목록 [12월 1일 | 전체 예약]: 새싹 초록 젤리 버튼 ---------- */
-  .segb {
+  :where(html[data-theme="forest"]) .segb {
     background: linear-gradient(180deg, #fbf7ef, #f5ede0); color: #a38d72;
     box-shadow: inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge);
   }
-  .segb.on {
+  :where(html[data-theme="forest"]) .segb.on {
     background: linear-gradient(180deg, #80c95f 0%, #5cae3e 60%, #53a338 100%); color: #fff;
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(40, 100, 20, .35), 0 6px 12px -7px rgba(63, 140, 42, .9);
     text-shadow: 0 1px 0 rgba(30, 80, 15, .35);
   }
-  .segb.on .cnt { background: #fff; color: var(--leaf-dk); text-shadow: none; }
-  .segb:not(.on) .cnt { background: #fffdf8; color: #8a755c; box-shadow: inset 0 0 0 1px #e8dcc6; }
-  .segb:active { transform: translateY(1px); }
-
+  :where(html[data-theme="forest"]) .segb.on .cnt { background: #fff; color: var(--leaf-dk); text-shadow: none; }
+  :where(html[data-theme="forest"]) .segb:not(.on) .cnt { background: #fffdf8; color: #8a755c; box-shadow: inset 0 0 0 1px #e8dcc6; }
+  :where(html[data-theme="forest"]) .segb:active { transform: translateY(1px); }
   /* ---------- 예약 카드: 색은 그대로 + 윤기 · 따뜻한 그림자 ---------- */
-  .bk.done { box-shadow: 0 3px 8px -5px rgba(110, 66, 24, .2), 0 1px 2px rgba(110, 66, 24, .05); }
-  .bk-name { color: var(--ink); }
-  .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
-  .bk-dates .lab { color: #ab9a85; }
-  .bk-dates .val .dw, .pk-f .pk-v .dw { color: #6e5a47; }
-  .bk-dates .tm { color: #e2503c; }
-  .bk-dates .tm.none, .pk-f .pk-v.none { color: #bdb1a2; }
-  .st { background: #ffe6dc; color: #d9422f; }
-  .st.come {
+  :where(html[data-theme="forest"]) .bk.done { box-shadow: 0 3px 8px -5px rgba(110, 66, 24, .2), 0 1px 2px rgba(110, 66, 24, .05); }
+  :where(html[data-theme="forest"]) .bk-name { color: var(--ink); }
+  :where(html[data-theme="forest"]) .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
+  :where(html[data-theme="forest"]) .bk-dates .lab { color: #ab9a85; }
+  :where(html[data-theme="forest"]) .bk-dates .val .dw, :where(html[data-theme="forest"]) .pk-f .pk-v .dw { color: #6e5a47; }
+  :where(html[data-theme="forest"]) .bk-dates .tm { color: #e2503c; }
+  :where(html[data-theme="forest"]) .bk-dates .tm.none, :where(html[data-theme="forest"]) .pk-f .pk-v.none { color: #bdb1a2; }
+  :where(html[data-theme="forest"]) .st { background: #ffe6dc; color: #d9422f; }
+  :where(html[data-theme="forest"]) .st.come {
     background: linear-gradient(180deg, #ff7c63, #f8543f); color: #fff;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 5px -2px rgba(217, 66, 47, .6);
   }
-  .st.go {
+  :where(html[data-theme="forest"]) .st.go {
     background: linear-gradient(180deg, #e2563f, #d0452f); color: #fff;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 5px -2px rgba(194, 58, 38, .6);
   }
-  .st.stay { background: linear-gradient(180deg, #f6efe2, #efe5d4); color: #6e5640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
-  .st.done { background: #efe9df; color: #8f8273; }
-  .empty { border-color: #e6d3b4; background: rgba(255, 255, 255, .55); }
-
+  :where(html[data-theme="forest"]) .st.stay { background: linear-gradient(180deg, #f6efe2, #efe5d4); color: #6e5640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+  :where(html[data-theme="forest"]) .st.done { background: #efe9df; color: #8f8273; }
+  :where(html[data-theme="forest"]) .empty { border-color: #e6d3b4; background: rgba(255, 255, 255, .55); }
   /* ---------- 예약하기 동그란 버튼: 반짝이는 딸기 + 꿀빛 금테 ---------- */
-  .addbtn {
+  :where(html[data-theme="forest"]) .addbtn {
     background: radial-gradient(circle at 34% 26%, #ffb3a0 0%, #ff6e5a 48%, #f2533f 100%);
     box-shadow: 0 0 0 3px #ffd25e, 0 0 0 4.5px rgba(200, 128, 30, .35), 0 10px 20px -6px rgba(217, 66, 47, .7), inset 0 -3px 0 rgba(140, 30, 10, .22), inset 0 2px 0 rgba(255, 255, 255, .35);
   }
-
   /* ---------- 아래에서 올라오는 창 ---------- */
-  .sheetbg { background: rgba(48, 30, 12, .42); }
-  .popbg { background: rgba(48, 30, 12, .36); }
-  .sheet { background: linear-gradient(180deg, #fffcf6 0%, #fffaf1 100%); box-shadow: 0 -10px 30px -12px rgba(80, 48, 16, .35), inset 0 1px 0 #fff; }
-  #sheetbg h3::before, #actbg h3::before, #updbg h3::before, .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--hot)); }
-  .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--pa)); }
-  #actbg .sheet.delmode h3::before { background: #e0344f; }
-  .sheet h3, .pop-t { color: var(--ink); }
-  .acx { color: #ad9c87; }
-  .acx:active { background: rgba(110, 66, 24, .08); }
-  .acnote { color: #907f6c; }
-  .acnote b { color: var(--wood-dk); }
-  .flab { color: var(--sub); }
-  #edTitle .tti { color: #bfb1a0; }
-
+  :where(html[data-theme="forest"]) .sheetbg { background: rgba(48, 30, 12, .42); }
+  :where(html[data-theme="forest"]) .popbg { background: rgba(48, 30, 12, .36); }
+  :where(html[data-theme="forest"]) .sheet { background: linear-gradient(180deg, #fffcf6 0%, #fffaf1 100%); box-shadow: 0 -10px 30px -12px rgba(80, 48, 16, .35), inset 0 1px 0 #fff; }
+  :where(html[data-theme="forest"]) #sheetbg h3::before, :where(html[data-theme="forest"]) #actbg h3::before, :where(html[data-theme="forest"]) #updbg h3::before, :where(html[data-theme="forest"]) .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--hot)); }
+  :where(html[data-theme="forest"]) .pop-t::before { background: linear-gradient(180deg, var(--honey), var(--pa)); }
+  :where(html[data-theme="forest"]) #actbg .sheet.delmode h3::before { background: #e0344f; }
+  :where(html[data-theme="forest"]) .sheet h3, :where(html[data-theme="forest"]) .pop-t { color: var(--ink); }
+  :where(html[data-theme="forest"]) .acx { color: #ad9c87; }
+  :where(html[data-theme="forest"]) .acx:active { background: rgba(110, 66, 24, .08); }
+  :where(html[data-theme="forest"]) .acnote { color: #907f6c; }
+  :where(html[data-theme="forest"]) .acnote b { color: var(--wood-dk); }
+  :where(html[data-theme="forest"]) .flab { color: var(--sub); }
+  :where(html[data-theme="forest"]) #edTitle .tti { color: #bfb1a0; }
   /* 입력 칸 · 일정 칸 */
-  .sheet input[type=text], .frow input {
+  :where(html[data-theme="forest"]) .sheet input[type=text], :where(html[data-theme="forest"]) .frow input {
     border-color: #eadcc5; background: #fffefb;
     box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .07);
   }
-  .frow input::placeholder { color: #cfc3b2; }
-  .frow input:disabled { background: var(--grey); color: #c9bdad; }
-  #sheetbg .frow, .pk-f { --g1: #ff6150; --g2: #ffcf4d; --g3: #7cc35a; }
-  .pk-f[data-pf="go"].on { --g1: #d9422f; --g2: #ffb347; --g3: #5cae3e; }
-  .pk-pair, .pk-go { background: linear-gradient(180deg, #f8f1e5, #f5ecde); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 72, 28, .08); }
-  .pk-pair .pk-f + .pk-f::before { background: #e3d5bd; }
-  .pk-arrow { color: #cdbfa9; }
-  .pk-f .pk-l { color: var(--sub); }
-  .pk-f .pk-v.tm { color: #e2503c; }
-  .pk-f.on { background: #fff; box-shadow: 0 3px 8px -4px rgba(110, 66, 24, .3); }
-  .pk-f[data-pf="go"].on .pk-l { color: var(--hot-dk); }
-
+  :where(html[data-theme="forest"]) .frow input::placeholder { color: #cfc3b2; }
+  :where(html[data-theme="forest"]) .frow input:disabled { background: var(--grey); color: #c9bdad; }
+  :where(html[data-theme="forest"]) #sheetbg .frow, :where(html[data-theme="forest"]) .pk-f { --g1: #ff6150; --g2: #ffcf4d; --g3: #7cc35a; }
+  :where(html[data-theme="forest"]) .pk-f[data-pf="go"].on { --g1: #d9422f; --g2: #ffb347; --g3: #5cae3e; }
+  :where(html[data-theme="forest"]) .pk-pair, :where(html[data-theme="forest"]) .pk-go { background: linear-gradient(180deg, #f8f1e5, #f5ecde); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 72, 28, .08); }
+  :where(html[data-theme="forest"]) .pk-pair .pk-f + .pk-f::before { background: #e3d5bd; }
+  :where(html[data-theme="forest"]) .pk-arrow { color: #cdbfa9; }
+  :where(html[data-theme="forest"]) .pk-f .pk-l { color: var(--sub); }
+  :where(html[data-theme="forest"]) .pk-f .pk-v.tm { color: #e2503c; }
+  :where(html[data-theme="forest"]) .pk-f.on { background: #fff; box-shadow: 0 3px 8px -4px rgba(110, 66, 24, .3); }
+  :where(html[data-theme="forest"]) .pk-f[data-pf="go"].on .pk-l { color: var(--hot-dk); }
   /* 1박 ~ 5박 */
-  .nslide { background: #f3ead9; box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .14), inset 0 -1px 0 rgba(255, 255, 255, .85); }
-  .ns-fill { background: linear-gradient(90deg, rgba(255, 207, 77, .1), rgba(255, 140, 90, .16)); }
-  .ns-stop { color: #b3a28c; }
-  .ns-stop.in { color: #d98a5e; }
-  .ns-thumb {
+  :where(html[data-theme="forest"]) .nslide { background: #f3ead9; box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .14), inset 0 -1px 0 rgba(255, 255, 255, .85); }
+  :where(html[data-theme="forest"]) .ns-fill { background: linear-gradient(90deg, rgba(255, 207, 77, .1), rgba(255, 140, 90, .16)); }
+  :where(html[data-theme="forest"]) .ns-stop { color: #b3a28c; }
+  :where(html[data-theme="forest"]) .ns-stop.in { color: #d98a5e; }
+  :where(html[data-theme="forest"]) .ns-thumb {
     background: linear-gradient(180deg, #ffffff, #fff9ef);
     box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .35), 0 3px 7px -2px rgba(110, 66, 24, .3);
   }
-  .nslide.drag .ns-thumb { box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .45), 0 6px 12px -3px rgba(110, 66, 24, .35); }
-
+  :where(html[data-theme="forest"]) .nslide.drag .ns-thumb { box-shadow: inset 0 -2px 0 rgba(230, 163, 37, .28), 0 0 0 1px rgba(230, 163, 37, .45), 0 6px 12px -3px rgba(110, 66, 24, .35); }
   /* 색 고르기: 고른 색은 살짝 더 또렷하게 */
-  .sw.sel svg { filter: drop-shadow(0 3px 4px rgba(90, 50, 15, .28)); }
-
+  :where(html[data-theme="forest"]) .sw.sel svg { filter: drop-shadow(0 3px 4px rgba(90, 50, 15, .28)); }
   /* ---------- 3D 젤리 버튼 (저장 · 취소 · 삭제하기 · 수정하기 · 확인) ---------- */
-  .b-save {
+  :where(html[data-theme="forest"]) .b-save {
     background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f6533f 100%); color: #fff;
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -3.5px 0 rgba(150, 35, 15, .25), 0 8px 16px -10px rgba(217, 66, 47, .9);
     text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
   }
-  .pop .b-save { background: linear-gradient(180deg, color-mix(in srgb, var(--pa) 84%, #ffd0a0) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 94%, #6b1a08) 100%); }
-  .b-cancel, #actbg .b-cancel {
+  :where(html[data-theme="forest"]) .pop .b-save { background: linear-gradient(180deg, color-mix(in srgb, var(--pa) 84%, #ffd0a0) 0%, var(--pa) 55%, color-mix(in srgb, var(--pa) 94%, #6b1a08) 100%); }
+  :where(html[data-theme="forest"]) .b-cancel, :where(html[data-theme="forest"]) #actbg .b-cancel {
     background: linear-gradient(180deg, #fdf8f0 0%, #f6eee0 100%); color: var(--ink);
     box-shadow: inset 0 1.5px 0 #fff, inset 0 -3px 0 var(--edge), 0 6px 12px -10px rgba(110, 66, 24, .6);
   }
-  .b-del {
+  :where(html[data-theme="forest"]) .b-del {
     background: linear-gradient(180deg, #ffffff, #fff4ee); color: var(--rose);
     box-shadow: inset 0 0 0 1.5px #f2b4a3, inset 0 -3px 0 rgba(194, 69, 44, .12);
   }
-  .b-save:active, .b-cancel:active, .b-del:active { transform: translateY(1.5px); }
-  .b-save:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1.5px 0 rgba(150, 35, 15, .25); }
-  .b-cancel:active { box-shadow: inset 0 1px 0 #fff, inset 0 -1.5px 0 var(--edge); }
-  .actions button:disabled { box-shadow: none; text-shadow: none; transform: none; }
-  .chip { background: linear-gradient(180deg, #faf5eb, #f3eadb); color: #7d6850; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 var(--edge); }
-  .chip.sel { background: linear-gradient(180deg, #ff7c63, #f6533f); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(150, 35, 15, .25); }
-
+  :where(html[data-theme="forest"]) .b-save:active, :where(html[data-theme="forest"]) .b-cancel:active, :where(html[data-theme="forest"]) .b-del:active { transform: translateY(1.5px); }
+  :where(html[data-theme="forest"]) .b-save:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1.5px 0 rgba(150, 35, 15, .25); }
+  :where(html[data-theme="forest"]) .b-cancel:active { box-shadow: inset 0 1px 0 #fff, inset 0 -1.5px 0 var(--edge); }
+  :where(html[data-theme="forest"]) .actions button:disabled { box-shadow: none; text-shadow: none; transform: none; }
+  :where(html[data-theme="forest"]) .chip { background: linear-gradient(180deg, #faf5eb, #f3eadb); color: #7d6850; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 var(--edge); }
+  :where(html[data-theme="forest"]) .chip.sel { background: linear-gradient(180deg, #ff7c63, #f6533f); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -2px 0 rgba(150, 35, 15, .25); }
   /* ---------- 날짜 · 시간 고르는 창 ---------- */
-  .popbg { --pa: var(--hot); --pa-soft: #fff0e2; --pa-head: #fff3de; --pa-dim: #f7b4a0; --pa-sh: rgba(255, 97, 80, .5); }
-  .popbg[data-w="go"] { --pa: #d9422f; --pa-soft: #fde5da; --pa-head: #fde9dd; --pa-dim: #e9a28e; --pa-sh: rgba(217, 66, 47, .45); }
-  .pop { background: linear-gradient(180deg, #fffcf5, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .18), 0 24px 48px -16px rgba(70, 40, 12, .45); }
-  .popbg .pk-cal .cal-head { background: linear-gradient(180deg, #fffaf0, var(--pa-head)); }
-  .pk-cal { border-color: #eedfc6; background: #fff; }
-  .pk-cal .cal-head span { color: var(--wood-dk); }
-  .pk-cal .cal-head .sun, .pd.sun .pn { color: #e5432f; }
-  .pk-track > .pk-grid::after { background: #f1e6d3; }
-  .popbg[data-w="come"] .pk-cal { --bg: #fff6ee; }
-  .popbg[data-w="come"] .pd.e:not(.s) .pn { --cbg: #fde6dc; background: #fde6dc; }
-  .popbg .pd.today .pn { color: #f39a85; }
-  .popbg .pd.today:disabled .pn { color: #f6c6b8; }
-  .popbg[data-w="come"] .pd.s .pn, .popbg[data-w="go"] .pd.e .pn {
+  :where(html[data-theme="forest"]) .popbg { --pa: var(--hot); --pa-soft: #fff0e2; --pa-head: #fff3de; --pa-dim: #f7b4a0; --pa-sh: rgba(255, 97, 80, .5); }
+  :where(html[data-theme="forest"]) .popbg[data-w="go"] { --pa: #d9422f; --pa-soft: #fde5da; --pa-head: #fde9dd; --pa-dim: #e9a28e; --pa-sh: rgba(217, 66, 47, .45); }
+  :where(html[data-theme="forest"]) .pop { background: linear-gradient(180deg, #fffcf5, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .18), 0 24px 48px -16px rgba(70, 40, 12, .45); }
+  :where(html[data-theme="forest"]) .popbg .pk-cal .cal-head { background: linear-gradient(180deg, #fffaf0, var(--pa-head)); }
+  :where(html[data-theme="forest"]) .pk-cal { border-color: #eedfc6; background: #fff; }
+  :where(html[data-theme="forest"]) .pk-cal .cal-head span { color: var(--wood-dk); }
+  :where(html[data-theme="forest"]) .pk-cal .cal-head .sun, :where(html[data-theme="forest"]) .pd.sun .pn { color: #e5432f; }
+  :where(html[data-theme="forest"]) .pk-track > .pk-grid::after { background: #f1e6d3; }
+  :where(html[data-theme="forest"]) .popbg[data-w="come"] .pk-cal { --bg: #fff6ee; }
+  :where(html[data-theme="forest"]) .popbg[data-w="come"] .pd.e:not(.s) .pn { --cbg: #fde6dc; background: #fde6dc; }
+  :where(html[data-theme="forest"]) .popbg .pd.today .pn { color: #f39a85; }
+  :where(html[data-theme="forest"]) .popbg .pd.today:disabled .pn { color: #f6c6b8; }
+  :where(html[data-theme="forest"]) .popbg[data-w="come"] .pd.s .pn, :where(html[data-theme="forest"]) .popbg[data-w="go"] .pd.e .pn {
     background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--pa) 68%, #fff) 0%, var(--pa) 60%, color-mix(in srgb, var(--pa) 93%, #5a1406) 100%);
     box-shadow: 0 0 0 2px #ffd25e, 0 3px 8px -3px var(--pa-sh);
   }
-  .pd:disabled .pn { color: #dbd2c5; }
-  .wheel .wsel { background: linear-gradient(180deg, #fff5e5, #ffeedb); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .25); }
-  .wi { color: #cbbfae; }
-  .wi.on, .wsep { color: #e2503c; }
-  .pk-hint { color: #cbbfae; }
-  #edNoTime { background: #efe6d6; color: #86725b; box-shadow: inset 0 1px 2.5px rgba(110, 66, 24, .2), inset 0 -1px 0 rgba(255, 255, 255, .6); }
-  #edNoTime.sel { background: linear-gradient(180deg, #fff5ec, #ffe9dd); color: #e2503c;
+  :where(html[data-theme="forest"]) .pd:disabled .pn { color: #dbd2c5; }
+  :where(html[data-theme="forest"]) .wheel .wsel { background: linear-gradient(180deg, #fff5e5, #ffeedb); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .25); }
+  :where(html[data-theme="forest"]) .wi { color: #cbbfae; }
+  :where(html[data-theme="forest"]) .wi.on, :where(html[data-theme="forest"]) .wsep { color: #e2503c; }
+  :where(html[data-theme="forest"]) .pk-hint { color: #cbbfae; }
+  :where(html[data-theme="forest"]) #edNoTime { background: #efe6d6; color: #86725b; box-shadow: inset 0 1px 2.5px rgba(110, 66, 24, .2), inset 0 -1px 0 rgba(255, 255, 255, .6); }
+  :where(html[data-theme="forest"]) #edNoTime.sel { background: linear-gradient(180deg, #fff5ec, #ffe9dd); color: #e2503c;
     box-shadow: 0 2px 6px -1px rgba(255, 97, 80, .4), 0 1px 1.5px rgba(194, 58, 38, .16), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 97, 80, .12); }
-
   /* ---------- 알림 · 업데이트 ---------- */
-  .toast {
+  :where(html[data-theme="forest"]) .toast {
     background: linear-gradient(180deg, rgba(92, 62, 36, .92), rgba(58, 36, 18, .92));
     box-shadow: inset 0 1px 0 rgba(255, 220, 150, .28), inset 0 0 0 1px rgba(255, 210, 94, .18), 0 10px 24px -10px rgba(50, 28, 8, .6);
   }
-  .upd { background: linear-gradient(180deg, #fffdf8, #fff9ef); box-shadow: 0 10px 24px -12px rgba(110, 66, 24, .4), 0 0 0 1px #eedab6; }
-  .upd .ui, .updmsg .ui { color: var(--leaf-dk); }
-  .upd small, .updmsg small { color: #93826e; }
-  .updmsg { background: linear-gradient(180deg, #fff6e6, #fff0da); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .22); }
-  .updmsg .ui { box-shadow: 0 0 0 2px #ffd25e, 0 3px 6px -2px rgba(110, 66, 24, .3); }
-
+  :where(html[data-theme="forest"]) .upd { background: linear-gradient(180deg, #fffdf8, #fff9ef); box-shadow: 0 10px 24px -12px rgba(110, 66, 24, .4), 0 0 0 1px #eedab6; }
+  :where(html[data-theme="forest"]) .upd .ui, :where(html[data-theme="forest"]) .updmsg .ui { color: var(--leaf-dk); }
+  :where(html[data-theme="forest"]) .upd small, :where(html[data-theme="forest"]) .updmsg small { color: #93826e; }
+  :where(html[data-theme="forest"]) .updmsg { background: linear-gradient(180deg, #fff6e6, #fff0da); box-shadow: inset 0 0 0 1px rgba(230, 163, 37, .22); }
+  :where(html[data-theme="forest"]) .updmsg .ui { box-shadow: 0 0 0 2px #ffd25e, 0 3px 6px -2px rgba(110, 66, 24, .3); }
   /* 넓은 화면 손잡이 */
-  html.wide .mvh { color: #cdb99c; }
-  .mvh .grip { background: #e6d6bd; }
-  @media (hover: hover) { html.wide .mvh:hover .grip { background: #f3b98a; } }
-
+  html.wide:where([data-theme="forest"]) .mvh { color: #cdb99c; }
+  :where(html[data-theme="forest"]) .mvh .grip { background: #e6d6bd; }
+  @media (hover: hover) {
+  html.wide:where([data-theme="forest"]) .mvh:hover .grip { background: #f3b98a; }
+  }
   /* ---------- 설치 안내 화면 ---------- */
-  #gate { background:
+  :where(html[data-theme="forest"]) #gate { background:
       radial-gradient(120% 50% at 0% 0%, rgba(140, 205, 110, .3), transparent 60%),
       radial-gradient(90% 45% at 100% 0%, rgba(255, 207, 77, .3), transparent 62%),
       var(--cream); }
-  #gate .logo { box-shadow: 0 0 0 4px #ffd25e, 0 14px 28px -12px rgba(150, 80, 20, .55); }
-  #gate .msg { color: #6b5a48; }
-  #gate .btn.main {
+  :where(html[data-theme="forest"]) #gate .logo { box-shadow: 0 0 0 4px #ffd25e, 0 14px 28px -12px rgba(150, 80, 20, .55); }
+  :where(html[data-theme="forest"]) #gate .msg { color: #6b5a48; }
+  :where(html[data-theme="forest"]) #gate .btn.main {
     background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f6533f 100%);
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -4px 0 rgba(150, 35, 15, .25), 0 12px 22px -10px rgba(217, 66, 47, .85);
     text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
   }
-  #gate .btn.sub { background: linear-gradient(180deg, #fdf8f0, #f6eee0); box-shadow: inset 0 2px 0 #fff, inset 0 -3.5px 0 var(--edge); }
-  #gate .steps li { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px #f0e0c4, 0 4px 10px -8px rgba(110, 66, 24, .4); }
-  #gate .steps .no {
+  :where(html[data-theme="forest"]) #gate .btn.sub { background: linear-gradient(180deg, #fdf8f0, #f6eee0); box-shadow: inset 0 2px 0 #fff, inset 0 -3.5px 0 var(--edge); }
+  :where(html[data-theme="forest"]) #gate .steps li { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1px #f0e0c4, 0 4px 10px -8px rgba(110, 66, 24, .4); }
+  :where(html[data-theme="forest"]) #gate .steps .no {
     background: radial-gradient(circle at 35% 28%, #ffb3a0 0%, #ff6e5a 50%, #f2533f 100%);
     box-shadow: 0 0 0 2.5px #ffd25e, 0 3px 6px -2px rgba(217, 66, 47, .5);
   }
-
   /* 안드로이드 하단(제스처 · 버튼 막대) 자리: 분홍 대신 바탕과 같은 크림 */
-  .navfill { background: var(--cream); }
-
+  :where(html[data-theme="forest"]) .navfill { background: var(--cream); }
   /* ---------- 🌳 달력 일정 칩: 말랑한 젤리 사탕 ----------
      · 위는 밝고 아래로 진해지는 그라데이션 + 위 가장자리 빛 + 아래 두께 → 톡 튀어나온 느낌
      · 왼쪽 띠는 반짝이는 작은 젤리 막대 (자리 · 크기 그대로) */
-  .bar {
+  :where(html[data-theme="forest"]) .bar {
     background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 68%, #fff) 0%, var(--bg) 60%, color-mix(in srgb, var(--bg) 92%, var(--c)) 100%);
     box-shadow: 0 2px 3px -1.5px color-mix(in srgb, var(--c) 55%, transparent);
     text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
   }
-  .bar::before {
+  :where(html[data-theme="forest"]) .bar::before {
     background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 92%, #3a1a05) 100%);
     box-shadow: 0 0 0 .5px rgba(255, 255, 255, .7);
   }
-  .bar::after {
+  :where(html[data-theme="forest"]) .bar::after {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1.5px 0 color-mix(in srgb, var(--c) 22%, transparent);
   }
-  .bar.past { box-shadow: none; text-shadow: none; }
-  .bar.past::before { box-shadow: none; }
-  .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .07); }
+  :where(html[data-theme="forest"]) .bar.past { box-shadow: none; text-shadow: none; }
+  :where(html[data-theme="forest"]) .bar.past::before { box-shadow: none; }
+  :where(html[data-theme="forest"]) .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .07); }
   /* 6번(단체): 과일 샐러드 — 딸기 · 꿀 · 새싹 */
-  .bar.mix { background: linear-gradient(90deg, #ffe0d8 0%, #fff0c2 50%, #dcf2d0 100%); }
-  .bar.mix::before { background: linear-gradient(180deg, #ff7a66, #f5b82e, #5fb84e); }
-  .bar.mix.past { background: linear-gradient(90deg, #f7ebe7 0%, #f8f2e1 50%, #e9f1e5 100%); color: #9a8670; }
-  .bar.mix.past::before { background: linear-gradient(180deg, #e8b4aa, #e6d09a, #b2d5a8); }
-
+  :where(html[data-theme="forest"]) .bar.mix { background: linear-gradient(90deg, #ffe0d8 0%, #fff0c2 50%, #dcf2d0 100%); }
+  :where(html[data-theme="forest"]) .bar.mix::before { background: linear-gradient(180deg, #ff7a66, #f5b82e, #5fb84e); }
+  :where(html[data-theme="forest"]) .bar.mix.past { background: linear-gradient(90deg, #f7ebe7 0%, #f8f2e1 50%, #e9f1e5 100%); color: #9a8670; }
+  :where(html[data-theme="forest"]) .bar.mix.past::before { background: linear-gradient(180deg, #e8b4aa, #e6d09a, #b2d5a8); }
   /* ---------- 🌳 예약 카드: 게임 퀘스트 카드 ----------
      · 윗부분 윤기 + 오른쪽 아래 흰 나뭇잎 무늬(은은하게) + 아래 두께(카드 색) + 카드 색 그림자
      · 왼쪽 띠: 반짝이는 막대 / 오는 날 ↔ 가는 날 사이 선: 게임 길처럼 점선 */
-  .bk {
+  :where(html[data-theme="forest"]) .bk {
     background-image:
       linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E");
@@ -1357,54 +1411,53 @@
       inset 0 1px 0 rgba(255, 255, 255, .85),
       inset 0 -3px 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent);
   }
-  .bk::before {
+  :where(html[data-theme="forest"]) .bk::before {
     background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 92%, #3a1a05) 100%);
     box-shadow: inset -1px 0 0 rgba(255, 255, 255, .35);
   }
-  .bk-dates { border-top: 1px dashed color-mix(in srgb, var(--c, #c9a87a) 38%, transparent); }
-  .bk-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
-  .st.later {
+  :where(html[data-theme="forest"]) .bk-dates { border-top: 1px dashed color-mix(in srgb, var(--c, #c9a87a) 38%, transparent); }
+  :where(html[data-theme="forest"]) .bk-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+  :where(html[data-theme="forest"]) .st.later {
     background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #fff) 0%, color-mix(in srgb, var(--c) 21%, var(--tint)) 100%);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent), inset 0 1px 0 rgba(255, 255, 255, .8);
   }
   /* 6번(단체): 과일 샐러드 카드 */
-  .bk.mix::before { background: linear-gradient(180deg, #ff7a66 0%, #f5b82e 50%, #5fb84e 100%); }
+  :where(html[data-theme="forest"]) .bk.mix::before { background: linear-gradient(180deg, #ff7a66 0%, #f5b82e 50%, #5fb84e 100%); }
   /* 6번(단체): 과일 샐러드 카드 + 다른 카드와 같은 윤기 · 나뭇잎 무늬 */
-  .bk.mix {
+  :where(html[data-theme="forest"]) .bk.mix {
     background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ffece6 0%, #fff6da 50%, #e8f6e0 100%);
     background-repeat: no-repeat; background-position: 0 0, right -6px bottom -10px, 0 0; background-size: auto, 62px 62px, auto;
   }
-  .bk.mix.live {
+  :where(html[data-theme="forest"]) .bk.mix.live {
     background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ffdfd6 0%, #fff0c4 25%, #dcf2d0 50%, #fff0c4 75%, #ffdfd6 100%);
     background-repeat: no-repeat; background-position: 0 0, right -6px bottom -10px, 0% 0; background-size: auto, 62px 62px, 300% 100%;
     animation-name: bkMixLeaf;
   }
   /* 흐르는 무지개 바탕만 움직이고 윤기 · 나뭇잎은 제자리 */
   @keyframes bkMixLeaf { from { background-position: 0 0, right -6px bottom -10px, 0% 0; } to { background-position: 0 0, right -6px bottom -10px, 150% 0; } }
-  .bk.mix .bk-dates { border-top-color: rgba(150, 100, 30, .22); }
-  .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 122, 102, .28) 0%, rgba(245, 184, 46, .3) 52%, rgba(95, 184, 78, .3) 100%); color: #7a4a12; }
-  .bk.mix.done { background: linear-gradient(120deg, #f6eeeb 0%, #f7f2e6 50%, #edf2ea 100%); }
-  .bk.mix.done::before { background: linear-gradient(180deg, #e8b4aa 0%, #e6d09a 50%, #b2d5a8 100%); }
-  .bk.mix.done .bk-dates .tl s svg * { stroke: #d2c1a6; }
+  :where(html[data-theme="forest"]) .bk.mix .bk-dates { border-top-color: rgba(150, 100, 30, .22); }
+  :where(html[data-theme="forest"]) .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 122, 102, .28) 0%, rgba(245, 184, 46, .3) 52%, rgba(95, 184, 78, .3) 100%); color: #7a4a12; }
+  :where(html[data-theme="forest"]) .bk.mix.done { background: linear-gradient(120deg, #f6eeeb 0%, #f7f2e6 50%, #edf2ea 100%); }
+  :where(html[data-theme="forest"]) .bk.mix.done::before { background: linear-gradient(180deg, #e8b4aa 0%, #e6d09a 50%, #b2d5a8 100%); }
+  :where(html[data-theme="forest"]) .bk.mix.done .bk-dates .tl s svg * { stroke: #d2c1a6; }
   /* 끝난 일정: 차분하게 (윤기 · 나뭇잎은 옅게) */
-  .bk.done {
+  :where(html[data-theme="forest"]) .bk.done {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 50%);
     box-shadow: 0 3px 8px -5px rgba(110, 66, 24, .2), 0 1px 2px rgba(110, 66, 24, .05), inset 0 1px 0 rgba(255, 255, 255, .6);
   }
-  .bk.done::before { background: color-mix(in srgb, var(--c) 38%, #d8cfc2); box-shadow: none; }
-  .bk.done .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
-  .bk.done .bk-name { color: #7e6f60; }
-
+  :where(html[data-theme="forest"]) .bk.done::before { background: color-mix(in srgb, var(--c) 38%, #d8cfc2); box-shadow: none; }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates { border-top-color: rgba(110, 66, 24, .12); }
+  :where(html[data-theme="forest"]) .bk.done .bk-name { color: #7e6f60; }
   /* ---------- 🗑 삭제 효과 ---------- */
   /* 카드 위 막: 카드 색을 짙은 나무빛으로 + 아주 옅은 사선 무늬 */
-  .delov {
+  :where(html[data-theme="forest"]) .delov {
     --dk: color-mix(in srgb, var(--dc, #ff6150) 52%, #2a1206);
     background:
       repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 8px, transparent 8px 16px),
       radial-gradient(120% 150% at 50% 50%, color-mix(in srgb, var(--dk) 90%, transparent) 0%, color-mix(in srgb, var(--dk) 98%, #000) 100%);
     box-shadow: inset 0 0 0 1.5px rgba(255, 214, 110, .35), inset 0 1px 0 rgba(255, 255, 255, .15);
   }
-  .delov.mix {
+  :where(html[data-theme="forest"]) .delov.mix {
     --dk: #7a3e12;
     background:
       repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 8px, transparent 8px 16px),
@@ -1412,70 +1465,281 @@
     background-size: auto, 200% 100%;
   }
   /* 휴지통: 반짝이는 흰 구슬 + 꿀빛 금테, 물결도 금빛 */
-  .cfm-ico {
+  :where(html[data-theme="forest"]) .cfm-ico {
     background: radial-gradient(circle at 35% 28%, #ffffff 0%, #fff9f0 60%, #f6eadb 100%);
     box-shadow: 0 0 0 3px #ffd25e, 0 0 0 4.5px rgba(160, 100, 20, .35), 0 8px 18px -6px rgba(0, 0, 0, .55), inset 0 -2px 0 rgba(150, 90, 20, .15);
   }
-  .delov.ready .cfm-ico::before, .delov.ready .cfm-ico::after { box-shadow: 0 0 0 2.5px rgba(255, 214, 110, .85); }
-  @keyframes icoBlink { 0%, 100% { background: #fff; } 50% { background: color-mix(in srgb, var(--dc, #ff6150) 18%, #fff7e0); } }
-  .cfm-q { text-shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .25); }
-  #actbg .sheet.delmode h3::before { background: linear-gradient(180deg, #ff7c63, #e04a35); }
+  :where(html[data-theme="forest"]) .delov.ready .cfm-ico::before, :where(html[data-theme="forest"]) .delov.ready .cfm-ico::after { box-shadow: 0 0 0 2.5px rgba(255, 214, 110, .85); }
+  @keyframes icoBlinkF { 0%, 100% { background: #fff; } 50% { background: color-mix(in srgb, var(--dc, #ff6150) 18%, #fff7e0); } }
+  :where(html[data-theme="forest"]) .delov.ready .cfm-ico { animation-name: icoBlinkF; }
+  :where(html[data-theme="forest"]) .cfm-q { text-shadow: 0 1px 0 rgba(0, 0, 0, .25), 0 2px 8px rgba(0, 0, 0, .25); }
+  :where(html[data-theme="forest"]) #actbg .sheet.delmode h3::before { background: linear-gradient(180deg, #ff7c63, #e04a35); }
   /* 삭제 버튼: 하얀 젤리 → 딸기빨강이 차오름 → 다 차면 톡 + 빛 */
-  .b-kill {
+  :where(html[data-theme="forest"]) .b-kill {
     background: linear-gradient(180deg, #ffffff, #fff7f2); color: #d9422f;
     box-shadow: inset 0 0 0 1.5px #f4b8a6, inset 0 -3px 0 rgba(194, 69, 44, .1);
   }
-  .b-kill .kfill, .b-kill[data-fill="water"] .kfill {
+  :where(html[data-theme="forest"]) .b-kill .kfill, :where(html[data-theme="forest"]) .b-kill[data-fill="water"] .kfill {
     background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f2533f 100%);
     box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -3.5px 0 rgba(150, 35, 15, .28);
     text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
   }
-  .b-kill[data-fill="water"] .kwave::before {
+  :where(html[data-theme="forest"]) .b-kill[data-fill="water"] .kwave::before {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8'%3E%3Cpath d='M0 5.5 Q10 2 20 5.5 T40 5.5 V8 H0z' fill='%23ff7a62'/%3E%3C/svg%3E") 0 0 / 40px 8px repeat-x;
   }
-  .b-kill .kline rect { stroke: #e2412e; }
-  .b-kill.ready { box-shadow: 0 0 0 2px #ffd25e, 0 8px 16px -8px rgba(217, 66, 47, .85); }
-  .b-kill.ready::after { background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 240, 200, .6), rgba(255, 255, 255, 0)); }
+  :where(html[data-theme="forest"]) .b-kill .kline rect { stroke: #e2412e; }
+  :where(html[data-theme="forest"]) .b-kill.ready { box-shadow: 0 0 0 2px #ffd25e, 0 8px 16px -8px rgba(217, 66, 47, .85); }
+  :where(html[data-theme="forest"]) .b-kill.ready::after { background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 240, 200, .6), rgba(255, 255, 255, 0)); }
   /* 삭제 대기중: 따뜻한 회색 빗금 */
-  .bk.delwait { background: repeating-linear-gradient(135deg, #f7f1e7 0 6px, #efe7d9 6px 12px) !important; box-shadow: 0 2px 6px -4px rgba(110, 66, 24, .2), inset 0 0 0 1px rgba(110, 66, 24, .06); }
-  .bk.delwait::before { background: #d9cebd !important; box-shadow: none; }
-  .bk.delwait .bk-name { color: #a99a88; text-shadow: none; }
-  .bar.delwait { background: repeating-linear-gradient(135deg, #f5efe5 0 5px, #ebe2d3 5px 10px) !important; color: #a99a88; box-shadow: none; text-shadow: none; }
-  .bar.delwait::before { background: #d9cebd !important; box-shadow: none; }
-  .dwait { background: #fffdf8; color: #d9422f; box-shadow: inset 0 0 0 1px #f4c2b2; }
-  .dwait i { border-color: #f4c2b2; border-top-color: #d9422f; }
-
+  :where(html[data-theme="forest"]) .bk.delwait { background: repeating-linear-gradient(135deg, #f7f1e7 0 6px, #efe7d9 6px 12px) !important; box-shadow: 0 2px 6px -4px rgba(110, 66, 24, .2), inset 0 0 0 1px rgba(110, 66, 24, .06); }
+  :where(html[data-theme="forest"]) .bk.delwait::before { background: #d9cebd !important; box-shadow: none; }
+  :where(html[data-theme="forest"]) .bk.delwait .bk-name { color: #a99a88; text-shadow: none; }
+  :where(html[data-theme="forest"]) .bar.delwait { background: repeating-linear-gradient(135deg, #f5efe5 0 5px, #ebe2d3 5px 10px) !important; color: #a99a88; box-shadow: none; text-shadow: none; }
+  :where(html[data-theme="forest"]) .bar.delwait::before { background: #d9cebd !important; box-shadow: none; }
+  :where(html[data-theme="forest"]) .dwait { background: #fffdf8; color: #d9422f; box-shadow: inset 0 0 0 1px #f4c2b2; }
+  :where(html[data-theme="forest"]) .dwait i { border-color: #f4c2b2; border-top-color: #d9422f; }
   /* ---------- 지난 일정 (달력 칩 · 카드): 차가운 회색 대신 따뜻한 빛바랜 톤 ----------
      · 색은 살짝 남기고 채도만 뺌 (원래 규칙 그대로) — 섞는 회색을 크림빛 회색으로 */
-  .bar.past {
+  :where(html[data-theme="forest"]) .bar.past {
     background: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 70%), color-mix(in srgb, var(--bg) 38%, #f2ece2);
     color: color-mix(in srgb, var(--fg) 40%, #a89886);
   }
-  .bar.past::before { background: color-mix(in srgb, var(--c) 40%, #d9cfc0); }
-  .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08), inset 0 1px 0 rgba(255, 255, 255, .5); }
-  .bk.done { background-color: color-mix(in srgb, var(--tint) 45%, #f5f0e8); }
-  .bk.done .bk-dates .val, .bk.done .bk-dates .val .dw { color: #8d7f70; }
-  .bk.done .bk-dates .tm { color: color-mix(in srgb, #e2503c 38%, #ab9d8c); }
-  .bk.done .bk-dates .tm.none { color: #c2b6a6; }
-  .bk.done .bk-dates .lab { color: #b6a896; }
-  .bk.done .bk-dates .tl s svg * { stroke: color-mix(in srgb, var(--c) 40%, #d3c8b8); }
-  .bk.done .bk-dates .tl b { color: #a59684; }
-  .st.done { background: linear-gradient(180deg, #f5f0e8, #ede5d9); color: #8f8070; box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08); }
-
+  :where(html[data-theme="forest"]) .bar.past::before { background: color-mix(in srgb, var(--c) 40%, #d9cfc0); }
+  :where(html[data-theme="forest"]) .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08), inset 0 1px 0 rgba(255, 255, 255, .5); }
+  :where(html[data-theme="forest"]) .bk.done { background-color: color-mix(in srgb, var(--tint) 45%, #f5f0e8); }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates .val, :where(html[data-theme="forest"]) .bk.done .bk-dates .val .dw { color: #8d7f70; }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates .tm { color: color-mix(in srgb, #e2503c 38%, #ab9d8c); }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates .tm.none { color: #c2b6a6; }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates .lab { color: #b6a896; }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates .tl s svg * { stroke: color-mix(in srgb, var(--c) 40%, #d3c8b8); }
+  :where(html[data-theme="forest"]) .bk.done .bk-dates .tl b { color: #a59684; }
+  :where(html[data-theme="forest"]) .st.done { background: linear-gradient(180deg, #f5f0e8, #ede5d9); color: #8f8070; box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .08); }
   /* ---------- [무박 | 1박 ~ 4박] ----------
      · 무박 구역: 바 왼쪽 끝부터 구분선까지 꽉 채운 살짝 짙은 바탕 (색 없음)
      · 구분선: 위에서 아래까지 이어지는 점선
      · 차오르는 색 · 지나간 칸 주황 글자는 무박 구역에 안 보임 (구역이 차오르는 색 위에 덮임) */
-  .ns-zero {
-    position: absolute; left: 0; top: 0; bottom: 0; border-radius: 15px 0 0 15px; pointer-events: none;
+  :where(html[data-theme="forest"]) .ns-zero {
     background: #ebe1cf;
     box-shadow: inset 0 1px 3px rgba(110, 66, 24, .12), inset 0 -1px 0 rgba(255, 255, 255, .6);
   }
-  .ns-zero::after {
-    content: ''; position: absolute; right: -.75px; top: 0; bottom: 0; width: 1.5px;
+  :where(html[data-theme="forest"]) .ns-zero::after {
     background: repeating-linear-gradient(180deg, rgba(110, 66, 24, .32) 0 3px, transparent 3px 6px);
   }
-  .ns-stop.z, .ns-stop.z.in { color: #a08c74; }
+  :where(html[data-theme="forest"]) .ns-stop.z, :where(html[data-theme="forest"]) .ns-stop.z.in { color: #a08c74; }
+  /* ---------- 테마 버튼 · 메뉴 (영주 산) ---------- */
+  :where(html[data-theme="forest"]) .thbtn {
+    background: linear-gradient(180deg, #fffdf8, #f9f1e3); color: var(--wood);
+    box-shadow: 0 0 0 2px #f6dc9a, inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge), 0 8px 16px -8px rgba(110, 66, 24, .5);
+  }
+  :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
+  :where(html[data-theme="forest"]) .thmenu button:active { background: rgba(110, 66, 24, .06); }
+  :where(html[data-theme="forest"]) .thmenu button.on { background: #fff1dc; }
+  /* =============================================================
+     🌸 클래식 (원래 분홍 디자인) — 원래 CSS 그대로 + 아래 몇 가지만
+     ============================================================= */
+  html[data-theme="classic"] { --fabcut: #ff5a7a; }
+  :where(html[data-theme="classic"]) .navfill { background: #fff; }
+  /* 폰 하단: 분홍 대신 흰색 */
+  /* =============================================================
+     🌙 다크 — 클래식(분홍) 디자인을 밤하늘 같은 짙은 남색 바탕으로
+     · 바탕 #0e1420 → 판(달력 · 창) #151d2c → 칸 · 버튼 #1d2638 / 강조는 클래식 분홍을 조금 밝게
+     ============================================================= */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --hot: #ff6b8a; --pink: #f08aa3; --soft: #3a2436; --rose: #ff8fa8; --navy: #c7d2f0; --dotline: #7a4a5c;
+    --ink: #e7ecf6; --sub: #8a96b0; --line: #253049; --grey: #212b3f;
+    --bg0: #0e1420; --s1: #151d2c; --s2: #1d2638; --s3: #26314a;
+    --fabcut: #ff6b8a;
+  }
+  html:where([data-theme="dark"]), :where(html[data-theme="dark"]) body { background: var(--bg0); }
+  :where(html[data-theme="dark"]) .loading { color: var(--sub); }
+  :where(html[data-theme="dark"]) .navfill { background: var(--bg0); }
+  html.wide:where([data-theme="dark"]) .mvh { color: #4d5a78; }
+  :where(html[data-theme="dark"]) .mvh .grip { background: #2a3550; }
+  @media (hover: hover) {
+  html.wide:where([data-theme="dark"]) .mvh:hover .grip { background: #8a4a5e; }
+  }
+  /* 위 탭 · 새로고침 */
+  :where(html[data-theme="dark"]) .ibtn { background: var(--grey); color: #a9b4cc; }
+  :where(html[data-theme="dark"]) .status .ok { color: #5d6a86; }
+  :where(html[data-theme="dark"]) .status.err { color: #ff7b7b; }
+  :where(html[data-theme="dark"]) .cn-tab { --tab: #33263f; background: #33263f; color: var(--rose); border-color: #4a3550; }
+  :where(html[data-theme="dark"]) .cn-tab::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%2333263f'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%234a3550'/%3E%3C/svg%3E") no-repeat; }
+  :where(html[data-theme="dark"]) .cn-tab .ymw::before { background: #5a4060; }
+  /* 달력 */
+  :where(html[data-theme="dark"]) .cal { background: var(--s1); border-color: #2b3550; box-shadow: 0 8px 22px -12px rgba(0, 0, 0, .7), 0 1px 2px rgba(0, 0, 0, .3); }
+  :where(html[data-theme="dark"]) .cal-page::after { background: #2b3550; }
+  :where(html[data-theme="dark"]) .cal > .cal-head { background: linear-gradient(180deg, #1e2639 0%, #1a2134 100%); box-shadow: inset 0 -1px 0 #2b3550; }
+  :where(html[data-theme="dark"]) .cal > .cal-head span { color: #c9d1e4; }
+  :where(html[data-theme="dark"]) .cal > .cal-head .sun, :where(html[data-theme="dark"]) .cal-head .sun { color: #ff6b81; }
+  :where(html[data-theme="dark"]) .cday + .cday { box-shadow: inset 1px 0 0 #1f2839; }
+  :where(html[data-theme="dark"]) .cday { --cbg: #151d2c; }
+  :where(html[data-theme="dark"]) .cday.past { background: #121926; --cbg: #121926; }
+  :where(html[data-theme="dark"]) .cday.sel { background: #2a2236; --cbg: #2a2236; }
+  :where(html[data-theme="dark"]) .cnum { color: var(--ink); }
+  :where(html[data-theme="dark"]) .cday.sun .cnum { color: #ff6b81; }
+  :where(html[data-theme="dark"]) .cday.past .cnum { color: #4a5570; }
+  :where(html[data-theme="dark"]) .cday.out .cnum { color: #3d4760; }
+  :where(html[data-theme="dark"]) .cday.out.sun .cnum { color: #6b3a4a; }
+  :where(html[data-theme="dark"]) .cday.past.sel { background: #263048; --cbg: #263048; }
+  :where(html[data-theme="dark"]) .cday.past.sel .cnum { color: #c7cfe0; }
+  :where(html[data-theme="dark"]) .cday.past.sel .cnum::after { background: #c7cfe0; }
+  :where(html[data-theme="dark"]) .cday.past .cmon, :where(html[data-theme="dark"]) .cday.out .cmon { color: #5d6884; }
+  /* 일정 칩: 예약 색을 짙은 바탕에 은은하게 */
+  :where(html[data-theme="dark"]) .bar { background: color-mix(in srgb, var(--c) 24%, #151d2c); color: color-mix(in srgb, var(--c) 42%, #fff); }
+  :where(html[data-theme="dark"]) .bar::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 34%, transparent); }
+  :where(html[data-theme="dark"]) .bar.past { background: color-mix(in srgb, var(--c) 11%, #141b29); color: #6f7a94; }
+  :where(html[data-theme="dark"]) .bar.past::before { background: color-mix(in srgb, var(--c) 40%, #3a4560); }
+  :where(html[data-theme="dark"]) .bar.past::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
+  :where(html[data-theme="dark"]) .bar.mix { background: linear-gradient(90deg, #3a2436 0%, #2e2848 50%, #1d3536 100%); color: #e3d4ff; }
+  :where(html[data-theme="dark"]) .bar.mix.past { background: linear-gradient(90deg, #221b28 0%, #201f30 50%, #19262a 100%); color: #75708e; }
+  :where(html[data-theme="dark"]) .bar.mix.past::before { background: linear-gradient(180deg, #6a3e4c, #554a6e, #3c5c55); }
+  :where(html[data-theme="dark"]) .bar.delwait { background: repeating-linear-gradient(135deg, #1a2232 0 5px, #151c2a 5px 10px) !important; color: #5d6884; }
+  :where(html[data-theme="dark"]) .bar.delwait::before { background: #3a4560 !important; }
+  /* 아래 [↩ 오늘] 탭 + 달 줄 */
+  :where(html[data-theme="dark"]) .cb-today { background: #33263f; color: var(--rose); border-color: #4a3550; }
+  :where(html[data-theme="dark"]) .cb-today::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%2333263f'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%234a3550'/%3E%3C/svg%3E") no-repeat; }
+  :where(html[data-theme="dark"]) .cb-today:active { background: #3e2d4b; }
+  :where(html[data-theme="dark"]) .cb-today.hid { background: #161d2b; color: #3d4760; border-color: #222b3d; }
+  :where(html[data-theme="dark"]) .cb-today.hid::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='12'%3E%3Cpath d='M0 0H.5A12 12 0 0 0 12.5 12H0Z' fill='%23161d2b'/%3E%3Cpath d='M.5 0A12 12 0 0 0 12.5 12' fill='none' stroke='%23222b3d'/%3E%3C/svg%3E") no-repeat; }
+  :where(html[data-theme="dark"]) .mline .ms .dot { background: var(--bg0); }
+  :where(html[data-theme="dark"]) .mline .ln.dash { background: radial-gradient(circle, #3a4560 1.25px, transparent 1.6px) 1px 50% / 6.2px 3px repeat-x; }
+  /* 목록 버튼 */
+  :where(html[data-theme="dark"]) .segb { background: var(--grey); color: var(--sub); }
+  :where(html[data-theme="dark"]) .segb.on { background: var(--hot); color: #fff; }
+  :where(html[data-theme="dark"]) .segb:not(.on) .cnt { background: var(--s1); color: #a9b4cc; box-shadow: inset 0 0 0 1px #2b3550; }
+  /* 예약 카드 */
+  :where(html[data-theme="dark"]) .bk { background: color-mix(in srgb, var(--c) 14%, #151d2c); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .7), 0 1px 2px rgba(0, 0, 0, .3); }
+  :where(html[data-theme="dark"]) .bk.live { animation-name: bkBreathD; }
+  @keyframes bkBreathD { 0%, 100% { background-color: color-mix(in srgb, var(--c) 14%, #151d2c); } 50% { background-color: color-mix(in srgb, var(--c) 20%, #151d2c); } }
+  :where(html[data-theme="dark"]) .bk.live::after { background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .09) 50%, rgba(255, 255, 255, 0) 100%); }
+  :where(html[data-theme="dark"]) .bk-name { color: var(--ink); }
+  :where(html[data-theme="dark"]) .nt { color: var(--rose); }
+  :where(html[data-theme="dark"]) .st { background: #3a2232; color: #ff8fa8; }
+  :where(html[data-theme="dark"]) .st.come { background: var(--hot); color: #fff; }
+  :where(html[data-theme="dark"]) .st.stay { background: #27324a; color: #b5c0d8; }
+  :where(html[data-theme="dark"]) .st.go { background: #d0406c; color: #fff; }
+  :where(html[data-theme="dark"]) .st.done { background: #222b3d; color: #7c88a2; }
+  :where(html[data-theme="dark"]) .st.later { background: color-mix(in srgb, var(--c) 28%, #151d2c); color: color-mix(in srgb, var(--c) 50%, #fff); box-shadow: inset 0 1px 2.5px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 255, 255, .05); }
+  :where(html[data-theme="dark"]) .bk.mix .st.later { background: linear-gradient(100deg, rgba(255, 134, 163, .24) 0%, rgba(185, 140, 240, .24) 52%, rgba(111, 207, 182, .26) 100%); color: #dcc4ff; }
+  :where(html[data-theme="dark"]) .bk-dates { border-top-color: rgba(255, 255, 255, .08); }
+  :where(html[data-theme="dark"]) .bk-dates .lab { color: #7d89a3; }
+  :where(html[data-theme="dark"]) .bk-dates .val { color: var(--ink); }
+  :where(html[data-theme="dark"]) .bk-dates .val .dw { color: #a9b4cc; }
+  :where(html[data-theme="dark"]) .bk-dates .tm { color: #ff7d98; }
+  :where(html[data-theme="dark"]) .bk-dates .tm.none { color: #5d6884; }
+  :where(html[data-theme="dark"]) .bk-dates .tl b { color: color-mix(in srgb, var(--c) 50%, #fff); }
+  :where(html[data-theme="dark"]) .bk.mix { background: linear-gradient(120deg, #33233a 0%, #2a2747 50%, #1c3337 100%); }
+  :where(html[data-theme="dark"]) .bk.mix.live { background: linear-gradient(120deg, #3d2742 0%, #302b52 25%, #1f3b3e 50%, #302b52 75%, #3d2742 100%); background-size: 300% 100%; animation-name: bkMix; }
+  :where(html[data-theme="dark"]) .bk.mix .bk-dates { border-top-color: rgba(200, 160, 255, .14); }
+  :where(html[data-theme="dark"]) .bk.done { background: color-mix(in srgb, var(--c) 6%, #131a28); box-shadow: 0 3px 10px -6px rgba(0, 0, 0, .6); }
+  :where(html[data-theme="dark"]) .bk.done::before { background: color-mix(in srgb, var(--c) 35%, #3a4560); }
+  :where(html[data-theme="dark"]) .bk.done .bk-name { color: #8a96b0; }
+  :where(html[data-theme="dark"]) .bk.done .bk-dates { border-top-color: rgba(255, 255, 255, .05); }
+  :where(html[data-theme="dark"]) .bk.done .bk-dates .val, :where(html[data-theme="dark"]) .bk.done .bk-dates .val .dw { color: #76829c; }
+  :where(html[data-theme="dark"]) .bk.done .bk-dates .tm { color: color-mix(in srgb, #ff7d98 40%, #5d6884); }
+  :where(html[data-theme="dark"]) .bk.done .bk-dates .tl s svg * { stroke: color-mix(in srgb, var(--c) 40%, #3a4560); }
+  :where(html[data-theme="dark"]) .bk.done .bk-dates .tl b { color: #6f7a94; }
+  :where(html[data-theme="dark"]) .bk.mix.done { background: linear-gradient(120deg, #1d1a26 0%, #1c1d2c 50%, #172328 100%); }
+  :where(html[data-theme="dark"]) .bk.mix.done::before { background: linear-gradient(180deg, #6a3e4c 0%, #554a6e 50%, #3c5c55 100%); }
+  :where(html[data-theme="dark"]) .bk.mix.done .bk-dates .tl s svg * { stroke: #554a6e; }
+  :where(html[data-theme="dark"]) .bk.delwait { background: repeating-linear-gradient(135deg, #1a2232 0 6px, #151c2a 6px 12px) !important; }
+  :where(html[data-theme="dark"]) .bk.delwait::before { background: #3a4560 !important; }
+  :where(html[data-theme="dark"]) .bk.delwait .bk-name { color: #5d6884; }
+  :where(html[data-theme="dark"]) .dwait { background: var(--s1); color: #ff7d98; box-shadow: inset 0 0 0 1px #4a2a38; }
+  :where(html[data-theme="dark"]) .dwait i { border-color: #4a2a38; border-top-color: #ff7d98; }
+  :where(html[data-theme="dark"]) .dwait.up { color: color-mix(in srgb, var(--c) 50%, #fff); }
+  :where(html[data-theme="dark"]) .empty { border-color: #2b3550; color: var(--sub); }
+  :where(html[data-theme="dark"]) .addbtn { box-shadow: 0 8px 20px -6px rgba(255, 107, 138, .55), 0 2px 5px rgba(0, 0, 0, .35); }
+  /* 아래에서 올라오는 창 */
+  :where(html[data-theme="dark"]) .sheetbg { background: rgba(3, 6, 14, .6); }
+  :where(html[data-theme="dark"]) .sheet { background: var(--s1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+  :where(html[data-theme="dark"]) .sheet h3, :where(html[data-theme="dark"]) .pop-t { color: var(--ink); }
+  :where(html[data-theme="dark"]) #edTitle .tti { color: #5d6884; }
+  :where(html[data-theme="dark"]) .acx { color: #6f7a94; }
+  :where(html[data-theme="dark"]) .acx:active { background: rgba(255, 255, 255, .06); }
+  :where(html[data-theme="dark"]) .acnote { color: #8a96b0; }
+  :where(html[data-theme="dark"]) .acnote b { color: #c9d1e4; }
+  :where(html[data-theme="dark"]) .sheet input[type=text], :where(html[data-theme="dark"]) .frow input { border-color: #2b3550; background: #0f1522; color: var(--ink); }
+  :where(html[data-theme="dark"]) .frow input::placeholder { color: #4d5872; }
+  :where(html[data-theme="dark"]) .frow input:disabled { background: #1b2436; color: #4d5872; }
+  :where(html[data-theme="dark"]) .pk-pair, :where(html[data-theme="dark"]) .pk-go { background: var(--s2); }
+  :where(html[data-theme="dark"]) .pk-arrow { color: #4d5872; }
+  :where(html[data-theme="dark"]) .pk-pair .pk-f + .pk-f::before { background: #2f3a54; }
+  :where(html[data-theme="dark"]) .pk-f { color: var(--ink); }
+  :where(html[data-theme="dark"]) .pk-f .pk-v .dw { color: #a9b4cc; }
+  :where(html[data-theme="dark"]) .pk-f .pk-v.tm { color: #ff7d98; }
+  :where(html[data-theme="dark"]) .pk-f .pk-v.none { color: #5d6884; }
+  :where(html[data-theme="dark"]) .pk-f:active { background: rgba(255, 255, 255, .04); }
+  :where(html[data-theme="dark"]) .pk-f.on { background: var(--s3); }
+  :where(html[data-theme="dark"]) .pk-f[data-pf="go"].on .pk-l { color: #e0507a; }
+  :where(html[data-theme="dark"]) #sheetbg .frow, :where(html[data-theme="dark"]) .pk-f { --g1: #ff6b8a; --g2: #ff9fb6; --g3: #8fa8ff; }
+  :where(html[data-theme="dark"]) .pk-f[data-pf="go"].on { --g1: #e0507a; --g2: #ff8fa8; --g3: #a08cff; }
+  /* [무박 | 1박 ~ 4박] */
+  :where(html[data-theme="dark"]) .nslide { background: #0f1522; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(255, 255, 255, .04); }
+  :where(html[data-theme="dark"]) .ns-fill { background: linear-gradient(90deg, rgba(255, 107, 138, .05), rgba(255, 107, 138, .16)); }
+  :where(html[data-theme="dark"]) .ns-stop { color: #5d6884; }
+  :where(html[data-theme="dark"]) .ns-stop.in { color: #c9798f; }
+  :where(html[data-theme="dark"]) .ns-thumb { background: var(--s3); color: var(--hot); box-shadow: 0 2px 8px -1px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(255, 255, 255, .08); }
+  :where(html[data-theme="dark"]) .nslide.drag .ns-thumb { box-shadow: 0 4px 12px -2px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .1); }
+  :where(html[data-theme="dark"]) .ns-zero { background: #0a0e17; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .03); }
+  :where(html[data-theme="dark"]) .ns-zero::after { background: repeating-linear-gradient(180deg, rgba(160, 175, 210, .3) 0 3px, transparent 3px 6px); }
+  :where(html[data-theme="dark"]) .ns-stop.z, :where(html[data-theme="dark"]) .ns-stop.z.in { color: #6f7a94; }
+  /* 날짜 · 시간 고르는 창 */
+  :where(html[data-theme="dark"]) .popbg { background: rgba(3, 6, 14, .5); --pa: var(--hot); --pa-soft: #3a2436; --pa-head: #1e2639; --pa-dim: #8a4a5e; --pa-sh: rgba(255, 107, 138, .45); }
+  :where(html[data-theme="dark"]) .popbg[data-w="go"] { --pa: #e0507a; --pa-soft: #3d2333; --pa-head: #1e2639; --pa-dim: #7a3a50; --pa-sh: rgba(224, 80, 122, .45); }
+  :where(html[data-theme="dark"]) .pop { background: var(--s1); box-shadow: 0 0 0 1px #253049, 0 24px 48px -16px rgba(0, 0, 0, .75); }
+  :where(html[data-theme="dark"]) .pk-title { color: var(--ink); }
+  :where(html[data-theme="dark"]) .pk-cal { border-color: var(--line); background: var(--s1); }
+  :where(html[data-theme="dark"]) .pk-cal .cal-head span { color: #c9d1e4; }
+  :where(html[data-theme="dark"]) .pk-cal .cal-head .sun, :where(html[data-theme="dark"]) .pd.sun .pn { color: #ff6b81; }
+  :where(html[data-theme="dark"]) .pk-track > .pk-grid::after { background: var(--line); }
+  :where(html[data-theme="dark"]) .pd { --cbg: #151d2c; }
+  :where(html[data-theme="dark"]) .pd .pn { color: var(--ink); }
+  :where(html[data-theme="dark"]) .popbg .pd.today .pn { color: #c06a80; }
+  :where(html[data-theme="dark"]) .popbg .pd.s .pn, :where(html[data-theme="dark"]) .popbg .pd.e .pn { background: var(--s1); }
+  :where(html[data-theme="dark"]) .popbg[data-w="come"] .pd.s .pn, :where(html[data-theme="dark"]) .popbg[data-w="go"] .pd.e .pn { background: var(--pa); color: #fff; }
+  :where(html[data-theme="dark"]) .popbg[data-w="come"] .pk-cal { --bg: #2a1f30; }
+  :where(html[data-theme="dark"]) .popbg[data-w="come"] .pd.e:not(.s) .pn { --cbg: #3a2436; background: #3a2436; color: var(--ink); }
+  :where(html[data-theme="dark"]) .pd:disabled .pn { color: #3d4760; }
+  :where(html[data-theme="dark"]) .popbg .pd.today:disabled .pn { color: #6a3a4c; }
+  :where(html[data-theme="dark"]) .cn-arrow { background: var(--grey); color: var(--ink); }
+  :where(html[data-theme="dark"]) .cn-arrow:active:not(:disabled) { background: #2a3550; }
+  :where(html[data-theme="dark"]) .pk-hint { color: #4d5872; }
+  :where(html[data-theme="dark"]) .wheel .wsel { background: #2a1f30; }
+  :where(html[data-theme="dark"]) .wi { color: #4d5872; }
+  :where(html[data-theme="dark"]) .wi.on, :where(html[data-theme="dark"]) .wsep { color: #ff7d98; }
+  :where(html[data-theme="dark"]) .chip { background: var(--grey); color: #a9b4cc; }
+  :where(html[data-theme="dark"]) .chip.sel { background: var(--hot); color: #fff; }
+  :where(html[data-theme="dark"]) #edNoTime { background: #1b2436; color: #8a96b0; box-shadow: inset 0 1px 2.5px rgba(0, 0, 0, .45), inset 0 -1px 0 rgba(255, 255, 255, .04); }
+  :where(html[data-theme="dark"]) #edNoTime.sel { background: #3a2436; color: #ff8fa8; box-shadow: 0 2px 6px -1px rgba(255, 107, 138, .35), inset 0 1px 0 rgba(255, 255, 255, .08); }
+  :where(html[data-theme="dark"]) .sw.sel svg { filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .55)); }
+  /* 버튼 */
+  :where(html[data-theme="dark"]) .b-save { background: var(--hot); color: #fff; }
+  :where(html[data-theme="dark"]) .b-cancel, :where(html[data-theme="dark"]) #actbg .b-cancel { background: var(--grey); color: var(--ink); }
+  :where(html[data-theme="dark"]) .b-del { background: var(--s1); color: var(--rose); box-shadow: inset 0 0 0 1.5px #8a4a5e; }
+  :where(html[data-theme="dark"]) .b-kill { background: var(--s1); color: #ff6b81; box-shadow: inset 0 0 0 1.5px #5a2a3a; }
+  :where(html[data-theme="dark"]) .b-kill .kline rect { stroke: #ff6b81; }
+  /* 알림 · 업데이트 */
+  :where(html[data-theme="dark"]) .toast { background: linear-gradient(180deg, rgba(44, 56, 82, .95), rgba(30, 40, 60, .95)); }
+  :where(html[data-theme="dark"]) .upd { background: var(--s2); color: var(--ink); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
+  :where(html[data-theme="dark"]) .upd small, :where(html[data-theme="dark"]) .updmsg small { color: #8a96b0; }
+  :where(html[data-theme="dark"]) .updmsg { background: #2a1f30; }
+  :where(html[data-theme="dark"]) .updmsg .ui { background: var(--s1); }
+  :where(html[data-theme="dark"]) .updmsg b { color: var(--ink); }
+  /* 설치 안내 화면 */
+  :where(html[data-theme="dark"]) #gate { background: var(--bg0); }
+  :where(html[data-theme="dark"]) #gate .msg { color: #a9b4cc; }
+  :where(html[data-theme="dark"]) #gate .btn.sub { background: var(--s2); color: var(--ink); }
+  :where(html[data-theme="dark"]) #gate .steps li { background: #1d1f33; }
+  :where(html[data-theme="dark"]) #gate .ico { background: var(--s2); box-shadow: 0 0 0 1px #2b3550; }
+  :where(html[data-theme="dark"]) #gate .ico[style] { color: var(--ink) !important; }
+  /* 테마 버튼 · 메뉴 */
+  :where(html[data-theme="dark"]) .thbtn { background: var(--s2); color: #c9d1e4; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
+  :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
+  :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
+  :where(html[data-theme="dark"]) .thmenu button.on { background: #2a2236; }
+  :where(html[data-theme="dark"]) .thmenu .ths { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
 </style>
 </head>
 <body>
@@ -1485,7 +1749,10 @@
   <!-- 넓은 화면: 앱 옆 빈 곳의 손잡이 (누르면 앱이 그쪽으로 옮겨감) -->
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
   <button class="mvh r" id="mvR" aria-label="앱을 오른쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="8.5" height="14" rx="2.2"/><path d="M5 13.2h1.5"/><path d="M13 9h7.2M17.4 6.2L20.2 9l-2.8 2.8"/></svg></button>
-  <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path d="M19 15v7M15.5 18.5h7" stroke="#f0503d" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
+    <!-- 테마 버튼 (왼쪽 아래) + 고르기 메뉴 -->
+  <button class="thbtn" id="thBtn" aria-label="테마" title="테마" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0 0 17.6c1.3 0 2-.9 2-1.9 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h2.1c2.3 0 4-1.9 4-4.2 0-3.9-3.9-7-8.8-7z"/><circle cx="7.6" cy="11.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="14.8" cy="7.4" r="1.25" fill="currentColor" stroke="none"/></svg></button>
+  <div class="thmenu" id="thMenu" role="menu"><div class="tht">테마</div><button role="menuitemradio" data-th="forest"><i class="ths forest"></i><span class="thn">영주 산</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" data-th="classic"><i class="ths classic"></i><span class="thn">클래식</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button role="menuitemradio" data-th="dark"><i class="ths dark"></i><span class="thn">다크</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+  <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path class="fabcut" d="M19 15v7M15.5 18.5h7" stroke="#ff5a7a" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
 
   <!-- 예약을 눌렀을 때: 메인 화면과 똑같은 예약 카드 + 버튼 2개 / 삭제하기 → 창이 늘어나며 확인 모드 -->
   <div class="sheetbg" id="actbg">
@@ -1748,13 +2015,23 @@
   //  · 1 분홍 · 2 살구 · 3 레몬 노랑 · 4 청록(예전 6번) · 5 하늘 파랑 · 6 단체
   //    (따뜻한 색 셋 / 차가운 색 둘로 고르게 — 비슷해 보이던 초록·청록, 보라·단체 짝을 없앰)
   //  · 6번 = 단체: 분홍 · 라벤더 · 민트가 섞인 홀로그램 (카드 · 막대 · 페인트 모두 그라데이션, 선 색은 보라분홍)
-  var COLORS = [
+  // 테마 (head 에서 정함): forest = 영주 산 · classic = 클래식 · dark = 다크
+  var THEME = document.documentElement.getAttribute("data-theme") || "forest";
+  // 영주 산: 같은 색 계열을 숲속 과일빛으로 (순서 · 번호 그대로 → 시트에 저장된 색 번호와 그대로 맞음) / 클래식 · 다크: 원래 색
+  var COLORS = THEME === "forest" ? [
     ["#ff5f6d", "#ffdade", "#b52a3c", "#fff0f1", "#ffd6db"],   // 🌳 1: 딸기
     ["#ff8f3d", "#ffe2c9", "#a14a0c", "#fff3e6", "#ffdcbf"],   // 2: 귤
     ["#f0b419", "#fcefbd", "#775400", "#fffaea", "#f9e8ad"],   // 3: 꿀
     ["#4cb050", "#d6f1d3", "#1f6624", "#eefaec", "#cdeec8"],   // 4: 새싹
     ["#3d97e0", "#d8eafb", "#1b5185", "#eef6fe", "#d1e5fa"],   // 5: 하늘
     ["#e0902f", "#fff0c4", "#7a4a12", "#fff7e4", "#fde6bc"]    // 6: 단체 (과일 샐러드)
+  ] : [
+    ["#ff5a7a", "#ffdbe3", "#c4304f", "#ffeef2", "#ffd9e2"],
+    ["#f2905f", "#ffe2d1", "#a24e1f", "#fff1e8", "#ffdcc8"],
+    ["#e6c229", "#fbf2c4", "#7a6200", "#fffbe8", "#f8edb5"],
+    ["#1fb894", "#cff3e6", "#0b6650", "#eafaf4", "#c6eedf"],   // 4: 청록 → 살짝 민트 쪽으로
+    ["#4a90e2", "#dceafc", "#1f4f8f", "#eef5fe", "#d6e6fb"],
+    ["#b46ad6", "#efe0fb", "#7a3f9e", "#f6eefd", "#ecdcfc"]
   ];
   var MIX = 6;   // 단체 색 번호
 
@@ -2075,7 +2352,11 @@
     return [mn, mx];
   }
   // 색: [획 시작(접힌 면, 밝게), 획 본색, 가운데 점(·)]
-  var HD_COL = { mag: ["#9a6234", "#3a2210", "#ff6150"], red: ["#c0485a", "#7a0b1d", "#ff5a7a"] };   // 거의 검정에 가까운 진한 자두색 / 빨간 날은 진한 다홍
+  var HD_COL = {
+    forest: { mag: ["#9a6234", "#3a2210", "#ff6150"], red: ["#c0485a", "#7a0b1d", "#ff5a7a"] },
+    classic: { mag: ["#7a3a5c", "#2e0e1f", "#ff5a7a"], red: ["#c0485a", "#7a0b1d", "#ff5a7a"] },
+    dark: { mag: ["#ffc2d1", "#f3f5fb", "#ff6b8a"], red: ["#ffb0bc", "#ff7d8f", "#ff6b8a"] }
+  }[THEME];   // 거의 검정에 가까운 진한 자두색 / 빨간 날은 진한 다홍
   var hdSeq = 0;                              // 그라데이션 · 그림자 이름이 화면 안에서 겹치지 않게
   // 글자열 → 획으로 그린 SVG
   //  o.h: 화면 높이(px) / o.red: 일요일·빨간 날 색 / o.draw: 획이 그어지는 효과 / o.t: 이미 지난 시간(다시 그려져도 이어지게)
@@ -2390,13 +2671,14 @@
   //  · ▼ 는 가운데에 고정, 역(동그라미)들이 그 밑으로 미끄러져 지나감 (MS_GAP 간격으로 가운데 기준 배치)
   var MS_GAP = 62, MS_N = 14;                                        // 역 사이 간격(px) · 가운데에서 양쪽으로 몇 개 (끌어도 끝이 비지 않게 넉넉히)
   // 해마다 다른 색 (2026 분홍 · 2027 보라 · 2028 초록 → 다시 분홍)
-  var YEAR_COL = ["#ff6150", "#4ea83a", "#e59a17"];   // 🌳 숲속 나무집 테마: 딸기 · 새싹 · 꿀
+  var YEAR_COL = THEME === "forest" ? ["#ff6150", "#4ea83a", "#e59a17"] : THEME === "dark" ? ["#ff6b8a", "#9b80f0", "#2fc29c"] : ["#ff5a7a", "#8f6ee8", "#22a889"];
   function yearCol(y) { return YEAR_COL[((y - 2026) % YEAR_COL.length + YEAR_COL.length) % YEAR_COL.length]; }
   // 역 색: 시작점 앞 = 회색 / 지난 달(이번 달보다 앞) = 그 해 색을 어둡게 / 이번 달부터 = 그 해 색
   function mlCol(p, mp) {
-    if (p < mp) return "#e4e4e9";                                    // 2026. 10 이전: 더 옅은 회색
+    if (p < mp) return THEME === "dark" ? "#2a3349" : "#e4e4e9";                                    // 2026. 10 이전: 더 옅은 회색
     if (p < 0) {                                                     // 지난 달: 회색 · 오래될수록 옅게 (해 단위)
       var age = monthOf(0).y - monthOf(p).y;                         // 올해 = 0 / 작년 = 1 / 재작년부터 = 2+
+      if (THEME === "dark") return age <= 0 ? "#8a96b0" : age === 1 ? "#6a7590" : "#4d5872";
       return age <= 0 ? "#80808a" : age === 1 ? "#a4a4ad" : "#c6c6ce";   // 올해 진한 회색 · 작년 회색 · 그 전 연한 회색 (시작점 앞 #e4e4e9 보다는 진함)
     }
     return yearCol(monthOf(p).y);
@@ -2542,7 +2824,8 @@
 
   // 단체 색 카드의 화살표 선 · 테두리 빛 그라데이션: 문서에 한 번만 넣고 모든 카드가 같이 씀
   //  (카드마다 넣으면 같은 id 가 여러 개 → 아이폰에서 카드 하나가 사라질 때 다른 카드 선 색이 없어질 수 있음)
-  var MIX_STOPS = '<stop offset="0" stop-color="#ff7a66"/><stop offset=".5" stop-color="#f5b82e"/><stop offset="1" stop-color="#5fb84e"/>';
+  var MIX_STOPS = THEME === "forest" ? '<stop offset="0" stop-color="#ff7a66"/><stop offset=".5" stop-color="#f5b82e"/><stop offset="1" stop-color="#5fb84e"/>'
+    : '<stop offset="0" stop-color="#ff86a3"/><stop offset=".5" stop-color="#b98cf0"/><stop offset="1" stop-color="#6fcfb6"/>';
   var LN_MIX = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
     '<linearGradient id="lnmix" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">' + MIX_STOPS + '</linearGradient>' +
     '<linearGradient id="ringmix" x1="0" y1="0" x2="1" y2="1">' + MIX_STOPS + "</linearGradient></defs></svg>";
@@ -3005,9 +3288,10 @@
     if (SHEET_STILL || !sh.animate) { done(); return; }
     var tint = sh.querySelector(".sheet-tint"), D = 560;
     sh.style.transformOrigin = "50% 70%";
-    tint.style.background = "#ff6150";
+    tint.style.background = THEME === "forest" ? "#ff6150" : "#ff4d66";
     tint.animate([{ opacity: 0 }, { opacity: .32, offset: .18 }, { opacity: .5 }], { duration: D, fill: "forwards" });
-    bg.animate([{ backgroundColor: "rgba(48, 30, 12, .42)" }, { backgroundColor: "rgba(48, 30, 12, 0)" }], { duration: D, easing: "ease-in", fill: "forwards" });
+    var kb = THEME === "forest" ? "48, 30, 12, " : THEME === "dark" ? "3, 6, 14, " : "20, 20, 40, ";
+    bg.animate([{ backgroundColor: "rgba(" + kb + (THEME === "dark" ? ".6" : THEME === "forest" ? ".42" : ".35") + ")" }, { backgroundColor: "rgba(" + kb + "0)" }], { duration: D, easing: "ease-in", fill: "forwards" });
     var a = sh.animate([
       { transform: "none", opacity: 1, filter: "blur(0px)", borderRadius: "20px 20px 0 0" },
       { transform: "scale(1.025)", opacity: 1, filter: "blur(0px)", borderRadius: "22px", offset: .16 },
@@ -3857,6 +4141,29 @@
     // 앱을 끄지 않고 계속 켜 둔 경우에도: 화면이 켜져 있는 동안 5분마다 확인 (앞부분 몇 KB 만 받음)
     setInterval(ping, 5 * 60 * 1000);
   }
+})();
+</script>
+<script>
+// ---------- 테마 버튼: 누르면 메뉴 → 고르면 저장하고 새 테마로 다시 열림 ----------
+(function () {
+  var btn = document.getElementById("thBtn"), menu = document.getElementById("thMenu");
+  var cur = document.documentElement.getAttribute("data-theme");
+  [].forEach.call(menu.querySelectorAll("[data-th]"), function (b) {
+    var on = b.getAttribute("data-th") === cur;
+    b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  function setOpen(o) { menu.classList.toggle("open", o); btn.setAttribute("aria-expanded", o ? "true" : "false"); }
+  btn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(!menu.classList.contains("open")); });
+  menu.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-th]"); if (!b) return;
+    var t = b.getAttribute("data-th");
+    if (t === cur) { setOpen(false); return; }
+    try { localStorage.setItem("pension_theme", t); } catch (x) {}
+    document.documentElement.classList.add("th-go");
+    setTimeout(function () { location.reload(); }, 170);
+  });
+  document.addEventListener("pointerdown", function (e) { if (menu.classList.contains("open") && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
 })();
 </script>
 </body>

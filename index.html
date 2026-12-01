@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.15";</script>
+<script>var APP_VERSION = "2026.12.01.16";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1113,8 +1113,8 @@
   /* 지난 날짜: 원래보다 살짝 어둡게 — 원래 색과 2026.12.01.11 색의 중간 (클래식 기준 — 영주 마을 · 다크는 각 테마에서 덮어씀)
      · 지난 다른 달 날짜(.out.past)도 같은 어두운 칸, 숫자는 다른 달처럼 흐리게 */
   .cday.past, .cday.out.past { background: #f3f3f6; --cbg: #f3f3f6; }
-  .cday.past .cnum { color: #bebec7; }
-  .cday.out.past .cnum { color: #d0d0d7; }
+  .cday.past .cnum { color: #c4c4cc; }
+  .cday.out.past .cnum { color: #d4d4da; }
   .cday.out.past.sun .cnum { color: #f0bbc5; }
   .cday.past.sel, .cday.out.past.sel { background: #e0e0e6; --cbg: #e0e0e6; }
   /* 지난 날짜 칸의 선만 따로 색 (흰 칸 선은 그대로)
@@ -1131,9 +1131,10 @@
   .wk:has(> .cday:nth-child(5).past) + .wk > .cday:nth-child(5):not(.past)::before,
   .wk:has(> .cday:nth-child(6).past) + .wk > .cday:nth-child(6):not(.past)::before,
   .wk:has(> .cday:nth-child(7).past) + .wk > .cday:nth-child(7):not(.past)::before {
-    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--pastline, transparent); pointer-events: none;
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--pastedge, var(--pastline, transparent)); pointer-events: none;
   }
-  .cday.past + .cday:not(.past) { box-shadow: inset 1px 0 0 var(--pastline, #f4f4f7); }
+  .cday.past + .cday:not(.past) { box-shadow: inset 1px 0 0 var(--pastedge, var(--pastline, #f4f4f7)); }
+  /* --pastedge: 흰 칸과 맞닿은 선 — 흰 바탕과 대비 때문에 두꺼워 보이지 않게 --pastline 보다 살짝 연하게 */
 
   /* =============================================================
      🌳 영주 마을 (기본 테마)
@@ -1162,6 +1163,7 @@
     --cream: #fffaf0;
     --fabcut: #f0503d;
     --pastline: #ebdfcc;     /* 지난 날짜 칸 선 */
+    --pastedge: #efe5d4;     /* 지난 날짜와 흰 칸 사이 선 (살짝 연하게) */
     --edge: rgba(120, 72, 28, .16);                  /* 3D 버튼 아래 두께 */
     --shadow-warm: 0 4px 10px -4px rgba(110, 66, 24, .22), 0 1px 2px rgba(110, 66, 24, .08);
   }
@@ -1216,8 +1218,8 @@
   :where(html[data-theme="forest"]) .cday.past, :where(html[data-theme="forest"]) .cday.out.past { background: #f5efe5; --cbg: #f5efe5; }
   :where(html[data-theme="forest"]) .cday.sel { background: #fff4dc; --cbg: #fff4dc; }
   :where(html[data-theme="forest"]) .cday.sun .cnum { color: #e5432f; }
-  :where(html[data-theme="forest"]) .cday.past .cnum { color: #c5baab; }
-  :where(html[data-theme="forest"]) .cday.out.past .cnum { color: #d5cbbd; }
+  :where(html[data-theme="forest"]) .cday.past .cnum { color: #cbc1b3; }
+  :where(html[data-theme="forest"]) .cday.out.past .cnum { color: #d9d0c3; }
   :where(html[data-theme="forest"]) .cday.out.past.sun .cnum { color: #f0b9ab; }
   :where(html[data-theme="forest"]) .cday.out .cnum { color: #ddd5c8; }
   :where(html[data-theme="forest"]) .cday.out.sun .cnum { color: #f5c0b2; }
@@ -1581,7 +1583,7 @@
   /* =============================================================
      🌸 클래식 (원래 분홍 디자인) — 원래 CSS 그대로 + 아래 몇 가지만
      ============================================================= */
-  html[data-theme="classic"] { --fabcut: #ff5a7a; --pastline: #e5e5ea; }
+  html[data-theme="classic"] { --fabcut: #ff5a7a; --pastline: #e5e5ea; --pastedge: #e9e9ed; }
   /* --pastline: 지난 날짜 칸 선 */
   :where(html[data-theme="classic"]) .navfill { background: #fff; }
   /* 폰 하단: 분홍 대신 흰색 */

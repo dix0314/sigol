@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.25";</script>
+<script>var APP_VERSION = "2026.12.01.26";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1477,11 +1477,9 @@
       0 8px 16px -10px color-mix(in srgb, var(--c, #f9a48f) 60%, rgba(80, 40, 10, .45)),
       0 1px 2px rgba(110, 66, 24, .08),
       inset 0 1px 0 rgba(255, 255, 255, .85),
-      inset 0 -3px 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent),
-      inset 9px 0 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent);   /* 띠(5px) 옆 4px: 아래쪽 두께와 같은 처리 */
+      inset 0 -3px 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent);
   }
-  /* 왼쪽 진한 띠(그대로) + 띠 바로 옆에 아래쪽과 같은 어두운 두께 (.bk 의 inset 9px = 띠 5px + 두께 4px)
-     · 띠 아래 끝 3px 도 살짝 어둡게 → 카드 아래 두께가 띠까지 끊기지 않고 이어짐 */
+  /* 왼쪽 진한 띠 + 띠 아래 끝 3px 만 카드 아래쪽 두께처럼 살짝 어둡게 (아래 가장자리가 띠까지 이어짐) */
   :where(html[data-theme="forest"]) .bk::before {
     background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 92%, #3a1a05) 100%);
     box-shadow: inset -1px 0 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(70, 30, 10, .16);

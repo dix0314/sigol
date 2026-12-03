@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.23";</script>
+<script>var APP_VERSION = "2026.12.01.24";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1477,14 +1477,11 @@
       0 8px 16px -10px color-mix(in srgb, var(--c, #f9a48f) 60%, rgba(80, 40, 10, .45)),
       0 1px 2px rgba(110, 66, 24, .08),
       inset 0 1px 0 rgba(255, 255, 255, .85),
-      inset 0 -3px 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent);
+      inset 0 -3px 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent),
+      inset 4px 0 0 color-mix(in srgb, var(--c, #f9a48f) 14%, transparent);   /* 왼쪽: 아래쪽 두께와 같은 처리 */
   }
-  /* 왼쪽 띠: 카드 아래 3D 두께와 맞춘 젤리 막대 — 카드 안쪽에 들어앉고, 아래는 두께(3px) 위에서 끝나며 아래쪽이 진해짐 */
-  :where(html[data-theme="forest"]) .bk::before {
-    top: 9px; bottom: 11px; left: 6px; width: 5px; border-radius: 3px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 62%, #fff) 0%, var(--c) 38%, color-mix(in srgb, var(--c) 88%, #3a1a05) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 color-mix(in srgb, var(--c) 70%, #3a1a05), 0 1px 2px color-mix(in srgb, var(--c) 40%, transparent);
-  }
+  /* 왼쪽 띠 → 따로 된 막대 대신, 카드 아래쪽 어두운 두께(inset 0 -3px)와 같은 색 · 같은 진하기로 왼쪽 가장자리를 처리 */
+  :where(html[data-theme="forest"]) .bk::before { display: none; }
   :where(html[data-theme="forest"]) .bk-dates { border-top: 1px dashed color-mix(in srgb, var(--c, #c9a87a) 38%, transparent); }
   :where(html[data-theme="forest"]) .bk-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
   :where(html[data-theme="forest"]) .st.later {

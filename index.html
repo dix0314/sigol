@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.27";</script>
+<script>var APP_VERSION = "2026.12.01.28";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1481,8 +1481,9 @@
   }
   /* 왼쪽 진한 띠 + 띠 위 · 아래 끝을 카드 위 · 아래 가장자리와 맞춤 (위: 1px 흰 빛 / 아래: 3px 살짝 어둡게) */
   :where(html[data-theme="forest"]) .bk::before {
+    width: 7px;   /* 진한 부분 5px + 오른쪽 옅은 부분 2px (원래 4 + 1) */
     background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 45%, color-mix(in srgb, var(--c) 92%, #3a1a05) 100%);
-    box-shadow: inset -1px 0 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(70, 30, 10, .16), inset 0 1px 0 rgba(255, 255, 255, .6);   /* 위: 카드 위쪽 흰 빛 테두리와 맞춤 */
+    box-shadow: inset -2px 0 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(70, 30, 10, .16), inset 0 1px 0 rgba(255, 255, 255, .6);   /* 위: 카드 위쪽 흰 빛 테두리와 맞춤 */
   }
   :where(html[data-theme="forest"]) .bk-dates { border-top: 1px dashed color-mix(in srgb, var(--c, #c9a87a) 38%, transparent); }
   :where(html[data-theme="forest"]) .bk-name { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }

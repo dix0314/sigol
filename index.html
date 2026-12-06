@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.28";</script>
+<script>var APP_VERSION = "2026.12.01.29";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -1136,6 +1136,15 @@
     content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--pastedge, var(--pastline, transparent)); pointer-events: none;
   }
   .cday.past + .cday:not(.past) { box-shadow: inset 1px 0 0 var(--pastedge, var(--pastline, #f4f4f7)); }
+  /* 다른 달 칸(.out): 이번 달과 구분
+     · 아주 옅은 사선 빗금 (바탕색은 그대로 · 지난 날 회색 위에도 같은 무늬)
+     · 다른 달 칸끼리 사이의 세로선은 없앰 — 이번 달과 맞닿은 선(예: 1월 1일 왼쪽 · 위)은 그대로
+       (달력은 필요한 주만 그려서 다른 달 칸은 첫 줄 · 마지막 줄에만 → 다른 달끼리 위아래로 붙는 일은 없음) */
+  html { --outhatch: rgba(50, 50, 80, .04); }
+  html[data-theme="forest"] { --outhatch: rgba(120, 80, 30, .05); }
+  html[data-theme="dark"] { --outhatch: rgba(255, 255, 255, .03); }
+  .cal .wk > .cday.out { background-image: repeating-linear-gradient(135deg, var(--outhatch) 0 1px, transparent 1px 7px); }
+  .cal .wk > .cday.out + .cday.out { box-shadow: none; }
   /* --pastedge: 흰 칸과 맞닿은 선 — 흰 바탕과 대비 때문에 두꺼워 보이지 않게 --pastline 보다 살짝 연하게 */
   /* 처음 달(더 앞 달 없음)에서 달력을 오른쪽으로 끌 때 보이는 빈 칸: 지난 날보다 조금 더 어둡게
      · 빈 페이지는 높이가 0이라(달력 높이 계산에 쓰임) 대신 현재 달 페이지 왼쪽 바깥에 같은 높이의 칸을 덧그림 */
@@ -4159,7 +4168,7 @@
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var UPD_NOTE = "테마 개선";
+  var UPD_NOTE = "달력에서 다른 달 날짜 구분";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

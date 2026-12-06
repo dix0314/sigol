@@ -8,9 +8,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠 -->
-<script>var APP_VERSION = "2026.12.01.30";</script>
+<script>var APP_VERSION = "2026.12.06.1";</script>
 <!-- 상단(시계 · 배터리 줄) 색: 사이트와 같은 흰색 / 하단 색은 manifest.json 의 theme_color(분홍) -->
 <meta name="theme-color" content="#ffffff">
+<!-- 휴대폰 다크모드와 상관없이 고른 테마 색 그대로: 밝은 테마는 "밝은 색 전용"(only light)으로 알려서
+     삼성 인터넷 · 크롬 등이 화면을 멋대로 어둡게 칠하지 않게 / 다크 테마는 아래 스크립트가 "dark" 로 바꿈 -->
+<meta name="color-scheme" content="only light">
 <script>
   // 테마: 영주 마을(forest, 기본) · 클래식(classic) · 다크(dark) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
   //  · 화면을 그리기 전에 바로 붙여서 처음 열 때 다른 테마가 번쩍 보이지 않게
@@ -31,6 +34,8 @@
     try { if (sessionStorage.getItem("pension_keep")) document.documentElement.classList.add("th-still"); } catch (e) {}   // 테마 바꿔 다시 열림: 움직임 없이 그 자리에
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute("content", { forest: "#fffaf0", classic: "#ffffff", dark: "#0e1420" }[t]);
+    var cs = document.querySelector('meta[name="color-scheme"]');
+    if (cs) cs.setAttribute("content", t === "dark" ? "dark" : "only light");
   })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -88,6 +93,8 @@
     font-weight: 700; font-display: swap;
   }
 
+  /* 휴대폰 다크모드에 따라 색이 바뀌지 않게: 밝은 테마는 밝은 색 전용 (다크 테마는 아래 🌙 다크에서 color-scheme: dark) */
+  html, html[data-theme="forest"], html[data-theme="classic"] { color-scheme: only light; }
   :root {
     /* 글꼴: 여기만 바꾸면 전체에 적용됩니다 */
     --font-num: 'S-CoreDream', sans-serif;                      /* 시간 숫자 (에스코어드림) */
@@ -4168,7 +4175,7 @@
 //  · 쓰는 도중에 새 버전을 다 받으면: "새 버전이 준비됐어요 · 적용" → 누르면 새 버전으로 다시 열림
 // =============================================================
 (function () {
-  var UPD_NOTE = "달력에서 다른 달 날짜 구분";
+  var UPD_NOTE = "휴대폰 다크모드에도 색이 그대로";
   var VER_KEY = "pension_ver", el = document.getElementById("upd"), timer = null;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

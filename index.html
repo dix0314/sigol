@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.8", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.11.9", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1062,7 +1062,8 @@
   .fsbtn .mg { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; transition: transform .15s; }
   .fsbtn .mg svg { display: block; width: 28px; height: 28px; }                 /* 롤러(25 × 30)와 비슷한 크기 */
   .fsbtn[aria-pressed="true"] .mg svg { width: 24px; height: 24px; }          /* 스티커 안에서는 조금 작게 */
-  .fsbtn:not([aria-pressed="true"]) .mg svg { transform: translate(-1.5px, -1.5px); }   /* 꺼짐: 손잡이 쪽 무게만큼 왼쪽 위로 */
+  .fsbtn .mg svg { transform: translate(-1.5px, -1.5px); }                    /* 손잡이 쪽 무게만큼 왼쪽 위로 (켜짐 · 꺼짐 같은 자리) */
+  .fsbtn[aria-pressed="true"] .mg svg { transform: translate(.8px, .8px); }  /* 켜짐: 동그라미 안에서는 렌즈가 테두리와 거의 같은 중심에 오게 */
   .fsbtn:active .mg { transform: scale(.88); }
   /* 켜짐 (클래식): 오늘 표시처럼 분홍 테두리 동그라미 — 흰 스티커 */
   .fsbtn[aria-pressed="true"] .mg {

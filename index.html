@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.12", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.11.13", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1043,7 +1043,7 @@
   /* ---------- 왼쪽 아래 알약 하나: [🖌 테마 │ 🔍 큰 글씨] + 테마 고르기 메뉴 ----------
      · 바닥은 오른쪽 예약하기 버튼과 같은 높이 (bottom 20px)
      · 테마: 페인트 롤러 (원래 그림 그대로) → 누르면 메뉴
-     · 큰 글씨: 돋보기 + (꺼짐 = 색 없이 회색) → 켜면 옆으로 늘어나며 "큰 글씨" 글자가 나오고, 안으로 쑥 눌린 칸 + 빨간 돋보기 */
+     · 큰 글씨: 돋보기 + (꺼짐 = 색 없이 회색) → 켜면 옆으로 늘어나며 "큰 글씨" 글자가 나오고, 안으로 쑥 눌린 칸 + 롤러와 같은 색 돋보기 */
   .tbar {
     position: fixed; z-index: 30; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
     bottom: calc(20px + env(safe-area-inset-bottom));
@@ -1071,9 +1071,9 @@
     font: 400 16px/1 var(--font-title); -webkit-text-stroke: .3px currentColor; letter-spacing: .3px;
     transition: max-width .28s cubic-bezier(.3, .8, .3, 1), opacity .2s, margin .28s cubic-bezier(.3, .8, .3, 1);
   }
-  /* 켜짐: 안으로 쑥 눌린 칸 (안쪽 그림자) + 빨간 돋보기 · 글자 */
+  /* 켜짐: 안으로 쑥 눌린 칸 (안쪽 그림자) + 롤러와 같은 색 돋보기 · 글자 */
   .fsbtn[aria-pressed="true"] {
-    height: 40px; margin: 0 5px 0 4px; padding: 0 14px 0 9px; color: var(--hot);
+    height: 40px; margin: 0 5px 0 4px; padding: 0 14px 0 9px; color: var(--rose);   /* 돋보기 · 글자: 왼쪽 롤러와 같은 색 */
     background: rgba(40, 30, 60, .06);
     box-shadow: inset 0 2px 4px rgba(40, 30, 60, .22), inset 0 -1px 0 rgba(255, 255, 255, .8);
   }
@@ -1591,7 +1591,7 @@
   :where(html[data-theme="forest"]) .tsep { background: rgba(176, 124, 52, .25); }
   :where(html[data-theme="forest"]) .fsbtn { color: #a0927e; }
   :where(html[data-theme="forest"]) .fsbtn[aria-pressed="true"] {
-    color: #e04a35; background: rgba(160, 110, 50, .1);
+    color: var(--leaf-dk); background: rgba(160, 110, 50, .1);
     box-shadow: inset 0 2px 4px rgba(110, 66, 24, .28), inset 0 -1px 0 rgba(255, 255, 255, .8);
   }
   :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
@@ -1794,7 +1794,7 @@
   :where(html[data-theme="dark"]) .tbar { background: var(--s2); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
   :where(html[data-theme="dark"]) .tsep { background: rgba(255, 255, 255, .12); }
   :where(html[data-theme="dark"]) .fsbtn { color: #8a96b0; }
-  :where(html[data-theme="dark"]) .fsbtn[aria-pressed="true"] { color: var(--hot); background: rgba(0, 0, 0, .22); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06); }
+  :where(html[data-theme="dark"]) .fsbtn[aria-pressed="true"] { color: var(--rose); background: rgba(0, 0, 0, .22); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .06); }
   :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
   :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
   /* 고른 테마 칸: 옅은 라벤더빛 + 얇고 살짝 어두운 테두리 */

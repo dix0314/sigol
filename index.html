@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.10", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.11.11", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1059,13 +1059,13 @@
   .thbtn:active svg { transform: scale(.88); }
   .tsep { flex: none; width: 1.5px; height: 22px; border-radius: 1px; background: rgba(40, 30, 60, .12); }
   .fsbtn { color: #8e8e9a; }
-  .fsbtn .mg { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; transition: transform .15s; }
+  .fsbtn .mg { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; transition: transform .15s; }
   .fsbtn .mg svg { display: block; width: 28px; height: 28px; }                 /* 롤러(25 × 30)와 비슷한 크기 */
   .fsbtn .mg svg { transform: translate(-1.5px, -1.5px); }                    /* 손잡이 쪽 무게만큼 왼쪽 위로 — 켜짐 · 꺼짐 모두 같은 크기 · 같은 자리 (스티커만 뒤에 붙음) */
   .fsbtn:active .mg { transform: scale(.88); }
-  /* 켜짐 (클래식): 오늘 표시처럼 분홍 테두리 동그라미 — 흰 스티커 */
+  /* 켜짐 (클래식): 오늘 표시처럼 분홍 테두리 동그라미 — 안은 옅은 분홍으로 칠함 (고른 날짜 칸과 같은 색) */
   .fsbtn[aria-pressed="true"] .mg {
-    color: var(--hot); background: #fff;
+    color: var(--hot); background: #ffe9ee;
     box-shadow: inset 0 0 0 2px var(--hot), 0 2px 5px -1px rgba(40, 30, 60, .3);
     animation: stickOn .3s cubic-bezier(.3, 1.4, .5, 1);
   }

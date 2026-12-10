@@ -2,10 +2,10 @@
 //  · 앱 파일(index.html · 아이콘 · manifest · 세방고딕 2.0): 저장본을 바로 보여 주고, 뒤에서 새 버전을 받아 둠 (다음 실행부터 반영)
 //  · 글꼴(구글 글꼴 · jsdelivr): 한 번 받으면 저장해 두고 씀
 //  · 서버(script.google.com) 요청은 저장하지 않음
-//  · ★ 앱을 고칠 때마다 아래 CACHE 숫자를 하나 올려 주세요 (v109 → v110 …)
+//  · ★ 앱을 고칠 때마다 아래 CACHE 숫자를 하나 올려 주세요 (v110 → v111 …)
 //      → 쓰는 사람 폰이 새 버전을 통째로 다시 받고, 업데이트 창이 뜸 (예약을 적는 중이면 다 끝난 뒤에)
 //  · 첫 화면 주소("./")는 따로 받지 않음: 페이지를 열 때는 늘 index.html 저장본을 씀 (같은 파일을 두 번 받지 않게)
-var CACHE = "pension-app-v109", FONTS = "pension-fonts-v1";
+var CACHE = "pension-app-v110", FONTS = "pension-fonts-v1";
 var FILES = ["./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.png",
   "./SebangGothic2-Regular.woff2", "./SebangGothic2-Bold.woff2"];

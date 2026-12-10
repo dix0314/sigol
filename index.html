@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.2", UPD_NOTE = "왼쪽 아래 \"크게\" 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.11.3", UPD_NOTE = "왼쪽 아래 \"크게\" 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -389,7 +389,7 @@
      · 그 예약 날짜 칸: 숨 쉬듯 반짝 (.cday.pday — --pc 색 · 6번 단체 색은 카드처럼 여러 색 그라데이션 .pmix)
      · 목록 카드: 점선 테두리
      · --delc: 삭제 중 색 (테마마다 어울리는 회색) */
-  :root { --delc: #6e6e7a; }
+  :root { --delc: #9a9aa6; }
   .bar.pend, .bk.pend { pointer-events: none; }
   .bk.reg { opacity: .75; }                                                 /* 등록 대기중: 카드 살짝 흐리게 */
   .bar.pend, .bar.delwait {
@@ -405,19 +405,24 @@
   @keyframes pendFlow { to { background-position: 14px 0; } }
   .cday.pday::after {
     content: ''; position: absolute; inset: 2px; border-radius: 4px; pointer-events: none;
-    box-shadow: inset 0 0 0 1.5px var(--pc); background: transparent;
+    box-shadow: inset 0 0 0 1.7px var(--pc); background: transparent;
     background: color-mix(in srgb, var(--pc) 16%, transparent);
     animation: pDay 1s ease-in-out infinite alternate;
   }
   /* 6번(단체): 테두리 · 바탕 모두 카드와 같은 여러 색 그라데이션 (--m1 ~ --m3 = 테마의 단체 색) */
   .cday.pday.pmix::after {
-    box-shadow: none; border: 1.5px solid transparent;
+    box-shadow: none; border: 1.7px solid transparent;
     background: linear-gradient(135deg, var(--m1), var(--m2), var(--m3)) border-box;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;   /* 옛 브라우저: 테두리만 */
     background: linear-gradient(135deg, color-mix(in srgb, var(--m1) 16%, var(--cbg)), color-mix(in srgb, var(--m2) 16%, var(--cbg)), color-mix(in srgb, var(--m3) 16%, var(--cbg))) padding-box,
       linear-gradient(135deg, var(--m1), var(--m2), var(--m3)) border-box;
   }
   @supports (background: color-mix(in srgb, red 50%, blue)) { .cday.pday.pmix::after { -webkit-mask: none; } }
+  /* 삭제 중: 칸 안에도 막대와 같은 //// 무늬 */
+  .cday.pday.pdel::after {
+    background: repeating-linear-gradient(135deg, rgba(120, 120, 135, .22) 0 3.5px, rgba(120, 120, 135, .06) 3.5px 7px);
+    background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--pc) 30%, transparent) 0 3.5px, color-mix(in srgb, var(--pc) 8%, transparent) 3.5px 7px);
+  }
   .cday.pday .cnum, .cday.pday .cmon { z-index: 1; }                          /* 반짝이는 칸 위로 날짜 숫자 */
   @keyframes pDay { from { opacity: .2; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .bar.pend, .bar.delwait, .cday.pday::after { animation: none; } }
@@ -1052,11 +1057,11 @@
   .fsbtn {
     left: calc(max(18px, calc((100vw - var(--maxw)) / 2 + 18px)) + 56px);
     width: auto; padding: 0 17px 1px 14px; border-radius: 999px; gap: 8px; color: var(--ink);
-    font: 400 16px/1 var(--font-title); -webkit-text-stroke: .3px currentColor; letter-spacing: .5px;
+    font: 400 16px/1 var(--font-title); -webkit-text-stroke: 0; letter-spacing: .5px;   /* 꺼짐: 얇게 / 켜짐: 굵게 */
     transition: transform .15s, translate .42s cubic-bezier(.2, .8, .2, 1), background .25s, color .25s, box-shadow .25s;
   }
   .fsbtn .lamp { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #cfcfd8; transition: background .25s, box-shadow .25s; }
-  .fsbtn[aria-pressed="true"] { background: var(--hot); color: #fff; }
+  .fsbtn[aria-pressed="true"] { background: var(--hot); color: #fff; font-weight: 700; -webkit-text-stroke: .3px currentColor; }
   .fsbtn[aria-pressed="true"] .lamp { background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .3), 0 0 10px 2px rgba(255, 255, 255, .85); }
   .thmenu {
     position: fixed; z-index: 31; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
@@ -1528,7 +1533,7 @@
   :where(html[data-theme="forest"]) .bk.delwait { background: repeating-linear-gradient(135deg, #f7f1e7 0 6px, #efe7d9 6px 12px) !important; box-shadow: 0 2px 6px -4px rgba(110, 66, 24, .2), inset 0 0 0 1px rgba(110, 66, 24, .06); }
   :where(html[data-theme="forest"]) .bk.delwait::before { background: #d9cebd !important; box-shadow: none; }
   :where(html[data-theme="forest"]) .bk.delwait .bk-name { color: #a99a88; text-shadow: none; }
-  html[data-theme="forest"] { --delc: #8a7b69; }                              /* 삭제 중: 나무빛 회색 */
+  html[data-theme="forest"] { --delc: #ab9d8b; }                              /* 삭제 중: 나무빛 회색 */
   :where(html[data-theme="forest"]) .bar.delwait { --ps: rgba(110, 86, 60, .17); background-color: #f4eee5 !important; color: #a0907c; box-shadow: none; text-shadow: none; }
   :where(html[data-theme="forest"]) .bar.delwait::before { box-shadow: none; }
   :where(html[data-theme="forest"]) .dwait { background: #fffdf8; color: var(--delc); box-shadow: inset 0 0 0 1px #e3d8c8; }
@@ -2858,7 +2863,7 @@
       var pday = {};
       segs.forEach(function (g) {
         var b = g.b, st = null;
-        if (b.delPending) st = "--pc:var(--delc)";                                     // 삭제 중: 테마 회색
+        if (b.delPending) st = "del:--pc:var(--delc)";                                 // 삭제 중: 테마 회색 + //// 무늬
         else if (b.pend || b.editPending) st = colorNo(b) === MIX ? "mix:--m1:" + TJ.mix[0] + ";--m2:" + TJ.mix[1] + ";--m3:" + TJ.mix[2] : "--pc:" + colorOf(b)[0];
         if (st) for (var c = g.c0; c <= g.c1; c++) pday[c] = st;
       });
@@ -2870,10 +2875,10 @@
         // 지난 다른 달 날짜(예: 12월 화면의 11/29 · 30)도 지난 날로 어둡게
         var cls = "cday" + (out ? " out" : "") + (past ? " past" : "") + (k === tk ? " today" : "") +
           (state.mode === "day" && k === state.sel ? " sel" : "") + (isRed(k) ? " sun" : "") +
-          (pday[i] ? " pday" + (pday[i].indexOf("mix:") === 0 ? " pmix" : "") : "");
+          (pday[i] ? " pday" + (pday[i].indexOf("mix:") === 0 ? " pmix" : pday[i].indexOf("del:") === 0 ? " pdel" : "") : "");
         var mon = k === tk ? '<span class="cmon">오늘</span>'
           : d.getDate() === 1 ? '<span class="cmon">' + (d.getMonth() + 1) + "월</span>" : "";   // 매달 1일 위에 "N월"
-        h += '<button class="' + cls + '"' + (pday[i] ? ' style="' + pday[i].replace(/^mix:/, "") + '"' : "") + (off ? " disabled" : ' data-k="' + k + '"') + ">" + mon +
+        h += '<button class="' + cls + '"' + (pday[i] ? ' style="' + pday[i].replace(/^(mix|del):/, "") + '"' : "") + (off ? " disabled" : ' data-k="' + k + '"') + ">" + mon +
           '<span class="cnum">' + d.getDate() + "</span></button>";
       });
       segs.forEach(function (g) {

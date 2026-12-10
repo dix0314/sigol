@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.10.1", UPD_NOTE = "테마가 새로고침 없이 바로 바뀌어요";</script>
+<script>var APP_VERSION = "2026.12.10.2", UPD_NOTE = "왼쪽 아래 Aa 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -30,9 +30,10 @@
     return t;
   }
   (function () {
-    var t = null;
-    try { t = localStorage.getItem("pension_theme"); } catch (e) {}
+    var t = null, big = false;
+    try { t = localStorage.getItem("pension_theme"); big = localStorage.getItem("pension_big") === "1"; } catch (e) {}
     setThemeAttr(t);
+    if (big) document.documentElement.classList.add("big");   // 큰 글씨 (왼쪽 아래 Aa 버튼)
   })();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1003,8 +1004,8 @@
   }
   .ns-stop.z, .ns-stop.z.in { color: #9a9aa5; }
 
-  /* ---------- 테마 버튼 (왼쪽 아래) + 고르기 메뉴 ---------- */
-  .thbtn {
+  /* ---------- 테마 버튼 (왼쪽 아래) + 고르기 메뉴 · 그 오른쪽 큰 글씨 버튼 (Aa) ---------- */
+  .thbtn, .fsbtn {
     position: fixed; z-index: 30; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
     bottom: calc(26px + env(safe-area-inset-bottom));
     width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%;
@@ -1013,8 +1014,12 @@
     box-shadow: 0 6px 14px -6px rgba(40, 30, 60, .35), 0 0 0 1px rgba(40, 30, 60, .06);
     transition: transform .15s, translate .42s cubic-bezier(.2, .8, .2, 1); touch-action: manipulation;
   }
-  .thbtn:active { transform: scale(.92); }
+  .thbtn:active, .fsbtn:active { transform: scale(.92); }
   .thbtn svg { display: block; position: relative; top: -2.5px; }   /* 롤러 아이콘: 아래 끝은 그대로 두고 위로 커지게 */
+  /* 큰 글씨: 테마 버튼 오른쪽 (46px + 10px) · 켜면 강조색으로 꽉 참 */
+  .fsbtn { left: calc(max(18px, calc((100vw - var(--maxw)) / 2 + 18px)) + 56px); gap: 0; font: 400 18px/1 var(--font-title); -webkit-text-stroke: .5px currentColor; letter-spacing: -.5px; }
+  .fsbtn small { font-size: 14px; position: relative; top: 1.5px; }
+  .fsbtn[aria-pressed="true"] { background: var(--hot); color: #fff; }
   .thmenu {
     position: fixed; z-index: 31; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
     bottom: calc(82px + env(safe-area-inset-bottom));
@@ -1517,9 +1522,13 @@
   }
   :where(html[data-theme="forest"]) .ns-stop.z, :where(html[data-theme="forest"]) .ns-stop.z.in { color: #a08c74; }
   /* ---------- 테마 버튼 · 메뉴 (영주 마을) ---------- */
-  :where(html[data-theme="forest"]) .thbtn {
+  :where(html[data-theme="forest"]) .thbtn, :where(html[data-theme="forest"]) .fsbtn {
     background: linear-gradient(180deg, #fffdf8, #f9f1e3); color: var(--leaf-dk);
     box-shadow: 0 0 0 2px #f6dc9a, inset 0 1px 0 #fff, inset 0 -2.5px 0 var(--edge), 0 8px 16px -8px rgba(110, 66, 24, .5);
+  }
+  :where(html[data-theme="forest"]) .fsbtn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ff7c63 0%, #ff6150 50%, #f6533f 100%); color: #fff; text-shadow: 0 1px 0 rgba(150, 35, 15, .3);
+    box-shadow: 0 0 0 2px #ffd25e, inset 0 1.5px 0 rgba(255, 255, 255, .4), inset 0 -2.5px 0 rgba(150, 35, 15, .25), 0 8px 16px -8px rgba(217, 66, 47, .7);
   }
   :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
   :where(html[data-theme="forest"]) .thmenu button:active { background: rgba(110, 66, 24, .06); }
@@ -1716,7 +1725,8 @@
   :where(html[data-theme="dark"]) #gate .ico { background: var(--s2); box-shadow: 0 0 0 1px #2b3550; }
   :where(html[data-theme="dark"]) #gate .ico[style] { color: var(--ink) !important; }
   /* 테마 버튼 · 메뉴 */
-  :where(html[data-theme="dark"]) .thbtn { background: var(--s2); color: var(--rose); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
+  :where(html[data-theme="dark"]) .thbtn, :where(html[data-theme="dark"]) .fsbtn { background: var(--s2); color: var(--rose); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .7), 0 0 0 1px #2b3550; }
+  :where(html[data-theme="dark"]) .fsbtn[aria-pressed="true"] { background: var(--hot); color: #fff; }
   :where(html[data-theme="dark"]) .thmenu { background: var(--s2); box-shadow: 0 0 0 1px #2b3550, 0 18px 40px -14px rgba(0, 0, 0, .8); }
   :where(html[data-theme="dark"]) .thmenu button:active { background: rgba(255, 255, 255, .05); }
   /* 고른 테마 칸: 옅은 라벤더빛 + 얇고 살짝 어두운 테두리 */
@@ -1724,6 +1734,70 @@
   :where(html[data-theme="dark"]) .thmenu button.on .thk { color: #aebcff; }
   /* 처음 달에서 오른쪽으로 끌 때 빈 칸 */
   :where(html[data-theme="dark"]) .cal-page:empty + .cal-page::before { background: #070a12; --emptyline: #253049; }
+  /* =============================================================
+     🔍 큰 글씨 (왼쪽 아래 Aa 버튼 · <html class="big"> · 이 폰에만 저장 pension_big)
+     · 글자 크기와 그 글자가 들어가는 칸 크기만 키움 — 색 · 배치 · 움직임은 그대로 (모든 테마 같이)
+     · 달력 막대 높이 · 날짜 칸 높이는 JS 도 같이 씀 (weeksHtml 의 BIG 값) — 여기 --bar 와 같게
+     ============================================================= */
+  html.big { --bar: 24px; }
+  html.big .status { font-size: 13px; }
+  html.big .cn-tab, html.big .cn-tab .nm, html.big .cb-today { font-size: 16px; }
+  html.big .mline .ms { font-size: 13px; }
+  /* 달력 */
+  html.big .cal-head span { font-size: 15.5px; }
+  html.big .cnum { top: 19px; width: 28px; height: 28px; margin-left: -14px; font-size: 15.5px; }
+  html.big .wk.flat .cnum { top: 50%; margin-top: -14px; }
+  html.big .cmon { top: 4px; font-size: 10.5px; }
+  html.big .wk.flat .cmon { top: 2px; }
+  html.big .bar { font-size: 14px; }
+  /* 목록 · 예약 카드 */
+  html.big .segb { height: 40px; font-size: 17px; }
+  html.big .segb .cnt { font-size: 14px; }
+  html.big .bk-name { font-size: 16px; }
+  html.big .st { font-size: 13px; }
+  html.big .bk-dates { grid-template-columns: 1fr 82px; }
+  html.big .bk-dates .lab { font-size: 13px; }
+  html.big .bk-dates .val { font-size: 16px; }
+  html.big .bk-dates .tl b { font-size: 12px; }
+  html.big .dwait { font-size: 13.5px; }
+  html.big .empty, html.big .loading { font-size: 17px; }
+  @media (max-width: 380px) {
+    html.big .bk-dates { grid-template-columns: 1fr 76px; }
+    html.big .bk-dates .val { font-size: 15px; }
+  }
+  /* 아래에서 올라오는 창 */
+  html.big .sheet h3, html.big .pop-t { font-size: 21px; }
+  html.big #edTitle .tts { font-size: 16px; }
+  html.big .flab { font-size: 16px; }
+  html.big .sheet input[type=text], html.big .frow input { height: 50px; font-size: 18px; }
+  html.big .pk-f { height: 68px; }
+  html.big .pk-f .pk-l { font-size: 13px; }
+  html.big .pk-f .pk-v { font-size: 16.5px; }
+  html.big .nslide { height: 50px; }
+  html.big .ns-stop { font-size: 15px; }
+  html.big .ns-thumb { font-size: 15.5px; }
+  html.big .actions button, html.big .hlist button,
+  html.big #sheetbg .actions button, html.big #actbg .hbtns button, html.big #updbg .actions button { font-size: 18px; }
+  html.big .acnote { font-size: 15px; }
+  html.big .cfm-q { font-size: 17px; }
+  /* 날짜 · 시간 고르는 창 */
+  html.big .pop-tag { font-size: 14px; }
+  html.big .pop-h .chip { font-size: 14.5px; }
+  html.big .pk-title { font-size: 20px; }
+  html.big .cn-year { font-size: 17px; }
+  html.big .pk-cal .cal-head span { font-size: 14.5px; }
+  html.big .pk-grid { grid-template-rows: repeat(6, 44px); }
+  html.big .pd .pn { width: 34px; height: 34px; font-size: 14.5px; }
+  html.big .wi { font-size: 21px; }
+  html.big .wsep { font-size: 24px; }
+  /* 알림 · 업데이트 · 테마 메뉴 */
+  html.big .toast { font-size: 18px; }
+  html.big .upd b { font-size: 16px; }
+  html.big .upd small { font-size: 13.5px; }
+  html.big .updmsg b { font-size: 17px; }
+  html.big .updmsg small { font-size: 15px; }
+  html.big .thmenu .tht { font-size: 13.5px; }
+  html.big .thmenu button { font-size: 17px; }
 </style>
 </head>
 <body>
@@ -1741,6 +1815,7 @@
     <button role="menuitemradio" data-th="classic"><i class="thi classic"></i><span class="thn">클래식</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button role="menuitemradio" data-th="dark"><i class="thi dark"></i><span class="thn">다크</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
+  <button class="fsbtn" id="fsBtn" aria-label="큰 글씨" title="큰 글씨" aria-pressed="false">A<small>a</small></button>
   <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path class="fabcut" d="M19 15v7M15.5 18.5h7" stroke="#ff5a7a" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
 
   <!-- 예약을 눌렀을 때: 메인 화면과 똑같은 예약 카드 + 버튼 2개 / 삭제하기 → 창이 늘어나며 확인 모드 -->
@@ -1828,7 +1903,7 @@
   // =============================================================
   // 서버 부르기: Apps Script doPost 에 fetch
   //  · 요청: { k: 초대 링크 열쇠, fn: 함수명, args: [인자] } / 응답: { ok, data } 또는 { ok: false, error, auth }
-  //  · api("getAll").then(성공, 실패) — 실패의 e.auth: 열쇠가 막힘
+  //  · api("getAll").then(성공, 실패) — 실패의 e.auth: 열쇠가 막힘 / e.net: 인터넷 연결 문제 (안 됨 · 20초 동안 응답 없음)
   // =============================================================
   function api(fn) {
     var args = [].slice.call(arguments, 1);
@@ -1842,7 +1917,7 @@
       clearTimeout(to);
       if (!r.ok) throw new Error("서버 오류 " + r.status);
       return r.json();
-    }, function (e) { clearTimeout(to); throw e; }).then(function (j) {
+    }, function () { clearTimeout(to); var x = new Error("인터넷 연결 문제"); x.net = true; throw x; }).then(function (j) {
       if (j && j.ok) return j.data;
       var e = new Error((j && j.error) || "서버 오류"); e.auth = !!(j && j.auth); throw e;
     });
@@ -1985,7 +2060,10 @@
 </script>
 <script>
   var REFRESH_MS = 20000;
-  var DH = 48, BAR = 21, BGAP = 3; // CSS --dh / --bar / --bgap 과 같게
+  // 달력 한 주 칸 크기 (px): dh 날짜 영역 높이 · bar 일정 막대 높이(CSS --bar 와 같게) · gap 막대 사이 · min 한 주 최소 높이 · flat 다 지난 주 높이
+  //  · big: 큰 글씨 (CSS html.big 과 같게)
+  var WK_SIZE = { normal: { dh: 48, bar: 21, gap: 3, min: 64, flat: 52 }, big: { dh: 54, bar: 24, gap: 3, min: 70, flat: 58 } };
+  function wkSize() { return WK_SIZE[document.documentElement.classList.contains("big") ? "big" : "normal"]; }
   var CACHE_KEY = "sigol_cache_v1";
   var DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
   var MIX = 6;   // 단체 색 번호
@@ -2099,7 +2177,16 @@
     if (/끝난 일정/.test(m)) return "끝난 일정은 수정 · 삭제할 수 없어요";
     if (/지난 날짜/.test(m)) return "지난 날짜는 선택할 수 없어요";
     if (isConflict(e)) return "다른 곳에서 예약이 바뀌었어요. 확인 후 다시 해 주세요";
+    if (e && e.net) return NET_MSG;
     return "재시도 해주세요";
+  }
+  // 인터넷이 끊겨 있으면 저장 · 삭제 · 새로고침을 누르는 순간 바로 알려 줌 (20초 기다리지 않게)
+  //  · 폰이 "연결 없음"으로 아는 경우만 — 신호가 아주 약한 경우는 서버 응답을 기다린 뒤 같은 안내 (e.net)
+  var NET_MSG = "인터넷 연결을 확인해 주세요";
+  function offline() {
+    if (navigator.onLine !== false) return false;
+    toast(NET_MSG);
+    return true;
   }
   // 서버: "시트 내용이 바뀌었어요" — 다른 가족이 먼저 고쳤거나 지운 예약 (같은 창으로 다시 저장해도 계속 실패)
   function isConflict(e) { return /시트 내용이 바뀌었/.test(errMsg(e)); }
@@ -2238,7 +2325,7 @@
   }
 
   function statusText() {
-    if (state.err) return "동기화 실패.";
+    if (state.err) return navigator.onLine === false ? "인터넷 없음" : "동기화 실패.";
     if (state.loading) return state.lastLoad ? "" : "불러오는 중…";
     return state.lastLoad ? hhmm(state.lastLoad) : "";                     // ✓ 12:27 (짧게)
   }
@@ -2698,7 +2785,7 @@
   }
   // 한 달의 주 칸들 (주마다 한 줄, 여러 날 일정은 막대로 이어서)
   function weeksHtml(page, tk, cur) {
-    var keys = calKeys(page), mo = monthOf(page), h = '<div class="cal-page' + (cur ? " cur" : "") + '">';
+    var S = wkSize(), keys = calKeys(page), mo = monthOf(page), h = '<div class="cal-page' + (cur ? " cur" : "") + '">';
     for (var w = 0; w < keys.length / 7; w++) {
       var wk = keys.slice(w * 7, w * 7 + 7), ws = wk[0], we = wk[6];
 
@@ -2716,10 +2803,10 @@
         lanes[i] = g.c1;
         g.lane = i;
       });
-      var height = Math.max(64, DH + lanes.length * (BAR + BGAP) + 6);    // 막대 아래 여백 6px
-      if (we < tk && !lanes.length) height = 52;                            // 한 주가 다 지난 줄: 숫자 아래 빈칸을 절반으로
+      var flat = we < tk && !lanes.length;                                  // 한 주가 다 지난 줄: 숫자 아래 빈칸을 절반으로
+      var height = flat ? S.flat : Math.max(S.min, S.dh + lanes.length * (S.bar + S.gap) + 6);   // 막대 아래 여백 6px
 
-      h += '<div class="wk' + (height === 52 ? " flat" : "") + '" style="height:' + height + 'px">';
+      h += '<div class="wk' + (flat ? " flat" : "") + '" style="height:' + height + 'px">';
       wk.forEach(function (k, i) {
         var d = new Date(keyMs(k)), past = k < tk, out = d.getMonth() + 1 !== mo.m;
         var off = k < CAL_START;                                  // 시작점 이전만 누를 수 없음 (지난 날도 눌러서 그날 일정 보기)
@@ -2733,7 +2820,7 @@
       });
       segs.forEach(function (g) {
         var c = colorOf(g.b), span = g.c1 - g.c0 + 1;
-        var top = DH + g.lane * (BAR + BGAP);
+        var top = S.dh + g.lane * (S.bar + S.gap);
         var left = "calc(" + g.c0 + " * 100% / 7 + " + (g.l ? 0 : 2) + "px)";
         var width = "calc(" + span + " * 100% / 7 - " + ((g.l ? 0 : 2) + (g.r ? 0 : 2)) + "px)";
         h += '<div class="bar' + (colorNo(g.b) === MIX ? " mix" : "") + (g.l ? " l" : "") + (g.r ? " r" : "") + (g.b.go < tk ? " past" : "") + (g.b.pend || g.b.editPending ? " pend" : "") + (g.b.delPending ? " delwait" : "") + '" data-bk="' + g.b.id + '" ' +
@@ -2810,6 +2897,7 @@
     if (t.hasAttribute("data-bk")) { openAct(Number(t.getAttribute("data-bk"))); return; }
     if (t.hasAttribute("data-act")) {                                         // 새로고침 — 저장 중엔 막음 (화면이 예전 내용으로 돌아가지 않게)
       if (state.pending) { toast("기존 저장이 끝나고 다시 눌러 주세요"); return; }
+      if (offline()) return;
       load(); return;
     }
     // 아래는 모두 달력 · 목록을 다시 그림 → 달력이 넘어가는 중(0.3초)엔 무시 (목록만 바뀌고 달력은 엉뚱한 달에 멈추지 않게)
@@ -3223,7 +3311,7 @@
   //  · 삭제를 누르면 창이 빨갛게 번쩍 → 꾸깃 쪼그라들며 빨려 들어가 사라짐
   //    → 카드 · 막대는 "삭제 대기중"으로 남아 있다가, 서버에서 지워졌다고 확인되면 사라짐 (실패하면 원래대로)
   var DEL_ARM_MS = 2000, delT = null;
-  $("acDel").onclick = function () { if (state.act && !isDone(state.act) && !waitSave()) openDel(state.act); };
+  $("acDel").onclick = function () { if (state.act && !isDone(state.act) && !waitSave() && !offline()) openDel(state.act); };
   $("acDone").onclick = closeAll;
   function vib(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
   // line 모양: 버튼 크기에 맞춰 테두리 선(둥근 사각형) 길이를 잼
@@ -3288,6 +3376,7 @@
   $("delOk").onclick = function () {
     var b = state.act;
     if (!b || this.disabled || state.killing) return;
+    if (offline()) return;                                       // 2초 기다리는 사이에 끊긴 경우
     this.disabled = true;
     state.killing = true;
     delVibStop();
@@ -3930,6 +4019,7 @@
   });
   $("edSave").onclick = function () {
     var ed = state.edit, text = $("edText").value.trim();
+    if (offline()) return;                                       // 창은 그대로 (적은 내용 유지)
     if (!text) { toast("예약자 명을 입력해 주세요"); return; }
     if (!isKey(ed.come)) { toast("오는 날을 골라 주세요"); return; }
     if (!isKey(ed.go)) { toast("가는 날을 골라 주세요"); return; }
@@ -4033,6 +4123,9 @@
     if (canRefresh() && state.all && state.drawnDay !== todayKey()) onAll(state.all, true);
   }, 30000);
   document.addEventListener("visibilitychange", function () { if (canRefresh()) load(); });   // 다른 앱에서 돌아오면 바로
+  // 인터넷이 끊기면 위 시각 자리에 "인터넷 없음" / 다시 연결되면 바로 새로 받음
+  window.addEventListener("offline", function () { state.err = "offline"; updateStatus(); });
+  window.addEventListener("online", function () { if (canRefresh()) load(); });
 
   // 뒤로 가기 등으로 예전 화면이 그대로 되살아난 경우에도 처음 화면으로
   window.addEventListener("pageshow", function (e) {
@@ -4044,22 +4137,40 @@
     load();
   });
 
-  // ---------- 테마 바꾸기 (왼쪽 아래 테마 버튼) — 새로고침 없이 그 자리에서 ----------
-  //  · 화면이 살짝 사라졌다가 → 새 테마 색으로 다시 그린 뒤 → 다시 나타남 (보던 달 · 고른 날 · 스크롤 그대로)
-  window.pensionTheme = function (t) {
+  // ---------- 큰 글씨 (왼쪽 아래 Aa 버튼) — 테마 바꾸기와 같은 방식으로 그 자리에서 ----------
+  function restyle(apply) {
     var root = document.documentElement;
     root.classList.add("th-go");                                     // 살짝 사라짐 (CSS html.th-go)
     setTimeout(function () {
-      root.classList.add("th-still");                                // 색이 바뀌는 동안은 움직임(transition) 없이 바로
-      t = setThemeAttr(t);
-      try { localStorage.setItem("pension_theme", t); } catch (e) {}
-      useTheme(t);                                                   // JS 가 쓰는 색 (예약 색 · 제목 글씨 · 달 줄)
+      root.classList.add("th-still");                                // 바뀌는 동안은 움직임(transition) 없이 바로
+      apply();
       if (state.all) renderPage();
       void root.offsetWidth;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { root.classList.remove("th-still", "th-go"); });   // 다시 나타남
       });
     }, REDUCED ? 0 : 170);
+  }
+  function markBig() { var on = document.documentElement.classList.contains("big"); $("fsBtn").setAttribute("aria-pressed", on ? "true" : "false"); return on; }
+  markBig();
+  $("fsBtn").onclick = function () {
+    var on = !document.documentElement.classList.contains("big");
+    restyle(function () {
+      document.documentElement.classList.toggle("big", on);
+      try { localStorage.setItem("pension_big", on ? "1" : "0"); } catch (e) {}
+      markBig();
+    });
+    toast(on ? "글씨를 크게 했어요" : "글씨를 보통으로 했어요");
+  };
+
+  // ---------- 테마 바꾸기 (왼쪽 아래 테마 버튼) — 새로고침 없이 그 자리에서 ----------
+  //  · 화면이 살짝 사라졌다가 → 새 테마 색으로 다시 그린 뒤 → 다시 나타남 (보던 달 · 고른 날 · 스크롤 그대로)
+  window.pensionTheme = function (t) {
+    restyle(function () {
+      t = setThemeAttr(t);
+      try { localStorage.setItem("pension_theme", t); } catch (e) {}
+      useTheme(t);                                                   // JS 가 쓰는 색 (예약 색 · 제목 글씨 · 달 줄)
+    });
   };
 
   // ---------- 시작: 처음 화면으로 + 저장된 예약 데이터를 먼저 보여주고 바로 최신으로 갱신 ----------

@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.15", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.11.16", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1043,8 +1043,8 @@
   /* ---------- 왼쪽 아래 알약 하나: [🖌 테마 │ 🔍 큰 글씨] + 테마 고르기 메뉴 ----------
      · 바닥은 오른쪽 예약하기 버튼과 같은 높이 (bottom 20px)
      · 테마: 페인트 롤러 (원래 그림 그대로) → 누르면 메뉴
-     · 큰 글씨: 돋보기 + 오른쪽 세로 점 두 개 (아래 점 = 보통 · 위 점 = 크게)
-       꺼짐: 회색 돋보기 · 아래 점 진하게 / 켜짐: 돋보기가 6번(단체) 색 그라데이션으로 천천히 흐르고 · 위 점 진하게
+     · 큰 글씨: 돋보기 + 오른쪽 세로 점 두 개 (위 점 = 보통 · 아래 점 = 크게) — 점 색은 롤러와 같은 테마 색 (그라데이션 없음)
+       꺼짐: 회색 돋보기 · 위 점 진하게 / 켜짐: 돋보기가 6번(단체) 색 그라데이션으로 흐르고 · 아래 점 진하게
        (단체 색 --m1 ~ --m3 은 테마마다 — 카드 · 막대의 단체 색과 같게) */
   .tbar {
     position: fixed; z-index: 30; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
@@ -1070,12 +1070,12 @@
   .fsbtn .mg stop:nth-child(3) { stop-color: var(--m3); }
   .fsbtn:active .mg { transform: scale(.88); }
   .fsbtn .lv { display: flex; flex-direction: column; gap: 4px; }
-  .fsbtn .lv i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--hot); opacity: .28; transition: opacity .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1), background .25s; }
-  .fsbtn .lv i:last-child { opacity: 1; }                                     /* 꺼짐(기본): 아래 점 */
-  /* 켜짐: 돋보기 선이 단체 색 그라데이션 (#fsmix — 천천히 빙글 돌며 색이 흐름) · 위 점 진하게 */
+  .fsbtn .lv i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--rose); opacity: .28; transition: opacity .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+  .fsbtn .lv i:first-child { opacity: 1; }                                    /* 꺼짐(기본): 위 점 */
+  /* 켜짐: 돋보기 선이 단체 색 그라데이션 (#fsmix — 빙글 돌며 색이 흐름) · 아래 점 진하게 */
   .fsbtn[aria-pressed="true"] .mg svg { stroke: url(#fsmix); }
-  .fsbtn[aria-pressed="true"] .lv i:first-child { opacity: 1; transform: scale(1.15); background: linear-gradient(135deg, var(--m1), var(--m2), var(--m3)); }
-  .fsbtn[aria-pressed="true"] .lv i:last-child { opacity: .28; }
+  .fsbtn[aria-pressed="true"] .lv i:first-child { opacity: .28; }
+  .fsbtn[aria-pressed="true"] .lv i:last-child { opacity: 1; transform: scale(1.15); }
   @media (prefers-reduced-motion: reduce) { .fsbtn, .fsbtn .lv i { transition: none; } }
   .thmenu {
     position: fixed; z-index: 31; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
@@ -1588,6 +1588,7 @@
   :where(html[data-theme="forest"]) .tsep { background: rgba(176, 124, 52, .25); }
   :where(html[data-theme="forest"]) .fsbtn { color: #a0927e; }
   html[data-theme="forest"] { --m1: #ff7a66; --m2: #f5b82e; --m3: #5fb84e; }   /* 단체 색: 과일 샐러드 */
+  :where(html[data-theme="forest"]) .fsbtn .lv i { background: var(--leaf-dk); }   /* 점: 롤러와 같은 초록 */
   :where(html[data-theme="forest"]) .thmenu { background: linear-gradient(180deg, #fffcf6, #fff8ec); box-shadow: 0 0 0 1px rgba(230, 163, 37, .25), 0 18px 40px -14px rgba(70, 40, 12, .45); }
   :where(html[data-theme="forest"]) .thmenu button:active { background: rgba(110, 66, 24, .06); }
   :where(html[data-theme="forest"]) .thmenu button.on {
@@ -1872,7 +1873,7 @@
   <div class="tbar">
     <button class="thbtn" id="thBtn" aria-label="테마" title="테마" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 22 26" width="25.4" height="30" aria-hidden="true"><defs><linearGradient id="thPaint" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".16"/></linearGradient></defs><path fill="url(#thPaint)" d="M2.6 4.2C2.6 2.9 3.4 2.2 4.4 2.5C6.2 3 7.6 2.2 9.4 2.6C11.2 3 12.6 2.3 14.4 2.6C15.4 2.8 16.4 3.2 16.4 4.4V9.5H2.6Z"/><rect x="1.6" y="8" width="15.8" height="5.8" rx="2.3" fill="currentColor"/><rect x="3.4" y="9.3" width="9.5" height="1.3" rx=".65" fill="#fff" opacity=".45"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M17.4 10.9H19.4C20 10.9 20.4 11.3 20.4 11.9V15.2C20.4 15.8 20 16.2 19.4 16.2H10.5C9.9 16.2 9.5 16.6 9.5 17.2V18.6"/><rect x="8.05" y="18" width="2.9" height="6.6" rx="1.45" fill="currentColor"/></svg></button>
     <i class="tsep" aria-hidden="true"></i>
-    <button class="fsbtn" id="fsBtn" aria-label="글씨 크게" title="글씨 크게" aria-pressed="false"><span class="mg"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="fsmix" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0"/><stop offset=".5"/><stop offset="1"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 12 12" to="360 12 12" dur="4s" repeatCount="indefinite"/></linearGradient></defs><circle cx="10.7" cy="10.7" r="6.6"/><path d="M15.6 15.6L19.6 19.6M10.7 8v5.4M8 10.7h5.4"/></svg></span><span class="lv" aria-hidden="true"><i></i><i></i></span></button>
+    <button class="fsbtn" id="fsBtn" aria-label="글씨 크게" title="글씨 크게" aria-pressed="false"><span class="mg"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="fsmix" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0"/><stop offset=".5"/><stop offset="1"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 12 12" to="360 12 12" dur="1.6s" repeatCount="indefinite"/></linearGradient></defs><circle cx="10.7" cy="10.7" r="6.6"/><path d="M15.6 15.6L19.6 19.6M10.7 8v5.4M8 10.7h5.4"/></svg></span><span class="lv" aria-hidden="true"><i></i><i></i></span></button>
   </div>
   <div class="thmenu" id="thMenu" role="menu">
     <div class="tht">테마</div>

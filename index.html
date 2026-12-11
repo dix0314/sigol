@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.17", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.11.18", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1043,8 +1043,8 @@
   /* ---------- 왼쪽 아래 알약 하나: [🖌 테마 │ 🔍 큰 글씨] + 테마 고르기 메뉴 ----------
      · 바닥은 오른쪽 예약하기 버튼과 같은 높이 (bottom 20px)
      · 테마: 페인트 롤러 (원래 그림 그대로) → 누르면 메뉴
-     · 큰 글씨: 돋보기 + 오른쪽 세로 점 두 개 (위 작은 점 = 보통 · 아래 큰 점 = 크게) — 점 크기가 글씨 크기를 뜻함 · 색은 롤러와 같은 테마 색
-       꺼짐: 회색 돋보기 · 위 작은 점 진하게 / 켜짐: 돋보기가 6번(단체) 색 그라데이션으로 흐르고 · 아래 큰 점 진하게
+     · 큰 글씨: 돋보기 + 오른쪽 세로 점 두 개 (위 큰 점 = 크게 · 아래 작은 점 = 보통) — 점 크기가 글씨 크기, 켜면 켜진 점이 위로 올라감 · 색은 롤러와 같은 테마 색
+       꺼짐: 회색 돋보기 · 아래 작은 점 진하게 / 켜짐: 돋보기가 6번(단체) 색 그라데이션으로 흐르고 · 위 큰 점 진하게
        (단체 색 --m1 ~ --m3 은 테마마다 — 카드 · 막대의 단체 색과 같게) */
   .tbar {
     position: fixed; z-index: 30; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;
@@ -1071,12 +1071,12 @@
   .fsbtn:active .mg { transform: scale(.88); }
   .fsbtn .lv { display: flex; flex-direction: column; align-items: center; gap: 3.5px; }
   .fsbtn .lv i { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--rose); opacity: .28; transition: opacity .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
-  .fsbtn .lv i:first-child { opacity: 1; }                                    /* 꺼짐(기본): 위 작은 점 = 보통 */
-  .fsbtn .lv i:last-child { width: 8px; height: 8px; }                       /* 아래: 큰 점 = 크게 */
-  /* 켜짐: 돋보기 선이 단체 색 그라데이션 (#fsmix — 빙글 돌며 색이 흐름) · 아래 큰 점 진하게 */
+  .fsbtn .lv i:first-child { width: 8px; height: 8px; }                      /* 위: 큰 점 = 크게 */
+  .fsbtn .lv i:last-child { opacity: 1; }                                     /* 꺼짐(기본): 아래 작은 점 = 보통 */
+  /* 켜짐: 돋보기 선이 단체 색 그라데이션 (#fsmix — 빙글 돌며 색이 흐름) · 위 큰 점 진하게 */
   .fsbtn[aria-pressed="true"] .mg svg { stroke: url(#fsmix); }
-  .fsbtn[aria-pressed="true"] .lv i:first-child { opacity: .28; }
-  .fsbtn[aria-pressed="true"] .lv i:last-child { opacity: 1; transform: scale(1.1); }
+  .fsbtn[aria-pressed="true"] .lv i:first-child { opacity: 1; transform: scale(1.1); }
+  .fsbtn[aria-pressed="true"] .lv i:last-child { opacity: .28; }
   @media (prefers-reduced-motion: reduce) { .fsbtn, .fsbtn .lv i { transition: none; } }
   .thmenu {
     position: fixed; z-index: 31; left: max(18px, calc((100vw - var(--maxw)) / 2 + 18px)); translate: var(--shift, 0px) 0;

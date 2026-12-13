@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.13.3", UPD_NOTE = "스켈레톤 + 큰 글씨";</script>
+<script>var APP_VERSION = "2026.12.13.4", UPD_NOTE = "스켈레톤 + 큰 글씨";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -160,9 +160,9 @@
      · 그림 · 글꼴 없이 상자 몇 개 + 배경 무늬만 → 아주 가벼움 (날짜 칸 42개도 상자 하나에 무늬로)
      · 위에서 왼쪽 → 오른쪽으로 빛이 한 줄 스윽 지나감 (움직임 줄이기 설정이면 멈춤)
      · 크기는 진짜 달력과 거의 같게 → 다 받아서 바뀔 때 화면이 덜 출렁임 */
-  .skel { --sk: rgba(130, 130, 145, .14); --skl: rgba(130, 130, 145, .08); --skw: rgba(255, 255, 255, .85);
+  .skel { --sk: rgba(130, 130, 145, .14); --skl: rgba(130, 130, 145, .08); --skw: rgba(255, 255, 255, .45);
     position: relative; overflow: hidden; padding-top: 20px; pointer-events: none; user-select: none; }
-  .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 25%, var(--skw) 45%, var(--skw) 55%, transparent 75%);
+  .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 32%, var(--skw) 50%, transparent 68%);
     transform: translateX(-100%); animation: skShine 1.4s ease-in-out infinite; }
   @keyframes skShine { to { transform: translateX(100%); } }
   .skel i { display: block; background: var(--sk); border-radius: 8px; }
@@ -195,8 +195,8 @@
   .skel .sk-seg i { width: 96px; height: 35px; border-radius: 999px; }
   .skel .sk-seg i + i { width: 122px; }
   .skel .sk-card { height: 93px; margin: 12px 4px 0; border-radius: 3px 12px 12px 3px; }
-  :where(html[data-theme="forest"]) .skel { --sk: rgba(150, 112, 70, .13); --skl: rgba(150, 112, 70, .07); --skw: rgba(255, 253, 245, .9); }
-  :where(html[data-theme="dark"]) .skel { --sk: rgba(170, 185, 215, .1); --skl: rgba(170, 185, 215, .05); --skw: rgba(255, 255, 255, .1); }
+  :where(html[data-theme="forest"]) .skel { --sk: rgba(150, 112, 70, .13); --skl: rgba(150, 112, 70, .07); --skw: rgba(255, 253, 245, .5); }
+  :where(html[data-theme="dark"]) .skel { --sk: rgba(170, 185, 215, .1); --skl: rgba(170, 185, 215, .05); --skw: rgba(255, 255, 255, .05); }
   html.big .skel .sk-head { height: 36px; }
   html.big .skel .sk-wk { height: 72px; }
   html.big .skel .sk-wk.f { height: 58px; }
@@ -2404,11 +2404,11 @@
     toast._t = setTimeout(function () { t.classList.remove("show"); }, stay ? 25000 : 2600);
   }
 
-  // ---------- 앱을 다시 열 때 알림: "최신 정보를 불러오고 있습니다." ----------
+  // ---------- 앱을 다시 열 때 알림: "최신 데이터를 확인하고 있습니다." ----------
   //  · 저장된 예약으로 먼저 보여 줄 때(= 전에 쓰던 폰에서 앱을 새로 켤 때) 한 번만 — 처음 쓰는 폰은 회색 틀이 대신 알려 줌
   //  · 다른 앱에서 돌아올 때 · 20초마다 받는 건 알림 없음
   //  · 다 받으면 사라짐 (너무 빨리 받아도 읽을 수 있게 최소 1.5초) — 그사이 다른 알림이 떴으면 그 알림은 그대로
-  var BOOT_MSG = "최신 정보를 불러오고 있습니다.", BOOT_MIN = 1500, boot = null;   // boot: { min: 최소 시간 지남, got: 다 받음 }
+  var BOOT_MSG = "최신 데이터를 확인하고 있습니다.", BOOT_MIN = 1500, boot = null;   // boot: { min: 최소 시간 지남, got: 다 받음 }
   function bootToast() {
     if (navigator.onLine === false) return;                          // 인터넷 없음: 받을 수 없으니 알림 없음
     boot = { min: false, got: false };
@@ -4340,7 +4340,7 @@
     try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
     if (cached && cached.bookings) { state.loading = true; onAll(cached, true); }
     if (!window.PENSION_KEY || !API_URL) { $("main").innerHTML = ""; return; }   // 초대 링크 없음: 안내 화면만
-    if (cached && cached.bookings) bootToast();                      // 앱을 다시 켤 때: "최신 정보를 불러오고 있습니다."
+    if (cached && cached.bookings) bootToast();                      // 앱을 다시 켤 때: "최신 데이터를 확인하고 있습니다."
     load();
   })();
 </script>

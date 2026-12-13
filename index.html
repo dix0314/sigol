@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.11.19", UPD_NOTE = "왼쪽 아래 돋보기 버튼으로 글씨를 크게 볼 수 있어요";</script>
+<script>var APP_VERSION = "2026.12.13.1", UPD_NOTE = "앱을 열 때 달력 모양으로 미리 보여 주고, 최신 정보를 불러온다고 알려 줘요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -155,6 +155,46 @@
   html.wide[data-pos="-1"] .mvh.l, html.wide[data-pos="1"] .mvh.r { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .mvh svg { animation: none; } main, html.wide .mvh, .addbtn { transition: none; } }
   .loading { text-align: center; color: var(--sub); padding: 60px 0; font: 600 15px var(--font-body); }
+
+  /* ---------- 처음 열 때(이 폰에 저장된 예약이 없을 때): 달력 모양 회색 틀 (인스타그램처럼) ----------
+     · 그림 · 글꼴 없이 상자 몇 개 + 배경 무늬만 → 아주 가벼움 (날짜 칸 42개도 상자 하나에 무늬로)
+     · 위에서 왼쪽 → 오른쪽으로 빛이 한 줄 스윽 지나감 (움직임 줄이기 설정이면 멈춤)
+     · 크기는 진짜 달력과 거의 같게 → 다 받아서 바뀔 때 화면이 덜 출렁임 */
+  .skel { --sk: rgba(130, 130, 145, .14); --skl: rgba(130, 130, 145, .08); --skw: rgba(255, 255, 255, .6);
+    position: relative; overflow: hidden; padding-top: 20px; pointer-events: none; user-select: none; }
+  .skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--skw) 50%, transparent 70%);
+    transform: translateX(-100%); animation: skShine 1.6s ease-in-out infinite; }
+  @keyframes skShine { to { transform: translateX(100%); } }
+  .skel i { display: block; background: var(--sk); border-radius: 8px; }
+  .skel .sk-top { display: flex; align-items: flex-end; justify-content: space-between; height: 39px; background: none; }
+  .skel .sk-tab { width: 200px; height: 39px; border-radius: 10px 10px 0 0; }
+  .skel .sk-r { display: flex; align-items: center; gap: 8px; align-self: center; background: none; }
+  .skel .sk-tm { width: 40px; height: 11px; border-radius: 6px; }
+  .skel .sk-btn { width: 32px; height: 32px; border-radius: 50%; }
+  .skel .sk-cal { background: none; border: 1px solid var(--sk); border-radius: 0 8px 8px 8px; overflow: hidden; }
+  .skel .sk-head { display: flex; justify-content: space-around; align-items: center; height: 34px; padding: 0 2px; background: var(--skl); border-radius: 0; }
+  .skel .sk-head i { width: 15px; height: 13px; border-radius: 4px; }
+  .skel .sk-grid { height: 380px; border-radius: 0; background:
+      radial-gradient(circle at 50% 22px, var(--sk) 8.5px, transparent 9.5px) 0 0 / calc(100% / 7) 76px,
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--skl) calc(100% - 1px)) 0 0 / calc(100% / 7) 100%,
+      linear-gradient(transparent 75px, var(--skl) 75px) 0 0 / 100% 76px; }
+  .skel .sk-bot { display: flex; align-items: flex-start; gap: 14px; height: 59px; background: none; }
+  .skel .sk-today { flex: none; width: 73px; height: 35px; border-radius: 0 0 10px 10px; }
+  .skel .sk-ml { flex: 1; height: 44px; border-radius: 0; background:
+      radial-gradient(circle, var(--sk) 5px, transparent 5.5px) 50% 0 / 62px 12px repeat-x,
+      linear-gradient(var(--skl), var(--skl)) 0 5px / 100% 2px no-repeat,
+      linear-gradient(var(--sk), var(--sk)) 50% 24px / 22px 10px no-repeat; }
+  .skel .sk-seg { display: flex; gap: 8px; margin: 6px 4px 0; background: none; }
+  .skel .sk-seg i { width: 96px; height: 35px; border-radius: 999px; }
+  .skel .sk-seg i + i { width: 122px; }
+  .skel .sk-card { height: 93px; margin: 12px 4px 0; border-radius: 3px 12px 12px 3px; }
+  .skel .sk-card + .sk-card { margin-top: 8px; }
+  :where(html[data-theme="forest"]) .skel { --sk: rgba(150, 112, 70, .13); --skl: rgba(150, 112, 70, .07); --skw: rgba(255, 253, 245, .7); }
+  :where(html[data-theme="dark"]) .skel { --sk: rgba(170, 185, 215, .1); --skl: rgba(170, 185, 215, .05); --skw: rgba(255, 255, 255, .07); }
+  html.big .skel .sk-grid { height: 420px; background-size: calc(100% / 7) 84px, calc(100% / 7) 100%, 100% 84px; }
+  html.big .skel .sk-grid { background-image: radial-gradient(circle at 50% 24px, var(--sk) 9.5px, transparent 10.5px),
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--skl) calc(100% - 1px)), linear-gradient(transparent 83px, var(--skl) 83px); }
+  @media (prefers-reduced-motion: reduce) { .skel::after { animation: none; display: none; } }
 
   /* ---------- 제목 ---------- */
   /* 위 제목: 2026. 11 — RUNDOWN 과 같은 획 글씨 (heroDateSvg) / 오른쪽에 업데이트 시각 · 새로고침 */
@@ -1866,7 +1906,8 @@
 <body>
   <div id="gate" hidden></div>
   <div id="arrow" hidden><svg viewBox="0 0 56 70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M28 6v54M8 40l20 20 20-20"/></svg></div>
-  <main id="main"><div class="loading">불러오는 중…</div></main>
+  <!-- 처음 열 때 보이는 달력 모양 회색 틀 (예약을 다 받으면 진짜 달력으로 바뀜) -->
+  <main id="main"><div class="skel" role="status" aria-busy="true" aria-label="불러오는 중"><i class="sk-top"><i class="sk-tab"></i><i class="sk-r"><i class="sk-tm"></i><i class="sk-btn"></i></i></i><i class="sk-cal"><i class="sk-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><i class="sk-grid"></i></i><i class="sk-bot"><i class="sk-today"></i><i class="sk-ml"></i></i><i class="sk-seg"><i></i><i></i></i><i class="sk-card"></i><i class="sk-card"></i></div></main>
   <!-- 넓은 화면: 앱 옆 빈 곳의 손잡이 (누르면 앱이 그쪽으로 옮겨감) -->
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
   <button class="mvh r" id="mvR" aria-label="앱을 오른쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="8.5" height="14" rx="2.2"/><path d="M5 13.2h1.5"/><path d="M13 9h7.2M17.4 6.2L20.2 9l-2.8 2.8"/></svg></button>
@@ -2131,6 +2172,7 @@
   var WK_SIZE = { normal: { dh: 48, bar: 21, gap: 3, min: 64, flat: 52 }, big: { dh: 54, bar: 25, gap: 3, min: 72, flat: 58 } };
   function wkSize() { return WK_SIZE[document.documentElement.classList.contains("big") ? "big" : "normal"]; }
   var CACHE_KEY = "sigol_cache_v1";
+  var SKEL_HTML = document.getElementById("main").innerHTML;            // 처음 열 때 보이는 달력 모양 회색 틀 (body 의 <main> 에 적어 둔 그대로)
   var DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
   var MIX = 6;   // 단체 색 번호
   var REDUCED = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);   // 움직임 줄이기 설정
@@ -2344,6 +2386,25 @@
     toast._t = setTimeout(function () { t.classList.remove("show"); }, stay ? 25000 : 2600);
   }
 
+  // ---------- 앱을 다시 열 때 알림: "최신 정보를 불러오고 있습니다." ----------
+  //  · 저장된 예약으로 먼저 보여 줄 때(= 전에 쓰던 폰에서 앱을 새로 켤 때) 한 번만 — 처음 쓰는 폰은 회색 틀이 대신 알려 줌
+  //  · 다른 앱에서 돌아올 때 · 20초마다 받는 건 알림 없음
+  //  · 다 받으면 사라짐 (너무 빨리 받아도 읽을 수 있게 최소 1.5초) — 그사이 다른 알림이 떴으면 그 알림은 그대로
+  var BOOT_MSG = "최신 정보를 불러오고 있습니다.", BOOT_MIN = 1500, boot = null;   // boot: { min: 최소 시간 지남, got: 다 받음 }
+  function bootToast() {
+    if (navigator.onLine === false) return;                          // 인터넷 없음: 받을 수 없으니 알림 없음
+    boot = { min: false, got: false };
+    toast(BOOT_MSG, true);
+    setTimeout(function () { if (boot) { boot.min = true; bootHide(); } }, BOOT_MIN);
+  }
+  function bootDone() { if (boot) { boot.got = true; bootHide(); } }
+  function bootHide() {
+    if (!boot.min || !boot.got) return;
+    boot = null;
+    var t = $("toast");
+    if (t.textContent === BOOT_MSG && t.classList.contains("show")) { clearTimeout(toast._t); t.classList.remove("show"); }
+  }
+
   // ---------- 불러오기 ----------
   function load() {
     var my = ++state.seq;
@@ -2351,10 +2412,10 @@
     updateStatus();
     api("getAll").then(function (all) {
       if (my !== state.seq) return;
-      state.loading = false; onAll(all, false);
+      state.loading = false; bootDone(); onAll(all, false);
     }, function (e) {
       if (my !== state.seq) return;
-      state.loading = false;
+      state.loading = false; bootDone();
       if (denied(e)) return;
       state.err = errMsg(e); updateStatus();
     });
@@ -2393,7 +2454,7 @@
 
   function statusText() {
     if (state.err) return navigator.onLine === false ? "인터넷 없음" : "동기화 실패.";
-    if (state.loading) return state.lastLoad ? "" : "불러오는 중…";
+    if (state.loading) return "";                                       // 받는 중: 글씨 대신 점 세 개 (앱을 다시 켤 때는 아래 알림이 같이 뜸)
     return state.lastLoad ? hhmm(state.lastLoad) : "";                     // ✓ 12:27 (짧게)
   }
   function updateStatus() {
@@ -2402,7 +2463,7 @@
     var el = document.querySelector(".status");
     if (!el) return;
     // 받는 중: 점 세 개가 하나씩 통통 / 끝: [체크] 동기화 - 06:00 (회색)
-    if (!state.err && state.loading && state.lastLoad) el.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+    if (!state.err && state.loading) el.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
     else if (!state.err && !state.loading && state.lastLoad) el.innerHTML = ICON_OK + "<span>" + esc(statusText()) + "</span>";
     else el.textContent = statusText();
     el.className = "status" + (state.err ? " err" : state.loading ? " syncing" : "");
@@ -2605,7 +2666,7 @@
 
   // ---------- 화면 ----------
   function renderPage() {
-    if (!state.all) { $("main").innerHTML = '<div class="loading">불러오는 중…</div>'; return; }
+    if (!state.all) { if (!$("main").querySelector(".skel")) $("main").innerHTML = SKEL_HTML; return; }   // 아직 받은 게 없음: 회색 틀 (이미 있으면 그대로 → 빛이 처음부터 다시 안 감)
     state.redraw = false;
     state.drawnDay = todayKey();
     // 위: [2026. 11 (획 글씨)] ........ [업데이트 시각] [새로고침]
@@ -4261,6 +4322,7 @@
     try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) {}
     if (cached && cached.bookings) { state.loading = true; onAll(cached, true); }
     if (!window.PENSION_KEY || !API_URL) { $("main").innerHTML = ""; return; }   // 초대 링크 없음: 안내 화면만
+    if (cached && cached.bookings) bootToast();                      // 앱을 다시 켤 때: "최신 정보를 불러오고 있습니다."
     load();
   })();
 </script>

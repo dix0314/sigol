@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.13.1", UPD_NOTE = "앱을 열 때 달력 모양으로 미리 보여 주고, 최신 정보를 불러온다고 알려 줘요";</script>
+<script>var APP_VERSION = "2026.12.13.2", UPD_NOTE = "앱을 열 때 달력 모양으로 미리 보여 주고, 최신 정보를 불러온다고 알려 줘요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -171,30 +171,36 @@
   .skel .sk-r { display: flex; align-items: center; gap: 8px; align-self: center; background: none; }
   .skel .sk-tm { width: 40px; height: 11px; border-radius: 6px; }
   .skel .sk-btn { width: 32px; height: 32px; border-radius: 50%; }
-  .skel .sk-cal { background: none; border: 1px solid var(--sk); border-radius: 0 8px 8px 8px; overflow: hidden; }
+  .skel .sk-cal { background: none; border: 1px solid var(--sk); border-radius: 0 8px 8px 0; overflow: hidden; }   /* 왼쪽 아래는 "오늘" 탭이 붙는 곳이라 각지게 (진짜 달력과 같음) */
   .skel .sk-head { display: flex; justify-content: space-around; align-items: center; height: 34px; padding: 0 2px; background: var(--skl); border-radius: 0; }
   .skel .sk-head i { width: 15px; height: 13px; border-radius: 4px; }
-  .skel .sk-grid { height: 435px; border-radius: 0; background:
-      radial-gradient(circle at 50% 22px, var(--sk) 7px, transparent 8px) 0 0 / calc(100% / 7) 87px,
-      linear-gradient(90deg, transparent calc(100% - 1px), var(--skl) calc(100% - 1px)) 0 0 / calc(100% / 7) 100%,
-      linear-gradient(transparent 86px, var(--skl) 86px) 0 0 / 100% 87px; }
-  .skel .sk-bot { display: flex; align-items: flex-start; gap: 10px; height: 59px; background: none; }
-  .skel .sk-today { flex: none; width: 73px; height: 35px; border-radius: 0 0 10px 10px; }
-  /* 달 줄: 진짜와 같은 62px 간격 · 가운데(이번 달) 역만 크게 · 역 밑에 "12월" 자리 (깃발 없음) */
+  /* 주 칸: 진짜 달력처럼 다 지난 주 52px · 나머지 64px (주 수 · 지난 주는 <main> 바로 아래 스크립트가 이번 달에 맞춰 넣음) */
+  .skel .sk-grid { background: none; border-radius: 0; }
+  .skel .sk-wk { height: 64px; border-radius: 0; background:
+      radial-gradient(circle at 50% 22px, var(--sk) 7px, transparent 8px) 0 0 / calc(100% / 7) 100%,
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--skl) calc(100% - 1px)) 0 0 / calc(100% / 7) 100%; }
+  .skel .sk-wk.f { height: 52px; background-image: radial-gradient(circle at 50% 50%, var(--sk) 7px, transparent 8px),
+      linear-gradient(90deg, transparent calc(100% - 1px), var(--skl) calc(100% - 1px)); }
+  .skel .sk-wk + .sk-wk { box-shadow: inset 0 1px var(--skl); }
+  .skel .sk-bot { display: flex; align-items: flex-start; gap: 10px; height: 59px; margin-top: -1px; background: none; }   /* 탭이 달력 아래 테두리에 겹쳐 붙음 (진짜와 같게 1px 위로) */
+  .skel .sk-today { position: relative; flex: none; width: 73px; height: 35px; border-radius: 0 0 10px 10px; overflow: visible; }
+  .skel .sk-today::after { content: ""; position: absolute; left: 100%; top: 0; width: 12px; height: 12px;   /* 탭 ↔ 달력 사이 안쪽으로 둥근 이음새 (진짜 "오늘" 탭과 같음) */
+    background: radial-gradient(circle at 100% 100%, transparent 11.5px, var(--sk) 12px); }
+  /* 달 줄: 진짜와 같은 62px 간격 · 가운데(이번 달) 역만 크게 (깃발 · 글자 자리 없음) */
   .skel .sk-ml { flex: 1; height: 53px; margin-top: 6px; border-radius: 0; background:
-      radial-gradient(circle, var(--sk) 9px, transparent 9.5px) 50% 15px / 20px 20px no-repeat,
-      radial-gradient(circle, var(--sk) 5px, transparent 5.5px) 50% 19px / 62px 12px repeat-x,
-      linear-gradient(var(--skl), var(--skl)) 0 24px / 100% 3px no-repeat,
-      linear-gradient(90deg, transparent 20px, var(--sk) 20px, var(--sk) 42px, transparent 42px) 50% 38px / 62px 10px repeat-x; }
+      radial-gradient(circle, var(--sk) 8px, transparent 8.5px) 50% 16px / 20px 20px no-repeat,
+      radial-gradient(circle, var(--sk) 5px, transparent 5.5px) 50% 20px / 62px 12px repeat-x,
+      linear-gradient(var(--skl), var(--skl)) 0 25px / 100% 3px no-repeat; }
   .skel .sk-seg { display: flex; gap: 8px; margin: 6px 4px 0; background: none; }
   .skel .sk-seg i { width: 96px; height: 35px; border-radius: 999px; }
   .skel .sk-seg i + i { width: 122px; }
   .skel .sk-card { height: 93px; margin: 12px 4px 0; border-radius: 3px 12px 12px 3px; }
   :where(html[data-theme="forest"]) .skel { --sk: rgba(150, 112, 70, .13); --skl: rgba(150, 112, 70, .07); --skw: rgba(255, 253, 245, .9); }
   :where(html[data-theme="dark"]) .skel { --sk: rgba(170, 185, 215, .1); --skl: rgba(170, 185, 215, .05); --skw: rgba(255, 255, 255, .1); }
-  html.big .skel .sk-grid { height: 475px; background-size: calc(100% / 7) 95px, calc(100% / 7) 100%, 100% 95px; }
-  html.big .skel .sk-grid { background-image: radial-gradient(circle at 50% 24px, var(--sk) 8px, transparent 9px),
-      linear-gradient(90deg, transparent calc(100% - 1px), var(--skl) calc(100% - 1px)), linear-gradient(transparent 94px, var(--skl) 94px); }
+  html.big .skel .sk-head { height: 36px; }
+  html.big .skel .sk-wk { height: 72px; }
+  html.big .skel .sk-wk.f { height: 58px; }
+  html.big .skel .sk-seg i { height: 40px; }
   @media (prefers-reduced-motion: reduce) { .skel::after { animation: none; display: none; } }
 
   /* ---------- 제목 ---------- */
@@ -1908,7 +1914,18 @@
   <div id="gate" hidden></div>
   <div id="arrow" hidden><svg viewBox="0 0 56 70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M28 6v54M8 40l20 20 20-20"/></svg></div>
   <!-- 처음 열 때 보이는 달력 모양 회색 틀 (예약을 다 받으면 진짜 달력으로 바뀜) -->
-  <main id="main"><div class="skel" role="status" aria-busy="true" aria-label="불러오는 중"><i class="sk-top"><i class="sk-tab"></i><i class="sk-r"><i class="sk-tm"></i><i class="sk-btn"></i></i></i><i class="sk-cal"><i class="sk-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><i class="sk-grid"></i></i><i class="sk-bot"><i class="sk-today"></i><i class="sk-ml"></i></i><i class="sk-seg"><i></i><i></i></i><i class="sk-card"></i></div></main>
+  <main id="main"><div class="skel" role="status" aria-busy="true" aria-label="불러오는 중"><i class="sk-top"><i class="sk-tab"></i><i class="sk-r"><i class="sk-tm"></i><i class="sk-btn"></i></i></i><i class="sk-cal"><i class="sk-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i><i class="sk-grid"><i class="sk-wk"></i><i class="sk-wk"></i><i class="sk-wk"></i><i class="sk-wk"></i><i class="sk-wk"></i></i></i><i class="sk-bot"><i class="sk-today"></i><i class="sk-ml"></i></i><i class="sk-seg"><i></i><i></i></i><i class="sk-card"></i></div></main>
+  <script>
+    // 회색 틀의 주 칸을 이번 달 진짜 달력과 같게: 주 수(5 · 6줄) + 다 지난 주는 낮게 → 다 받아서 바뀔 때 높이가 그대로
+    (function () {
+      var g = document.querySelector("#main .sk-grid");
+      if (!g) return;
+      var d = new Date(), y = d.getFullYear(), m = d.getMonth(), t = new Date(y, m, d.getDate()).getTime();
+      var f = new Date(y, m, 1).getDay(), n = Math.ceil((f + new Date(y, m + 1, 0).getDate()) / 7), h = "";
+      for (var i = 0; i < n; i++) h += '<i class="sk-wk' + (new Date(y, m, 7 * i + 6 - f + 1).getTime() < t ? " f" : "") + '"></i>';
+      g.innerHTML = h;
+    })();
+  </script>
   <!-- 넓은 화면: 앱 옆 빈 곳의 손잡이 (누르면 앱이 그쪽으로 옮겨감) -->
   <button class="mvh l" id="mvL" aria-label="앱을 왼쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="2" width="8.5" height="14" rx="2.2"/><path d="M15.5 13.2h1.5"/><path d="M9 9H1.8M4.6 6.2L1.8 9l2.8 2.8"/></svg></button>
   <button class="mvh r" id="mvR" aria-label="앱을 오른쪽으로"><span class="grip"></span><svg viewBox="0 0 22 18" width="22" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2" width="8.5" height="14" rx="2.2"/><path d="M5 13.2h1.5"/><path d="M13 9h7.2M17.4 6.2L20.2 9l-2.8 2.8"/></svg></button>

@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.17.1", UPD_NOTE = "햇살 · 별빛이 움직이는 배경";</script>
+<script>var APP_VERSION = "2026.12.17.2", UPD_NOTE = "햇살 · 나뭇잎 · 별빛이 움직이는 배경";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1909,7 +1909,7 @@
   html.big .thmenu .tht { font-size: 13.5px; }
   html.big .thmenu button { font-size: 17px; }
   /* ---------- 살아 움직이는 바탕 (WebGL) ----------
-     · 영주 마을: 나뭇잎 사이 햇살 / 다크: 별빛 + 오로라 / 클래식: 없음 (흰 바탕 그대로)
+     · 영주 마을: 햇살 줄기 + 떨어지는 나뭇잎 / 다크: 별빛 + 오로라 / 클래식: 없음 (흰 바탕 그대로)
      · 맨 아래 스크립트가 첫 장을 그리면 html 에 gl 을 붙임 → WebGL 이 안 되는 폰은 원래 바탕이 그대로 보임 */
   #sky { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; display: none; }
   html.gl #sky { display: block; animation: skyIn .7s ease both; }
@@ -4496,14 +4496,14 @@
 <script>
 // =============================================================
 // 살아 움직이는 바탕 (WebGL · 라이브러리 없음)
-//  · 영주 마을: 나뭇잎 사이 햇살 / 다크: 별빛 + 은은한 오로라 / 클래식: 아무것도 안 함
-//  · 배터리: 1초에 약 22장만 그림 · 창이 열리거나 다른 앱으로 가면 멈춤 · "움직임 줄이기"면 한 장만
+//  · 영주 마을: 햇살 줄기 + 떨어지는 나뭇잎 / 다크: 별빛 + 은은한 오로라 / 클래식: 아무것도 안 함
+//  · 배터리: 1초에 약 20~30장만 그림 · 창이 열리거나 다른 앱으로 가면 멈춤 · "움직임 줄이기"면 한 장만
 //  · 밝기는 셰이더의 "세기" 줄, 빠르기는 SPEED 만 바꾸면 됨
 // =============================================================
 (function () {
   var root = document.documentElement, cv = document.getElementById("sky");
-  var GAP = 45, SPEED = 1;                                         // 한 장 사이 쉬는 시간(ms) · 움직임 빠르기
-  var SCALE = { forest: .5, dark: 1 };                             // 그리는 해상도: 햇살은 흐릿해서 절반, 별은 또렷하게 1
+  var GAP = { forest: 33, dark: 45 }, SPEED = 1;                   // 한 장 사이 쉬는 시간(ms) · 움직임 빠르기
+  var SCALE = { forest: 1, dark: 1 };                              // 그리는 해상도 (나뭇잎 · 별이 또렷하게 1)
   var MAXPX = 2400000;                                             // 아주 큰 모니터에서도 이 픽셀 수까지만
   var rm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var layers = [].slice.call(document.querySelectorAll(".sheetbg, .popbg")), gate = document.getElementById("gate");
@@ -4523,23 +4523,44 @@
   var FRAG = {
     forest: [
       "float glow(vec2 p, vec2 c, vec2 r) { float d = 1. - min(length((p - c) / r) / .62, 1.); return d * d * (3. - 2. * d); }",
+      // 반짝이는 빛 알갱이: 칸마다 하나씩, 천천히 떠오르며 숨쉬기
+      "float motes(vec2 p, float cell, float size) {",
+      "  p += vec2(sin(T * .13) * 14., T * 5.); vec2 i = floor(p / cell), f = (fract(p / cell) - .5) * cell; float r = hash(i + cell);",
+      "  vec2 o = (vec2(hash(i + 11.3), hash(i + 47.7)) - .5) * (cell - size * 4.);",
+      "  float z = size * (.5 + .8 * r), d = length(f - o), tw = .5 + .5 * sin(T * (.5 + r) + r * 40.);",
+      "  return (smoothstep(z, z * .25, d) + .45 * smoothstep(z * 2., 0., d)) * tw * tw * step(.35, hash(i + 5.9));",
+      "}",
       "void main() {",
       "  vec2 p = pos(), s = vec2(sin(T * .11), cos(T * .09)) * 34.;",
       "  vec3 c = vec3(1., .980, .941), G = vec3(.549, .804, .431), H = vec3(1., .812, .302), P = vec3(1., .549, .431);",
       // 원래 바탕의 초록 · 꿀빛 · 살구 번짐 (자리 그대로, 천천히 흔들림)
       "  vec2 g = mix(vec2(-.1 * R.x, -.1 * R.y), vec2(A - 260., -90.), W), h = mix(vec2(1.1 * R.x, 0.), vec2(A + 270., -40.), W), k = mix(vec2(.5 * R.x, 1.15 * R.y), vec2(A, R.y + 80.), W);",
-      "  c = mix(c, G, .24 * glow(p, g + s, mix(vec2(1.2 * R.x, .6 * R.y), vec2(640., 580.), W)));",
-      "  c = mix(c, H, .22 * glow(p, h - s.yx, mix(vec2(.9 * R.x, .5 * R.y), vec2(540., 500.), W)));",
-      "  c = mix(c, P, .12 * glow(p, k + s.yx, mix(vec2(.8 * R.x, .5 * R.y), vec2(660., 480.), W)));",
-      // 나뭇잎 사이 햇살: 비스듬히 일렁이는 빛무리
-      "  vec2 q = vec2(p.x * .9 + p.y * .35, p.y * .8 - p.x * .25) / 300.;",
-      "  vec2 w = vec2(noise(q + vec2(T * .035, 3.)), noise(q + vec2(7., -T * .03)));",
-      "  float a = noise(q + w * 1.1 + vec2(T * .028, 0.)) * .7 + w.y * .3, b = noise(q * 1.2 - w + vec2(19., T * .032)) * .7 + (1. - w.y) * .3;",
-      "  float top = 1. - .45 * smoothstep(0., R.y, p.y);",
-      "  c = mix(c, G, .21 * top * smoothstep(.30, .88, a));",              // 세기: 초록
-      "  c = mix(c, H, .20 * top * smoothstep(.36, .92, b));",              // 세기: 꿀빛
-      "  c = mix(c, vec3(1., .995, .975), .5 * smoothstep(.45, .9, a * .5 + w.x * .5));",   // 세기: 흰 햇살
+      "  c = mix(c, G, .30 * glow(p, g + s, mix(vec2(1.2 * R.x, .6 * R.y), vec2(640., 580.), W)));",
+      "  c = mix(c, H, .26 * glow(p, h - s.yx, mix(vec2(.9 * R.x, .5 * R.y), vec2(540., 500.), W)));",
+      "  c = mix(c, P, .14 * glow(p, k + s.yx, mix(vec2(.8 * R.x, .5 * R.y), vec2(660., 480.), W)));",
+      // 나뭇잎 그늘: 크게 일렁이는 초록
+      "  vec2 q = vec2(p.x * .9 + p.y * .35, p.y * .8 - p.x * .25) / 260.;",
+      "  vec2 w = vec2(noise(q + vec2(T * .06, 3.)), noise(q + vec2(7., -T * .05)));",
+      "  float a = noise(q + w * 1.1 + vec2(T * .05, 0.)) * .7 + w.y * .3;",
+      "  c = mix(c, G, .24 * smoothstep(.36, .85, a));",                    // 세기: 초록 그늘
+      // 햇살 줄기: 오른쪽 위 바깥에서 비스듬히 쏟아짐 (굵은 결 + 가는 결)
+      "  vec2 v = p - vec2(R.x + 160., -260.); float an = atan(-v.x, v.y), far = length(v) / length(vec2(R.x + 160., R.y + 260.));",
+      "  float ray = smoothstep(.42, .80, noise(vec2(an * mix(15., 9., W) + T * .07, T * .05))) * .65 + smoothstep(.45, .85, noise(vec2(an * mix(34., 23., W) - T * .09, 5. + T * .07))) * .35;",
+      "  float sun = ray * (1. - .3 * smoothstep(.3, 1., far));",
+      "  c = mix(c, vec3(1., .905, .60), .62 * sun);",                       // 세기: 햇살 줄기
+      "  c = mix(c, vec3(1., .985, .90), .55 * sun * sun);",
+      "  float m = motes(p, 74., 3.2) + motes(p * .97 + 31., 137., 5.5);",
+      "  c = mix(c, vec3(1., .80, .30), .55 * min(m, 1.));",                 // 세기: 빛 알갱이
       "  gl_FragColor = fin(c);",
+      "}"
+    ].join("\n"),
+    // 나뭇잎 한 장 (위치 · 크기는 아래 leaves 가 정함) · O: 가운데 + 기울기 / N: 길이 · 폭 · 진하기 / K: 색
+    leaf: [
+      "uniform vec4 O; uniform vec3 N, K;",
+      "void main() {",
+      "  vec2 o = pos() - O.xy; o = vec2(o.x * O.z + o.y * O.w, o.y * O.z - o.x * O.w); float e = o.x / N.x;",
+      "  float body = smoothstep(.7, -.7, abs(o.y) - N.y * (1. - e * e) * (1. - .25 * e)) * step(abs(e), 1.);",
+      "  gl_FragColor = vec4(mix(K, vec3(1., 1., .9), .35 * smoothstep(1., .2, abs(o.y))), body * N.z);",
       "}"
     ].join("\n"),
     dark: [
@@ -4568,7 +4589,7 @@
     ].join("\n")
   };
 
-  function theme() { var t = root.getAttribute("data-theme"); return FRAG[t] ? t : null; }
+  function theme() { var t = root.getAttribute("data-theme"); return SCALE[t] ? t : null; }
   function off() { dead = true; stop(); root.classList.remove("gl"); }            // WebGL 이 안 됨 → 원래 바탕으로
   function start() {
     var o = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true };
@@ -4589,11 +4610,28 @@
     });
     gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-    ["R", "S", "T", "A", "W"].forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
+    ["R", "S", "T", "A", "W", "O", "N", "K"].forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
     return (progs[t] = u);
   }
   function still() {                                                             // 멈춰 있어야 하는 때
     return rm.matches || document.hidden || (gate && !gate.hidden) || layers.some(function (e) { return e.classList.contains("open"); });
+  }
+  // 떨어지는 나뭇잎: 좌우로 살랑이며 빙글빙글 (잎이 있는 작은 네모만 다시 칠해서 가벼움 · 넓은 화면일수록 많이)
+  function rnd(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+  function leaves(w, h, s) {
+    var u = prog("leaf"); if (!u) return;
+    gl.useProgram(u.p); gl.uniform2f(u.R, w, h); gl.uniform1f(u.S, s);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST);
+    for (var i = 0, n = Math.max(12, Math.min(26, Math.round(w / 46))); i < n; i++) {
+      var r = rnd(i, 1), ph = rnd(i, 2) * 6.283, L = 8 + 7 * rnd(i, 3), run = (i + r) / n * 5 + clock * (15 + L) / (h + 60), cy = Math.floor(run);
+      var x = rnd(i, 10 + cy) * (w + 40) - 20 + Math.sin(clock * .55 + ph) * 30, y = (run - cy) * (h + 60) - 30;
+      var t = ph + clock * .22 + Math.sin(clock * .55 + ph + 1) * .8, wd = L * .46 * (.45 + .55 * Math.abs(Math.cos(clock * .5 + ph * 2)));   // 뒤집히듯 얇아졌다 넓어짐
+      var k = rnd(i, 4) < .68 ? [.43 + .19 * r, .72 + .11 * r, .32 + .1 * r] : [.96, .74, .30];
+      gl.scissor(Math.floor((x - L - 2) * s), Math.floor((h - y - L - 2) * s), Math.ceil((L * 2 + 5) * s), Math.ceil((L * 2 + 5) * s));
+      gl.uniform4f(u.O, x, y, Math.cos(t), Math.sin(t)); gl.uniform3f(u.N, L, wd, .55 + .25 * rnd(i, 5)); gl.uniform3f(u.K, k[0], k[1], k[2]);   // 세기: 나뭇잎 (.55)
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
   }
   function draw(dt) {
     var t = theme();
@@ -4614,10 +4652,11 @@
     gl.uniform2f(u.R, w, h); gl.uniform1f(u.S, bh / h); gl.uniform1f(u.T, clock); gl.uniform1f(u.A, ax);
     gl.uniform1f(u.W, root.classList.contains("wide") ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (t === "forest") leaves(w, h, bh / h);
     return true;
   }
   function stop() { clearTimeout(timer); cancelAnimationFrame(raf); timer = raf = 0; }
-  function next() { timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, GAP - 12); }
+  function next() { timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, (GAP[theme()] || 45) - 12); }
   function frame(now) {
     raf = 0;
     if (still()) return;

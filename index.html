@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.17.3", UPD_NOTE = "움직이는 배경 · 느린 폰에서는 더 가볍게";</script>
+<script>var APP_VERSION = "2026.12.17.4", UPD_NOTE = "테마를 바꿀 때 바람 · 밤하늘 · 꽃";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1156,7 +1156,8 @@
   .thmenu .thn { flex: 1; }
   .thmenu .thk { flex: none; opacity: 0; color: var(--hot); }
   .thmenu button.on .thk { opacity: 1; }
-  html.th-go body { opacity: 0; transition: opacity .16s; }                 /* 테마를 바꿀 때 살짝 사라졌다 새 테마로 (pensionTheme) */
+  /* 테마를 바꿀 때 화면을 덮는 캔버스 (맨 아래 테마 전환 연출 · 바뀌는 동안만 붙음 · 누르기를 막음) */
+  #wipe { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 300; pointer-events: auto; touch-action: none; }
   @media (prefers-reduced-motion: reduce) { .thmenu, .thmenu.open { transition: none; } }
 
   /* 지난 날짜 칸의 선만 따로 색 (흰 칸 선은 그대로)
@@ -4306,19 +4307,14 @@
     load();
   });
 
-  // ---------- 큰 글씨 (왼쪽 아래 돋보기 버튼) — 테마 바꾸기와 같은 방식으로 그 자리에서 ----------
+  // ---------- 테마를 그 자리에서 바로 바꾸기 (아래 pensionTheme 이 씀) + 큰 글씨 (왼쪽 아래 돋보기 버튼) ----------
   function restyle(apply) {
     var root = document.documentElement;
-    root.classList.add("th-go");                                     // 살짝 사라짐 (CSS html.th-go)
-    setTimeout(function () {
-      root.classList.add("th-still");                                // 바뀌는 동안은 움직임(transition) 없이 바로
-      apply();
-      if (state.all) renderPage();
-      void root.offsetWidth;
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { root.classList.remove("th-still", "th-go"); });   // 다시 나타남
-      });
-    }, REDUCED ? 0 : 170);
+    root.classList.add("th-still");                                  // 바뀌는 동안은 움직임(transition) 없이 바로
+    apply();
+    if (state.all) renderPage();
+    void root.offsetWidth;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("th-still"); }); });
   }
   function markBig() { var on = document.documentElement.classList.contains("big"); $("fsBtn").setAttribute("aria-pressed", on ? "true" : "false"); return on; }
   markBig();
@@ -4332,13 +4328,25 @@
   };
 
   // ---------- 테마 바꾸기 (왼쪽 아래 테마 버튼) — 새로고침 없이 그 자리에서 ----------
-  //  · 화면이 살짝 사라졌다가 → 새 테마 색으로 다시 그린 뒤 → 다시 나타남 (보던 달 · 고른 날 · 스크롤 그대로)
-  window.pensionTheme = function (t) {
-    restyle(function () {
-      t = setThemeAttr(t);
-      try { localStorage.setItem("pension_theme", t); } catch (e) {}
-      useTheme(t);                                                   // JS 가 쓰는 색 (예약 색 · 제목 글씨 · 달 줄)
-    });
+  //  · 새 테마 색으로 화면을 덮고 → 다 덮인 순간 바꾸고 → 걷힘 (맨 아래 themeWipe) · 보던 달 · 고른 날 · 스크롤 그대로
+  //  · 연출을 할 수 없으면(WebGL 없음 · 움직임 줄이기) 바로 바뀜 · 같은 테마면 아무것도 안 함
+  //  · x, y: 누른 자리 (클래식 꽃이 여기서 핌) / done: 바뀐 바로 뒤에 부름
+  window.pensionTheme = function (t, x, y, done) {
+    if (t === document.documentElement.getAttribute("data-theme")) return;
+    var did = false;
+    function swap() {
+      if (did) return;
+      did = true;
+      restyle(function () {
+        t = setThemeAttr(t);
+        try { localStorage.setItem("pension_theme", t); } catch (e) {}
+        useTheme(t);                                                 // JS 가 쓰는 색 (예약 색 · 제목 글씨 · 달 줄)
+      });
+      if (done) done();
+    }
+    var ok = false;
+    try { ok = !!window.themeWipe && window.themeWipe(t, x == null ? window.innerWidth / 2 : x, y == null ? window.innerHeight / 2 : y, swap); } catch (e) {}
+    if (!ok) swap();
   };
 
   // ---------- 시작: 처음 화면으로 + 저장된 예약 데이터를 먼저 보여주고 바로 최신으로 갱신 ----------
@@ -4486,11 +4494,199 @@
     var t = b.getAttribute("data-th");
     setOpen(false);
     if (t === document.documentElement.getAttribute("data-theme")) return;
-    window.pensionTheme(t);
-    setTimeout(mark, 180);                                       // 화면이 사라진 동안 고른 표시도 옮김
+    var b0 = b.getBoundingClientRect(), key = !e.clientX && !e.clientY;   // 키보드로 고르면 좌표가 없음 → 버튼 가운데
+    window.pensionTheme(t, key ? b0.left + b0.width / 2 : e.clientX, key ? b0.top + b0.height / 2 : e.clientY, mark);   // 바뀌는 순간 고른 표시도 옮김
   });
   document.addEventListener("pointerdown", function (e) { if (menu.classList.contains("open") && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+})();
+</script>
+<script>
+// =============================================================
+// 테마 전환 연출 (WebGL · 라이브러리 없음)
+//  · 새 테마 색으로 화면을 덮음(0.4초) → 다 덮인 순간 뒤에서 진짜 테마를 바꿈(swap) → 걷힘(0.56초)
+//      영주 마을 = 산들바람에 쓸려 가는 나뭇잎 / 다크 = 노을 뒤로 내려오는 밤하늘 / 클래식 = 누른 자리에서 피는 분홍 꽃
+//  · 나올 때만 캔버스를 붙이고 끝나면 떼고 메모리도 비움 · WebGL 이 안 되거나 "움직임 줄이기"면 false → 바로 바뀜
+//  · swap 은 무슨 일이 있어도 꼭 한 번만 불림 (중간에 끊기거나, 다른 앱으로 가거나, 멈춰도)
+// =============================================================
+(function () {
+  var IN = 400, OUT = 560, SAFE = 1500, MAXMS = 3000;               // 덮기 · 걷기 · 안전 타이머 · 아무리 느려도 여기서 끝(ms)
+  var cv = null, gl = null, dead = false, progs = {}, cur = null;
+
+  var VERT = "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }";
+  // R: 캔버스(픽셀) · K: 1px 이 몇 픽셀 · T: 시간(초) · A: 덮는 정도 · Z: 걷히는 정도 · O: 누른 자리 (왼쪽 아래가 0,0)
+  //  · 픽셀마다 순서값 s 를 정해서 Z 쪽 < s < A 쪽 인 곳만 칠함 (A=1 · Z=0 이면 빈틈없이 덮이게 범위에 여유를 둠)
+  var HEAD = [
+    "precision highp float;",
+    "uniform vec2 R, O; uniform float K, T, A, Z;",
+    "float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }",
+    "float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);",
+    "  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }",
+    "vec4 over(vec4 b, vec3 c, float a) { return vec4(c * a + b.rgb * (1. - a), a + b.a * (1. - a)); }"      // 미리 곱한 색으로 겹치기
+  ].join("\n");
+  var FRAG = {
+    forest: [
+      "float S(vec2 p) { vec2 u = p * K / R; return u.x * .42 + u.y * .58; }",
+      // 바람에 날리는 잎 한 겹: 칸마다 한 장, 경계 근처에서 커졌다가 안쪽에서는 옅어짐
+      "vec4 leaf(vec4 b, vec2 p, float cell, vec2 wind, float ea, float ez) {",
+      "  float B = cell * .021, cb = cos(B), sb = sin(B); mat2 M = mat2(cb, -sb, sb, cb), N = mat2(cb, sb, -sb, cb);",   // 겹마다 칸을 다르게 기울임 → 줄 맞춰 서지 않게
+      "  vec2 m = M * (p - wind * T), i = floor(m / cell), f = (fract(m / cell) - .5) * cell; float r = hash(i + cell), q = hash(i + 7.7 + cell);",
+      "  float sc = S(N * ((i + .5) * cell) + wind * T), near = max(exp(-abs(ea - sc) * 7.), exp(-abs(sc - ez) * 7.));",
+      "  float g = smoothstep(-.20 + .1 * q, -.02, ea - sc) * smoothstep(-.20 + .1 * q, -.02, sc - ez);",
+      "  float L = cell * .46 * (.55 + .45 * r) * g; vec2 j = (vec2(hash(i + 2.2), hash(i + 5.5)) - .5) * (cell - 2. * cell * .46 * (.55 + .45 * r)); f -= j; float t = r * 6.283 + T * (2. + 3. * q), c = cos(t), n = sin(t); if (L < 1. || hash(i + 9.4) < .16) return b;",
+      "  f = vec2(f.x * c + f.y * n, f.y * c - f.x * n); float e = f.x / L, w = L * .48 * (.5 + .5 * abs(cos(T * 4. + q * 9.)));",
+      "  float a = smoothstep(.8, -.8, abs(f.y) - w * (1. - e * e) * (1. - .25 * e)) * step(abs(e), 1.);",
+      "  vec3 col = q < .62 ? mix(vec3(.36, .68, .24), vec3(.62, .84, .40), r) : mix(vec3(1., .81, .30), vec3(.95, .64, .22), r);",
+      "  col = mix(col, vec3(1., 1., .9), .45 * smoothstep(1.2, .2, abs(f.y)));",
+      "  return over(b, col, a * (.06 + .92 * min(near * 1.6, 1.)));",
+      "}",
+      "void main() {",
+      "  vec2 p = gl_FragCoord.xy / K; float s = S(p) + (noise(p / 90. + T) - .5) * .12;",
+      "  float ea = A * 1.34 - .16, ez = Z * 1.50 - .16, da = ea - s, dz = s - ez;",
+      "  float in1 = smoothstep(0., .05, da) * smoothstep(0., .05, dz);",
+      "  float lit = exp(-max(da, 0.) * 9.) * step(A, .999) + exp(-max(dz, 0.) * 9.) * step(.001, Z);",
+      "  vec3 c = mix(vec3(1., .980, .941), vec3(.80, .91, .66), .55 * smoothstep(.35, .9, noise(p / 170. + vec2(T * .5, 0.))));",
+      "  c = mix(c, vec3(1., .87, .50), min(lit, 1.) * .6);",
+      "  vec4 o = vec4(c, 1.) * in1; vec2 w = vec2(130., 95.);",
+      "  o = leaf(o, p, 44., w * .7, ea, ez); o = leaf(o, p + 19., 62., w, ea, ez); o = leaf(o, p + 43., 86., w * 1.4, ea, ez);",
+      "  gl_FragColor = o;",
+      "}"
+    ].join("\n"),
+    dark: [
+      "float star(vec2 p, float cell, float z) { vec2 i = floor(p / cell), f = (fract(p / cell) - .5) * cell - (vec2(hash(i + 3.1), hash(i + 8.7)) - .5) * cell * .6; float r = hash(i);",
+      "  float d = length(f) / z; return step(.45, r) * (exp(-d * d) + .35 * max(0., 1. - abs(f.x * f.y) * 2.) * max(0., 1. - d / 5.)) * (.55 + .45 * sin(T * (4. + 5. * r) + r * 40.)); }",
+      "void main() {",
+      "  vec2 u = gl_FragCoord.xy / R, p = gl_FragCoord.xy / K; float x = u.x * 2. - 1.;",
+      "  float s = (1. - u.y + .16 * x * x) / 1.16 + (noise(vec2(p.x / 120., T * 1.2)) - .5) * .06;",        // 위에서 아래로, 가운데가 먼저 (둥근 지평선)
+      "  float ea = A * 1.42 - .06, ez = Z * 1.40 - .24, da = ea - s, dz = s - ez;",
+      // 노을: 밤보다 앞서 내려오는 꿀빛 → 분홍 → 보라
+      "  float dusk = smoothstep(0., .17, da); vec3 c = mix(vec3(1., .72, .42), vec3(.93, .42, .52), smoothstep(.02, .13, da));",
+      "  c = mix(c, vec3(.36, .22, .52), smoothstep(.10, .21, da)); c = mix(c, vec3(.0549, .0784, .1255), smoothstep(.18, .34, da));",
+      "  float nt = smoothstep(.18, .34, da), up = smoothstep(0., .16, dz);",
+      // 걷힐 때: 청록 · 보랏빛 오로라 결
+      "  float au = exp(-max(dz, 0.) * 8.) * step(.001, Z) * (.55 + .45 * noise(vec2(p.x / 26., T * 2.)));",
+      "  c += mix(vec3(.10, .46, .42), vec3(.34, .22, .58), noise(vec2(p.x / 140., 3. + T))) * au * .8;",
+      "  c += vec3(.85, .91, 1.) * (star(p, 34., 1.) + star(p + 13., 71., 1.7)) * nt;",
+      // 별똥별 하나
+      "  float k = clamp((T - .24) / .46, 0., 1.); vec2 h = vec2(mix(.95, .25, k) * R.x, mix(.92, .58, k) * R.y) / K, dir = normalize(vec2(.70 * R.x, .34 * R.y)), v = p - h;",
+      "  float al = dot(v, dir), ac = dot(v, vec2(-dir.y, dir.x)); c += vec3(1., .96, .88) * exp(-ac * ac * .5) * smoothstep(-2., 1., al) * exp(-max(al, 0.) / 46.) * sin(k * 3.1416) * nt;",
+      "  float a = dusk * up; gl_FragColor = vec4(min(c, 1.) * a, a);",
+      "}"
+    ].join("\n"),
+    classic: [
+      "float petal(float t) { return .80 + .20 * pow(abs(cos(t * 2.5)), .7); }",                                  // 꽃잎 다섯 장
+      "void main() {",
+      "  vec2 p = gl_FragCoord.xy / K, v = p - O, f = R / K; float d = length(v), m = length(max(O, f - O)), t = atan(v.y, v.x + .0001);",
+      "  float ea = A * 1.46 - .02, ez = Z * 1.40 - .08, e = 1.5 / m, g = 0.;",
+      "  float s = d / (m * petal(t + T * .5)), da = ea - s, dz = s - ez, in1 = smoothstep(0., e * 1.5, da) * smoothstep(0., e * 1.5, dz);",
+      // 겹겹이 다른 각도의 꽃잎: 짙은 분홍 → 옅은 분홍 → 흰색
+      "  vec3 c = vec3(1., .46, .58);",
+      "  float s2 = d / (m * petal(t - T * .4 + .63)), s3 = d / (m * petal(t + T * .7 + .31)), s4 = d / (m * petal(t - T * .5 + .94));",
+      "  c = mix(c, vec3(1., .66, .74), smoothstep(0., e * 1.5, ea - .07 - s2)); c = mix(c, vec3(1., .84, .885), smoothstep(0., e * 1.5, ea - .15 - s3));",
+      "  c = mix(c, vec3(1.), smoothstep(0., e * 1.5, ea - .25 - s4));",
+      "  float rim = 1. - smoothstep(0., e * 1.5, s3 - ez - .10), rim2 = 1. - smoothstep(0., e * 1.5, s - ez - .05);",
+      "  c = mix(c, vec3(1., .84, .885), rim * step(.001, Z)); c = mix(c, vec3(1., .60, .70), rim2 * step(.001, Z));",
+      "  c = mix(c, c * vec3(1., .95, .965), .5 * pow(abs(sin(t * 2.5 + T)), 12.) * (1. - smoothstep(.15, .45, da)));",   // 꽃잎 결
+      "  gl_FragColor = vec4(c * in1, in1);",
+      "}"
+    ].join("\n")
+  };
+
+  function boot() {
+    if (dead) return false;
+    if (gl) return !gl.isContextLost();
+    try {
+      cv = document.createElement("canvas"); cv.id = "wipe"; cv.width = cv.height = 1; cv.setAttribute("aria-hidden", "true");
+      gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
+    } catch (e) { gl = null; }
+    var hp = gl && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    if (!hp || !hp.precision) { dead = true; gl = null; return false; }
+    buffer();
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); progs = {}; stop(); });
+    cv.addEventListener("webglcontextrestored", buffer);
+    return true;
+  }
+  function buffer() {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  }
+  function prog(t) {                                                // 만들기만 함 (결과를 바로 물어보면 그 순간 화면이 멈춤)
+    if (progs[t]) return progs[t];
+    var o = { p: gl.createProgram(), u: null, ok: null };
+    [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, HEAD + "\n" + FRAG[t]]].forEach(function (x) {
+      var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(o.p, s);
+    });
+    gl.bindAttribLocation(o.p, 0, "a"); gl.linkProgram(o.p);
+    return (progs[t] = o);
+  }
+  function ready(t) {                                               // 결과 확인은 처음 쓸 때만
+    var o = prog(t);
+    if (o.ok === null) {
+      o.ok = !!gl.getProgramParameter(o.p, gl.LINK_STATUS);
+      if (o.ok) { o.u = {}; ["R", "K", "T", "A", "Z", "O"].forEach(function (n) { o.u[n] = gl.getUniformLocation(o.p, n); }); }
+    }
+    return o.ok ? o : null;
+  }
+  function paint(r, t, a, z) {
+    if (gl.isContextLost()) return;
+    var u = r.o.u;
+    gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(r.o.p);
+    gl.uniform2f(u.R, cv.width, cv.height); gl.uniform1f(u.K, r.k); gl.uniform1f(u.T, t);
+    gl.uniform1f(u.A, a); gl.uniform1f(u.Z, z); gl.uniform2f(u.O, r.x, r.h - r.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function stop() {                                                 // 끝 · 끊김: 캔버스를 떼고, 아직 안 바꿨으면 지금 바꿈
+    var r = cur;
+    if (!r) return;
+    cur = null;
+    cancelAnimationFrame(r.raf); clearTimeout(r.safe); clearTimeout(r.max);
+    if (cv.parentNode) cv.parentNode.removeChild(cv);
+    cv.width = cv.height = 1;                                       // 그림 메모리 비움
+    try { r.go(); } finally { window.themeWiping = false; if (window.skySync) window.skySync(); }   // 멈춰 둔 움직이는 바탕 다시
+  }
+
+  // 할 수 없으면 false → 부른 쪽에서 바로 바꿈
+  function wipe(theme, x, y, swap) {
+    if (cur) return true;                                           // 이미 바뀌는 중: 새로 누른 건 무시
+    if (!FRAG[theme] || document.hidden || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return false;
+    if (!boot()) return false;
+    var o = ready(theme);
+    if (!o) return false;
+    var did = false, r = { o: o, x: x, y: y, full: false, t1: 0 };
+    r.go = function () { if (did) return; did = true; clearTimeout(r.safe); swap(); };
+    cv.width = cv.height = 1;
+    document.body.appendChild(cv);
+    r.w = cv.clientWidth || window.innerWidth; r.h = cv.clientHeight || window.innerHeight;
+    var slow = window.skyLevel && window.skyLevel() > 0;                                            // 느린 폰으로 기억된 기기: 해상도를 더 낮춤
+    r.k = Math.min(window.devicePixelRatio || 1, slow ? 1 : 1.5, Math.sqrt((slow ? 350000 : 900000) / (r.w * r.h)));
+    cv.width = Math.round(r.w * r.k); cv.height = Math.round(r.h * r.k);
+    cur = r; window.themeWiping = true;
+    paint(r, 0, 0, 0);                                              // 첫 장면은 바로 그림 (빈 캔버스가 비치지 않게)
+    r.safe = setTimeout(r.go, SAFE); r.max = setTimeout(stop, MAXMS);
+    r.raf = requestAnimationFrame(function f(now) {
+      if (cur !== r) return;
+      r.raf = requestAnimationFrame(f);
+      if (!r.t0) r.t0 = now;
+      var ms = now - r.t0, a = Math.min(1, ms / IN), z = 0;
+      if (a >= 1) {
+        if (!r.full) r.full = true;                                 // 이번 장: 다 덮인 화면을 내보냄
+        else if (!did) { r.go(); return; }                          // 다음 장: 가려진 뒤에서 진짜로 바꿈 (멈칫해도 안 보임)
+        else { if (!r.t1) r.t1 = now; z = Math.min(1, (now - r.t1) / OUT); if (z >= 1) { stop(); return; } }   // 바꾼 뒤부터 시간을 재서 걷음
+      }
+      paint(r, ms / 1000, a * (1.5 - .5 * a), z * (1.4 - .4 * z));
+    });
+    return true;
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); });   // 다른 앱으로 가면 바로 마무리
+  window.themeWipe = wipe;
+
+  // 처음 누를 때 멈칫하지 않게: 첫 화면이 뜬 뒤 한가할 때 하나씩 미리 만들어 둠
+  window.addEventListener("load", function () {
+    var list = Object.keys(FRAG), idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setTimeout(function next() { idle(function () { if (!list.length || cur || !boot()) return; prog(list.shift()); next(); }); }, 2000);
+  });
 })();
 </script>
 <script>
@@ -4643,7 +4839,7 @@
     return (progs[t] = u);
   }
   function still() {                                                             // 멈춰 있어야 하는 때
-    return rm.matches || level(theme()) > 1 || document.hidden || (gate && !gate.hidden) || layers.some(function (e) { return e.classList.contains("open"); });
+    return rm.matches || level(theme()) > 1 || window.themeWiping || document.hidden || (gate && !gate.hidden) || layers.some(function (e) { return e.classList.contains("open"); });
   }
   // 떨어지는 나뭇잎: 좌우로 살랑이며 빙글빙글 (잎이 있는 작은 네모만 다시 칠해서 가벼움 · 넓은 화면일수록 많이)
   function rnd(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -4702,6 +4898,8 @@
     if (!timer && !raf) { last = 0; chk = null; raf = requestAnimationFrame(frame); }
   }
 
+  window.skySync = function () { sync(true); };                                  // 테마 전환 연출이 끝나면 부름 (연출 중에는 멈춤)
+  window.skyLevel = function () { return Math.max(level("forest"), level("dark")); };
   var mo = window.MutationObserver && new MutationObserver(function (l) { sync(l.some(function (m) { return m.target === root; })); });
   if (!mo) return;
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); stop(); progs = {}; root.classList.remove("gl"); });

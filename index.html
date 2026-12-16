@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.17.2", UPD_NOTE = "햇살 · 나뭇잎 · 별빛이 움직이는 배경";</script>
+<script>var APP_VERSION = "2026.12.17.3", UPD_NOTE = "움직이는 배경 · 느린 폰에서는 더 가볍게";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -4498,12 +4498,16 @@
 // 살아 움직이는 바탕 (WebGL · 라이브러리 없음)
 //  · 영주 마을: 햇살 줄기 + 떨어지는 나뭇잎 / 다크: 별빛 + 은은한 오로라 / 클래식: 아무것도 안 함
 //  · 배터리: 1초에 약 20~30장만 그림 · 창이 열리거나 다른 앱으로 가면 멈춤 · "움직임 줄이기"면 한 장만
+//  · 느린 폰: 그리는 속도를 재서 스스로 낮춤 (0 그대로 → 1 해상도 절반 + 1초에 약 15장 → 2 한 장만) · 테마마다 이 폰에 30일 기억
 //  · 밝기는 셰이더의 "세기" 줄, 빠르기는 SPEED 만 바꾸면 됨
 // =============================================================
 (function () {
   var root = document.documentElement, cv = document.getElementById("sky");
   var GAP = { forest: 33, dark: 45 }, SPEED = 1;                   // 한 장 사이 쉬는 시간(ms) · 움직임 빠르기
   var SCALE = { forest: 1, dark: 1 };                              // 그리는 해상도 (나뭇잎 · 별이 또렷하게 1)
+  var LIGHT = { scale: .5, gap: 66 };                              // 1단계(느린 폰): 해상도 절반 · 한 장 사이 66ms
+  var LIMIT = { forest: 60, dark: 80 }, LIMIT1 = 110, GPUMS = 20;  // 이보다 느리면 한 단계 낮춤: 한 장 사이 평균(ms) · 한 장 그리는 시간(ms)
+  var KEEP = 30 * 864e5;                                           // 낮춘 단계를 기억하는 기간 (지나면 처음부터 다시 재 봄)
   var MAXPX = 2400000;                                             // 아주 큰 모니터에서도 이 픽셀 수까지만
   var rm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var layers = [].slice.call(document.querySelectorAll(".sheetbg, .popbg")), gate = document.getElementById("gate");
@@ -4565,7 +4569,7 @@
     ].join("\n"),
     dark: [
       "float stars(vec2 p, float cell, float rate, float size) {",
-      "  vec2 i = floor(p / cell), f = (fract(p / cell) - .5) * cell; float r = hash(i + cell);",
+      "  vec2 i = floor(p / cell), f = (fract(p / cell) - .5) * cell; float r = hash(i + cell); size = max(size, .6 / S);",
       "  if (r > rate) return 0.;",
       "  vec2 o = (vec2(hash(i + 11.3), hash(i + 47.7)) - .5) * (cell - 8.);",
       "  float m = hash(i + 83.1), d = length(f - o) / (size * (.7 + .6 * m));",
@@ -4590,6 +4594,31 @@
   };
 
   function theme() { var t = root.getAttribute("data-theme"); return SCALE[t] ? t : null; }
+  // ---------- 느린 폰 자동 조절 ----------
+  var lv = {}, chk = null, px = new Uint8Array(4);
+  function level(t) {
+    if (lv[t] == null) {
+      lv[t] = 0;
+      try { var v = (localStorage.getItem("pension_sky_" + t) || "").split("|"), age = Date.now() - v[1]; if (/^[12]$/.test(v[0]) && age >= 0 && age < KEEP) lv[t] = +v[0]; } catch (e) {}
+    }
+    return lv[t];
+  }
+  function lower(t) {
+    lv[t] = level(t) + 1; chk = null;
+    try { localStorage.setItem("pension_sky_" + t, lv[t] + "|" + Date.now()); } catch (e) {}
+  }
+  // 한 장 그릴 때마다: 처음 1.5초는 빼고(앱이 예약을 그리는 중) 약 40장씩 평균을 냄 → 두 번 잇따라 느리면 낮춤 (잠깐 버벅인 건 넘어감)
+  //  · 처음 네 번은 열 장에 한 번 그래픽이 다 그릴 때까지 걸린 시간도 잼 (아이폰은 간격만으로 느린 걸 모를 수 있어서)
+  function measure(t, now, gap, t0) {
+    if (!chk || chk.t !== t) chk = { t: t, from: now + 1500, n: 0, sum: 0, gpu: 1e9, slow: 0, done: 0 };
+    if (now < chk.from || !gap) return;
+    chk.n++; chk.sum += Math.min(gap, 500);
+    if (chk.done < 4 && chk.n % 10 === 5) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); chk.gpu = Math.min(chk.gpu, performance.now() - t0); }
+    if (chk.n < 40 && (chk.n < 8 || chk.sum < 2500)) return;
+    var bad = chk.sum / chk.n > (level(t) ? LIMIT1 : LIMIT[t]) || (chk.gpu < 1e9 && chk.gpu > GPUMS * (level(t) ? 1.5 : 1));
+    chk.slow = bad ? chk.slow + 1 : 0; chk.done++; chk.n = chk.sum = 0; chk.gpu = 1e9;
+    if (chk.slow >= 2) lower(t);
+  }
   function off() { dead = true; stop(); root.classList.remove("gl"); }            // WebGL 이 안 됨 → 원래 바탕으로
   function start() {
     var o = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true };
@@ -4614,7 +4643,7 @@
     return (progs[t] = u);
   }
   function still() {                                                             // 멈춰 있어야 하는 때
-    return rm.matches || document.hidden || (gate && !gate.hidden) || layers.some(function (e) { return e.classList.contains("open"); });
+    return rm.matches || level(theme()) > 1 || document.hidden || (gate && !gate.hidden) || layers.some(function (e) { return e.classList.contains("open"); });
   }
   // 떨어지는 나뭇잎: 좌우로 살랑이며 빙글빙글 (잎이 있는 작은 네모만 다시 칠해서 가벼움 · 넓은 화면일수록 많이)
   function rnd(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
@@ -4643,7 +4672,7 @@
     root.classList.add("gl");
     var w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return false;
-    var s = Math.min(SCALE[t], Math.sqrt(MAXPX / (w * h))), bw = Math.round(w * s), bh = Math.round(h * s);
+    var s = Math.min(level(t) === 1 ? LIGHT.scale : SCALE[t], Math.sqrt(MAXPX / (w * h))), bw = Math.round(w * s), bh = Math.round(h * s);
     if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
     var to = w / 2 + (parseFloat(root.style.getPropertyValue("--shift")) || 0);     // 앱을 옆으로 옮기면 빛도 부드럽게 따라감
     ax = ax == null || !dt ? to : ax + (to - ax) * Math.min(1, dt * 6);
@@ -4656,19 +4685,21 @@
     return true;
   }
   function stop() { clearTimeout(timer); cancelAnimationFrame(raf); timer = raf = 0; }
-  function next() { timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, (GAP[theme()] || 45) - 12); }
+  function next() { timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, (level(theme()) ? LIGHT.gap : GAP[theme()] || 45) - 12); }
   function frame(now) {
     raf = 0;
     if (still()) return;
-    var dt = last ? Math.min(.1, (now - last) / 1000) : .04;
+    var t = theme(), gap = last ? now - last : 0, t0 = performance.now(), dt = last ? Math.min(.1, (now - last) / 1000) : .04;
     last = now;
-    if (draw(dt)) next();
+    if (!draw(dt)) return;
+    measure(t, now, gap, t0);
+    if (still()) sync(true); else next();                                        // 방금 2단계로 내려갔으면 또렷한 한 장을 그리고 멈춤
   }
   function sync(redraw) {                                                        // 상태가 바뀔 때마다: 멈출지 · 다시 움직일지
     if (dead) return;
     if (!theme()) { stop(); root.classList.remove("gl"); return; }
     if (still()) { stop(); if (redraw && !document.hidden) draw(0); return; }
-    if (!timer && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    if (!timer && !raf) { last = 0; chk = null; raf = requestAnimationFrame(frame); }
   }
 
   var mo = window.MutationObserver && new MutationObserver(function (l) { sync(l.some(function (m) { return m.target === root; })); });

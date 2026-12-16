@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.13.4", UPD_NOTE = "스켈레톤 + 큰 글씨";</script>
+<script>var APP_VERSION = "2026.12.17.1", UPD_NOTE = "햇살 · 별빛이 움직이는 배경";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1908,9 +1908,18 @@
   html.big .updmsg small { font-size: 15px; }
   html.big .thmenu .tht { font-size: 13.5px; }
   html.big .thmenu button { font-size: 17px; }
+  /* ---------- 살아 움직이는 바탕 (WebGL) ----------
+     · 영주 마을: 나뭇잎 사이 햇살 / 다크: 별빛 + 오로라 / 클래식: 없음 (흰 바탕 그대로)
+     · 맨 아래 스크립트가 첫 장을 그리면 html 에 gl 을 붙임 → WebGL 이 안 되는 폰은 원래 바탕이 그대로 보임 */
+  #sky { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; display: none; }
+  html.gl #sky { display: block; animation: skyIn .7s ease both; }
+  html.gl:where([data-theme="dark"]) body { background: transparent; }
+  @keyframes skyIn { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { html.gl #sky { animation: none; } }
 </style>
 </head>
 <body>
+  <canvas id="sky" aria-hidden="true"></canvas>
   <div id="gate" hidden></div>
   <div id="arrow" hidden><svg viewBox="0 0 56 70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M28 6v54M8 40l20 20 20-20"/></svg></div>
   <!-- 처음 열 때 보이는 달력 모양 회색 틀 (예약을 다 받으면 진짜 달력으로 바뀜) -->
@@ -4482,6 +4491,158 @@
   });
   document.addEventListener("pointerdown", function (e) { if (menu.classList.contains("open") && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+})();
+</script>
+<script>
+// =============================================================
+// 살아 움직이는 바탕 (WebGL · 라이브러리 없음)
+//  · 영주 마을: 나뭇잎 사이 햇살 / 다크: 별빛 + 은은한 오로라 / 클래식: 아무것도 안 함
+//  · 배터리: 1초에 약 22장만 그림 · 창이 열리거나 다른 앱으로 가면 멈춤 · "움직임 줄이기"면 한 장만
+//  · 밝기는 셰이더의 "세기" 줄, 빠르기는 SPEED 만 바꾸면 됨
+// =============================================================
+(function () {
+  var root = document.documentElement, cv = document.getElementById("sky");
+  var GAP = 45, SPEED = 1;                                         // 한 장 사이 쉬는 시간(ms) · 움직임 빠르기
+  var SCALE = { forest: .5, dark: 1 };                             // 그리는 해상도: 햇살은 흐릿해서 절반, 별은 또렷하게 1
+  var MAXPX = 2400000;                                             // 아주 큰 모니터에서도 이 픽셀 수까지만
+  var rm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var layers = [].slice.call(document.querySelectorAll(".sheetbg, .popbg")), gate = document.getElementById("gate");
+  var gl = null, dead = false, progs = {}, timer = 0, raf = 0, clock = 40, last = 0, ax = null;
+
+  var VERT = "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }";
+  // R: 화면 크기(px) · S: 해상도 · T: 시간(초) · A: 앱 가운데 x(px) · W: 넓은 화면이면 1
+  var HEAD = [
+    "precision highp float;",
+    "uniform vec2 R; uniform float S, T, A, W;",
+    "float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }",
+    "float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);",
+    "  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }",
+    "vec2 pos() { return vec2(gl_FragCoord.x / S, R.y - gl_FragCoord.y / S); }",          // 왼쪽 위가 0,0 (CSS 와 같게)
+    "vec4 fin(vec3 c) { return vec4(c + (hash(gl_FragCoord.xy) - .5) / 255., 1.); }"      // 아주 옅은 알갱이: 색 띠가 안 생기게
+  ].join("\n");
+  var FRAG = {
+    forest: [
+      "float glow(vec2 p, vec2 c, vec2 r) { float d = 1. - min(length((p - c) / r) / .62, 1.); return d * d * (3. - 2. * d); }",
+      "void main() {",
+      "  vec2 p = pos(), s = vec2(sin(T * .11), cos(T * .09)) * 34.;",
+      "  vec3 c = vec3(1., .980, .941), G = vec3(.549, .804, .431), H = vec3(1., .812, .302), P = vec3(1., .549, .431);",
+      // 원래 바탕의 초록 · 꿀빛 · 살구 번짐 (자리 그대로, 천천히 흔들림)
+      "  vec2 g = mix(vec2(-.1 * R.x, -.1 * R.y), vec2(A - 260., -90.), W), h = mix(vec2(1.1 * R.x, 0.), vec2(A + 270., -40.), W), k = mix(vec2(.5 * R.x, 1.15 * R.y), vec2(A, R.y + 80.), W);",
+      "  c = mix(c, G, .24 * glow(p, g + s, mix(vec2(1.2 * R.x, .6 * R.y), vec2(640., 580.), W)));",
+      "  c = mix(c, H, .22 * glow(p, h - s.yx, mix(vec2(.9 * R.x, .5 * R.y), vec2(540., 500.), W)));",
+      "  c = mix(c, P, .12 * glow(p, k + s.yx, mix(vec2(.8 * R.x, .5 * R.y), vec2(660., 480.), W)));",
+      // 나뭇잎 사이 햇살: 비스듬히 일렁이는 빛무리
+      "  vec2 q = vec2(p.x * .9 + p.y * .35, p.y * .8 - p.x * .25) / 300.;",
+      "  vec2 w = vec2(noise(q + vec2(T * .035, 3.)), noise(q + vec2(7., -T * .03)));",
+      "  float a = noise(q + w * 1.1 + vec2(T * .028, 0.)) * .7 + w.y * .3, b = noise(q * 1.2 - w + vec2(19., T * .032)) * .7 + (1. - w.y) * .3;",
+      "  float top = 1. - .45 * smoothstep(0., R.y, p.y);",
+      "  c = mix(c, G, .21 * top * smoothstep(.30, .88, a));",              // 세기: 초록
+      "  c = mix(c, H, .20 * top * smoothstep(.36, .92, b));",              // 세기: 꿀빛
+      "  c = mix(c, vec3(1., .995, .975), .5 * smoothstep(.45, .9, a * .5 + w.x * .5));",   // 세기: 흰 햇살
+      "  gl_FragColor = fin(c);",
+      "}"
+    ].join("\n"),
+    dark: [
+      "float stars(vec2 p, float cell, float rate, float size) {",
+      "  vec2 i = floor(p / cell), f = (fract(p / cell) - .5) * cell; float r = hash(i + cell);",
+      "  if (r > rate) return 0.;",
+      "  vec2 o = (vec2(hash(i + 11.3), hash(i + 47.7)) - .5) * (cell - 8.);",
+      "  float m = hash(i + 83.1), d = length(f - o) / (size * (.7 + .6 * m));",
+      "  float tw = .5 + .5 * sin(T * (.35 + .75 * hash(i + 5.9)) + m * 6.283);",    // 별마다 다른 빠르기로 숨쉬기
+      "  return exp(-d * d) * (.25 + .75 * tw * tw) * (.35 + .65 * m);",
+      "}",
+      "void main() {",
+      "  vec2 p = pos(); float y = p.y / R.y, x = (p.x - A) / 520.;",
+      "  vec3 c = vec3(.0549, .0784, .1255);",
+      "  float edge = smoothstep(0., .16, y) * smoothstep(1., .8, y);",            // 위아래 끝은 원래 색 → 시계 줄 · 하단 바와 이어지게
+      // 오로라: 옆으로 흐르는 두 겹의 결
+      "  float n = noise(vec2(x * 1.1 + T * .022, T * .03)), m = noise(vec2(x * 1.5 - T * .018, 9. + T * .025));",
+      "  float a1 = y - (.20 + .26 * n), a2 = y - (.42 + .34 * m);",
+      "  float ray = .55 + .45 * noise(vec2(x * 7. + n * 3., y * 1.2 + T * .05));",
+      "  float b1 = exp(-a1 * a1 * (a1 > 0. ? 90. : 22.)) * ray, b2 = exp(-a2 * a2 * (a2 > 0. ? 60. : 16.)) * (1.25 - ray);",
+      "  c += edge * (vec3(.05, .20, .19) * b1 + vec3(.13, .085, .24) * b2) * .62;",   // 세기: 오로라
+      "  float s = stars(p, 44., .34, .85) + stars(p + 17., 97., .5, 1.25);",
+      "  c += vec3(.80, .87, 1.) * s * .8;",                                         // 세기: 별
+      "  gl_FragColor = fin(c);",
+      "}"
+    ].join("\n")
+  };
+
+  function theme() { var t = root.getAttribute("data-theme"); return FRAG[t] ? t : null; }
+  function off() { dead = true; stop(); root.classList.remove("gl"); }            // WebGL 이 안 됨 → 원래 바탕으로
+  function start() {
+    var o = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true };
+    try { gl = cv.getContext("webgl", o); } catch (e) {}
+    if (!gl) return false;
+    var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+    if (!hp || !hp.precision) return false;                                      // 아주 옛날 폰: 무늬가 깨지므로 안 씀
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    return true;
+  }
+  function prog(t) {
+    if (progs[t]) return progs[t];
+    var p = gl.createProgram(), u = { p: p };
+    [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, HEAD + "\n" + FRAG[t]]].forEach(function (x) {
+      var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); gl.attachShader(p, s);
+    });
+    gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    ["R", "S", "T", "A", "W"].forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
+    return (progs[t] = u);
+  }
+  function still() {                                                             // 멈춰 있어야 하는 때
+    return rm.matches || document.hidden || (gate && !gate.hidden) || layers.some(function (e) { return e.classList.contains("open"); });
+  }
+  function draw(dt) {
+    var t = theme();
+    if (!t || dead) return false;
+    if (!gl && !start()) { off(); return false; }
+    if (gl.isContextLost()) return false;
+    var u = prog(t);
+    if (!u) { if (!gl.isContextLost()) off(); return false; }
+    root.classList.add("gl");
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return false;
+    var s = Math.min(SCALE[t], Math.sqrt(MAXPX / (w * h))), bw = Math.round(w * s), bh = Math.round(h * s);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    var to = w / 2 + (parseFloat(root.style.getPropertyValue("--shift")) || 0);     // 앱을 옆으로 옮기면 빛도 부드럽게 따라감
+    ax = ax == null || !dt ? to : ax + (to - ax) * Math.min(1, dt * 6);
+    clock += dt * SPEED;
+    gl.viewport(0, 0, bw, bh); gl.useProgram(u.p);
+    gl.uniform2f(u.R, w, h); gl.uniform1f(u.S, bh / h); gl.uniform1f(u.T, clock); gl.uniform1f(u.A, ax);
+    gl.uniform1f(u.W, root.classList.contains("wide") ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    return true;
+  }
+  function stop() { clearTimeout(timer); cancelAnimationFrame(raf); timer = raf = 0; }
+  function next() { timer = setTimeout(function () { timer = 0; raf = requestAnimationFrame(frame); }, GAP - 12); }
+  function frame(now) {
+    raf = 0;
+    if (still()) return;
+    var dt = last ? Math.min(.1, (now - last) / 1000) : .04;
+    last = now;
+    if (draw(dt)) next();
+  }
+  function sync(redraw) {                                                        // 상태가 바뀔 때마다: 멈출지 · 다시 움직일지
+    if (dead) return;
+    if (!theme()) { stop(); root.classList.remove("gl"); return; }
+    if (still()) { stop(); if (redraw && !document.hidden) draw(0); return; }
+    if (!timer && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+  }
+
+  var mo = window.MutationObserver && new MutationObserver(function (l) { sync(l.some(function (m) { return m.target === root; })); });
+  if (!mo) return;
+  cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); stop(); progs = {}; root.classList.remove("gl"); });
+  cv.addEventListener("webglcontextrestored", function () { if (start()) sync(true); else off(); });
+  layers.forEach(function (e) { mo.observe(e, { attributes: true, attributeFilter: ["class"] }); });
+  if (gate) mo.observe(gate, { attributes: true, attributeFilter: ["hidden"] });
+  mo.observe(root, { attributes: true, attributeFilter: ["data-theme", "style"] });
+  document.addEventListener("visibilitychange", function () { sync(true); });
+  window.addEventListener("resize", function () { sync(true); });
+  if (rm.addEventListener) rm.addEventListener("change", function () { sync(true); });
+  sync(true);
 })();
 </script>
 </body>

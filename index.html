@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.17.4", UPD_NOTE = "테마를 바꿀 때 바람 · 밤하늘 · 꽃";</script>
+<script>var APP_VERSION = "2026.12.17.5", UPD_NOTE = "새 이름 「별 헤는 밤」 테마 · 부드러운 테마 전환";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#fffaf0">
 <meta name="color-scheme" content="only light">
 <script>
-  // 테마: 영주 마을(forest, 기본) · 클래식(classic) · 다크(dark) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
+  // 테마: 영주 마을(forest, 기본) · 별 헤는 밤(dark) · 클래식(classic) — 왼쪽 아래 테마 버튼으로 고름 (이 폰에만 저장)
   //  · 화면을 그리기 전에 바로 붙여서 처음 열 때 다른 테마가 번쩍 보이지 않게
   //  · setThemeAttr: 테마를 바꿀 때도 같이 씀 (아래 테마 버튼)
   function setThemeAttr(t) {
@@ -1070,7 +1070,7 @@
 
   /* =============================================================
      테마 공통 (모든 테마)
-     · 테마: <html data-theme="forest(영주 마을) | classic(클래식) | dark(다크)"> — 왼쪽 아래 테마 버튼으로 바꿈 (localStorage pension_theme)
+     · 테마: <html data-theme="forest(영주 마을) | dark(별 헤는 밤 = 아래 설명의 "다크") | classic(클래식)"> — 왼쪽 아래 테마 버튼으로 바꿈 (localStorage pension_theme)
      · 테마별 색은 아래 :where(html[data-theme="…"]) 블록에만 있음 → :where 라서 원래 규칙과 우선순위가 같고, 뒤에 있어서 덮어씀
      ============================================================= */
   /* 예약 버튼 아이콘: 더하기 뒤 빈 틈 색 = 버튼 색 */
@@ -1948,8 +1948,8 @@
   <div class="thmenu" id="thMenu" role="menu">
     <div class="tht">테마</div>
     <button role="menuitemradio" data-th="forest"><i class="thi forest"></i><span class="thn">영주 마을</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button role="menuitemradio" data-th="dark"><i class="thi dark"></i><span class="thn">별 헤는 밤</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button role="menuitemradio" data-th="classic"><i class="thi classic"></i><span class="thn">클래식</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-    <button role="menuitemradio" data-th="dark"><i class="thi dark"></i><span class="thn">다크</span><svg class="thk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
   </div>
   <button class="addbtn" id="addBtn" aria-label="예약하기" title="예약하기"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="14" height="13.5" rx="3" stroke-width="1.9"/><path d="M2.5 8.8h14M6.5 2.8v3.4M12.5 2.8v3.4" stroke-width="1.9"/><path class="fabcut" d="M19 15v7M15.5 18.5h7" stroke="#ff5a7a" stroke-width="6.5"/><path d="M19 15.2v6.6M15.7 18.5h6.6" stroke-width="2.3"/></svg></button>
 
@@ -4504,13 +4504,13 @@
 <script>
 // =============================================================
 // 테마 전환 연출 (WebGL · 라이브러리 없음)
-//  · 새 테마 색으로 화면을 덮음(0.4초) → 다 덮인 순간 뒤에서 진짜 테마를 바꿈(swap) → 걷힘(0.56초)
+//  · 새 테마 색으로 화면을 덮음(0.65초) → 다 덮인 순간 뒤에서 진짜 테마를 바꿈(swap) → 걷힘(0.65초)
 //      영주 마을 = 산들바람에 쓸려 가는 나뭇잎 / 다크 = 노을 뒤로 내려오는 밤하늘 / 클래식 = 누른 자리에서 피는 분홍 꽃
 //  · 나올 때만 캔버스를 붙이고 끝나면 떼고 메모리도 비움 · WebGL 이 안 되거나 "움직임 줄이기"면 false → 바로 바뀜
 //  · swap 은 무슨 일이 있어도 꼭 한 번만 불림 (중간에 끊기거나, 다른 앱으로 가거나, 멈춰도)
 // =============================================================
 (function () {
-  var IN = 400, OUT = 560, SAFE = 1500, MAXMS = 3000;               // 덮기 · 걷기 · 안전 타이머 · 아무리 느려도 여기서 끝(ms)
+  var IN = 650, OUT = 650, SAFE = 1500, MAXMS = 3000;               // 덮기 · 걷기 · 안전 타이머 · 아무리 느려도 여기서 끝(ms)
   var cv = null, gl = null, dead = false, progs = {}, cur = null;
 
   var VERT = "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }";
@@ -4568,7 +4568,7 @@
       "  c += mix(vec3(.10, .46, .42), vec3(.34, .22, .58), noise(vec2(p.x / 140., 3. + T))) * au * .8;",
       "  c += vec3(.85, .91, 1.) * (star(p, 34., 1.) + star(p + 13., 71., 1.7)) * nt;",
       // 별똥별 하나
-      "  float k = clamp((T - .24) / .46, 0., 1.); vec2 h = vec2(mix(.95, .25, k) * R.x, mix(.92, .58, k) * R.y) / K, dir = normalize(vec2(.70 * R.x, .34 * R.y)), v = p - h;",
+      "  float k = clamp((T - .38) / .62, 0., 1.); vec2 h = vec2(mix(.95, .25, k) * R.x, mix(.92, .58, k) * R.y) / K, dir = normalize(vec2(.70 * R.x, .34 * R.y)), v = p - h;",
       "  float al = dot(v, dir), ac = dot(v, vec2(-dir.y, dir.x)); c += vec3(1., .96, .88) * exp(-ac * ac * .5) * smoothstep(-2., 1., al) * exp(-max(al, 0.) / 46.) * sin(k * 3.1416) * nt;",
       "  float a = dusk * up; gl_FragColor = vec4(min(c, 1.) * a, a);",
       "}"

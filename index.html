@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.17.5", UPD_NOTE = "새 이름 「별 헤는 밤」 테마 · 부드러운 테마 전환";</script>
+<script>var APP_VERSION = "2026.12.17.6", UPD_NOTE = "달력이 더 가벼워졌어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -142,8 +142,7 @@
     display: flex; align-items: center; justify-content: center; gap: 5px; color: #c9bfc6; cursor: pointer; outline: none;
     translate: var(--shift, 0px) 0; transition: translate .42s cubic-bezier(.2, .8, .2, 1), opacity .25s; -webkit-tap-highlight-color: transparent;   /* left 대신 translate 로 움직여야 떨리지 않음 */
   }
-  html.wide .mvh.l { flex-direction: row-reverse; }                         /* 막대는 앱 쪽, 아이콘은 바깥쪽 */
-  html.wide .mvh.l { left: calc(50% - var(--maxw) / 2 - 56px); }
+  html.wide .mvh.l { left: calc(50% - var(--maxw) / 2 - 56px); flex-direction: row-reverse; }   /* 막대는 앱 쪽, 아이콘은 바깥쪽 */
   html.wide .mvh.r { left: calc(50% + var(--maxw) / 2 + 8px); }
   .mvh .grip { flex: none; width: 5px; height: 56px; border-radius: 3px; background: #ddd3d9; transition: background .2s, height .2s; }
   .mvh svg { flex: none; display: block; animation: mvNudge 1.6s ease-in-out infinite; }
@@ -154,7 +153,6 @@
   html.wide .mvh.tap .grip { background: var(--hot); }                      /* 누른 순간만 잠깐 분홍 (JS 가 바로 지움) */
   html.wide[data-pos="-1"] .mvh.l, html.wide[data-pos="1"] .mvh.r { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .mvh svg { animation: none; } main, html.wide .mvh, .addbtn { transition: none; } }
-  .loading { text-align: center; color: var(--sub); padding: 60px 0; font: 600 15px var(--font-body); }
 
   /* ---------- 처음 열 때(이 폰에 저장된 예약이 없을 때): 달력 모양 회색 틀 (인스타그램처럼) ----------
      · 그림 · 글꼴 없이 상자 몇 개 + 배경 무늬만 → 아주 가벼움 (날짜 칸 42개도 상자 하나에 무늬로)
@@ -301,14 +299,11 @@
   .mline .ms:active:not(:disabled) .dot { transform: scale(1.3); }
   .mline .ms.on span { opacity: 1; font-weight: 700; }
   .mline .ms.on .dot { background: var(--yc); box-shadow: none; transform: scale(1.6); }   /* 고른 달: 크게 꽉 찬 점 + 은은한 같은 색 번짐 */
-  .mline .mk { display: none; position: absolute; z-index: 2; top: 0; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top: 6px solid var(--mkc, var(--hot)); border-bottom: 0; transition: border-color .2s; animation: mkBob 1.4s ease-in-out infinite; }   /* ▼: 가운데 고정 · 위아래로 통통 (지하철 '현재 역' 표시처럼) */
   /* 고른 달: 점에서 같은 색 동그라미가 뿅 · 뿅 퍼져 나감 (두 겹이 번갈아) */
   .mline .ms.on .dot::before, .mline .ms.on .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--yc); z-index: -1; animation: msPing 1.8s cubic-bezier(.2, .7, .3, 1) infinite; }
   .mline .ms.on .dot::after { animation-delay: .9s; }
   @keyframes msPing { 0% { transform: scale(1); opacity: .45; } 88%, 100% { transform: scale(2.1); opacity: 0; } }   /* 범위 2.1배 · 퍼지는 데 약 1.6초 · 쉬는 틈 짧게 */
   @media (prefers-reduced-motion: reduce) { .mline .ms.on .dot::before, .mline .ms.on .dot::after { animation: none; opacity: 0; } }
-  @keyframes mkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
-  @media (prefers-reduced-motion: reduce) { .mline .mk { animation: none; } }
   .mline .ms.off span { opacity: 1; }
   .mline .ms:disabled { cursor: default; }
   .mline .ln { position: absolute; z-index: 0; top: 24.5px; height: 3px; opacity: .42; }   /* 역 사이 선: 해마다 색 · 해가 바뀌는 칸은 두 색이 이어짐 */
@@ -374,10 +369,9 @@
   .cnum {
     position: absolute; top: 17px; left: 50%; margin-left: -12px; width: 24px; height: 24px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font: 400 13.5px/1 var(--font-cal); letter-spacing: .3px; color: var(--ink);
+    font: 400 13.5px/1 var(--font-cal); font-kerning: none; letter-spacing: .3px; color: var(--ink);   /* 커닝 끔: 14 · 24 처럼 숫자 사이가 좁아지지 않게 */
     -webkit-text-stroke: .55px var(--cbg, #fff);
   }
-  .cnum .n { width: auto; }                                                 /* 번지는 숫자 폭이 원래 같아서 칸 고정 없이 */
   .wk.flat .cnum { top: 50%; margin-top: -12px; }                          /* 다 지난 주(낮은 줄): 숫자를 위아래 가운데로 */
   .wk.flat .cmon { top: 3px; }
   .cday.sun .cnum { color: #e51440; }
@@ -804,8 +798,7 @@
   .pd.inr::before { background: var(--bg); }
   .pd.s.rng::before { left: 50%; background: var(--bg); }
   .pd.e.rng::before { right: 50%; background: var(--bg); }
-  .pd .pn { position: relative; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 400 12.5px/1 var(--font-cal); letter-spacing: .3px; color: var(--ink); transition: background .15s; }
-  .pd .pn { -webkit-text-stroke: .5px var(--cbg, #fff); }                  /* 번지 살짝 얇게 (달력과 같은 방법) */
+  .pd .pn { position: relative; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 400 12.5px/1 var(--font-cal); letter-spacing: .3px; color: var(--ink); transition: background .15s; -webkit-text-stroke: .5px var(--cbg, #fff); }   /* 번지 살짝 얇게 (달력과 같은 방법) */
   .pd { --cbg: #fff; }
   .pd.inr { --cbg: var(--bg); }
   .pd.sun .pn { color: #e51440; }
@@ -1351,7 +1344,6 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 5px -2px rgba(194, 58, 38, .6);
   }
   :where(html[data-theme="forest"]) .st.stay { background: linear-gradient(180deg, #f6efe2, #efe5d4); color: #6e5640; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
-  :where(html[data-theme="forest"]) .st.done { background: #efe9df; color: #8f8273; }
   :where(html[data-theme="forest"]) .empty { border-color: #e6d3b4; background: rgba(255, 255, 255, .55); }
   /* ---------- 예약하기 동그란 버튼: 반짝이는 딸기 + 꿀빛 금테 ---------- */
   :where(html[data-theme="forest"]) .addbtn {
@@ -1492,7 +1484,6 @@
   }
   :where(html[data-theme="forest"]) .bar.past { box-shadow: none; text-shadow: none; }
   :where(html[data-theme="forest"]) .bar.past::before { box-shadow: none; }
-  :where(html[data-theme="forest"]) .bar.past::after { box-shadow: inset 0 0 0 1px rgba(110, 66, 24, .07); }
   /* 6번(단체): 과일 샐러드 — 딸기 · 꿀 · 새싹 */
   :where(html[data-theme="forest"]) .bar.mix { background: linear-gradient(90deg, #ffe0d8 0%, #fff0c2 50%, #dcf2d0 100%); }
   :where(html[data-theme="forest"]) .bar.mix::before { background: linear-gradient(180deg, #ff7a66, #f5b82e, #5fb84e); }
@@ -1871,7 +1862,7 @@
   html.big .bk-dates .val { font-size: 17px; }
   html.big .bk-dates .tl b { font-size: 12px; }
   html.big .dwait { font-size: 13.5px; }
-  html.big .empty, html.big .loading { font-size: 17px; }
+  html.big .empty { font-size: 17px; }
   @media (max-width: 380px) {
     html.big .bk-dates { grid-template-columns: 1fr 82px; }
     html.big .bk-dates .val { font-size: 16px; }
@@ -2175,8 +2166,8 @@
     on("go", openApp);
   }
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); bip = e; });
+  gate.addEventListener("click", function (e) { if (e.target.id === "skip") { try { sessionStorage.setItem("pension_skip", "1"); } catch (x) {} openApp(); } });
   window.addEventListener("appinstalled", function () { if (!gate.hidden) screenInstalled(); });
-  document.addEventListener("click", function (e) { if (e.target.id === "skip") { try { sessionStorage.setItem("pension_skip", "1"); } catch (x) {} openApp(); } });
 
   // ---------- 시작: 어떻게 열었는지 보고 화면 고르기 ----------
   var skipped = false; try { skipped = sessionStorage.getItem("pension_skip") === "1"; } catch (e) {}
@@ -2538,7 +2529,7 @@
   function isDone(b) { return b.go < todayKey(); }                 // 끝난 일정 = 가는 날이 오늘보다 앞
 
   // 숫자를 한 글자씩 같은 폭 상자에 넣음
-  var FIXED_NUM = ".status, .cnum, .val";
+  var FIXED_NUM = ".status, .val";
   function fixDigits(root) {
     root.querySelectorAll(FIXED_NUM).forEach(function (el) {
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
@@ -2859,10 +2850,20 @@
   }
   // 막대 · 카드에 쓰는 세방고딕 두 굵기를 미리 받아 둠
   if (document.fonts && document.fonts.load) {
-    Promise.all([document.fonts.load("400 12px SebangGothic"), document.fonts.load("700 12px SebangGothic")])
-      .then(function () { alignIcon(); alignLines(); marqueeBars(); ringCards(); }, function () {});
+    Promise.all([document.fonts.load("400 12px SebangGothic"), document.fonts.load("700 12px SebangGothic")]).catch(function () {});   // 다 받으면 위 loadingdone 이 다시 잼
   }
-  window.addEventListener("resize", function () { alignIcon(); alignLines(); marqueeBars(); ringCards(); });
+  // 화면 폭이 바뀌었을 때만 (폰 주소창이 접히고 펴져 높이만 바뀔 때는 건너뜀) · 한 화면에 한 번만
+  var rsW = document.documentElement.clientWidth, rsRaf = 0;
+  window.addEventListener("resize", function () {
+    if (rsRaf) return;
+    rsRaf = requestAnimationFrame(function () {
+      rsRaf = 0;
+      var w = document.documentElement.clientWidth;
+      if (w === rsW) return;
+      rsW = w;
+      alignIcon(); alignLines(); marqueeBars(); ringCards();
+    });
+  });
 
   // 월 달력: 주마다 한 줄, 여러 날 일정은 막대로 이어서 그림 (앞뒤 달 날짜는 회색, 누르면 그 달로)
   function calHtml() {
@@ -2882,12 +2883,12 @@
     h += "</div>";
     // 아래: [↩ 오늘 (달력 뒤에 꽂힌 짙은 탭 · 다른 달 · 다른 날을 볼 때만)]  [지하철 노선도처럼 달 줄]
     h += '<div class="cbot"><button class="cb-today' + (wantToday(state.page) ? "" : " hid") + '" data-today="1"' + (wantToday(state.page) ? "" : " disabled") + ">" + ICON_BACK + "<span>오늘</span></button>" +
-      '<div class="mline" style="--mkc:' + mlCol(state.page, minPage()) + '"><b class="mk"></b><div class="mtrack">' + mlineHtml(state.page) + "</div></div></div>";
+      '<div class="mline"><div class="mtrack">' + mlineHtml(state.page) + "</div></div></div>";
     return h;
   }
   function wantToday(pg) { return !!(pg || state.mode !== "day" || state.sel !== todayKey()); }
   // 달 줄: 지금 달을 가운데로 앞뒤 2달씩 — 역(동그라미)을 누르면 그 달로 / 달력 시작점(2026. 11)보다 앞 달은 회색 · 못 누름
-  //  · ▼ 는 가운데에 고정, 역(동그라미)들이 그 밑으로 미끄러져 지나감 (MS_GAP 간격으로 가운데 기준 배치)
+  //  · 고른 달은 늘 가운데, 역(동그라미)들이 옆으로 미끄러져 지나감 (MS_GAP 간격으로 가운데 기준 배치)
   var MS_GAP = 62, MS_N = 14;                                        // 역 사이 간격(px) · 가운데에서 양쪽으로 몇 개 (끌어도 끝이 비지 않게 넉넉히)
   // 해마다 다른 색 (THEME_JS.year: 2026 · 2027 · 2028 → 다시 처음)
   function yearCol(y) { var c = TJ.year; return c[((y - 2026) % c.length + c.length) % c.length]; }
@@ -2926,7 +2927,7 @@
     }
     return h;
   }
-  // 역 줄을 옆으로 off(px) 만큼 밀어 둠 (끄는 중 · 넘어가는 중) — ▼ 밑에 가장 가까운 역이 분홍으로
+  // 역 줄을 옆으로 off(px) 만큼 밀어 둠 (끄는 중 · 넘어가는 중) — 가운데에 가장 가까운 역이 커짐
   function mlineShift(off, anim) {
     var tr = $("main").querySelector(".mtrack");
     if (!tr) return;
@@ -2934,9 +2935,7 @@
     tr.style.transform = off ? "translateX(" + off + "px)" : "";
     var k = Math.round(-off / MS_GAP);
     tr.querySelectorAll(".ms").forEach(function (b) {
-      var on = +b.getAttribute("data-i") === k;
-      b.classList.toggle("on", on);
-      if (on) tr.parentNode.style.setProperty("--mkc", b.style.getPropertyValue("--yc"));   // ▼ 색 = ▼ 밑 역의 색
+      b.classList.toggle("on", +b.getAttribute("data-i") === k);
     });
   }
   // 한 달의 주 칸들 (주마다 한 줄, 여러 날 일정은 막대로 이어서)
@@ -3399,7 +3398,7 @@
     closeDel();
     var day = state.mode === "day" && state.sel && b.come <= state.sel && b.go >= state.sel ? state.sel : null;
     var box = $("acCard");
-    box.innerHTML = cardHtml(b, day).replace(' data-bk="' + b.id + '"', "");   // 창 안 카드는 눌러도 아무 일 없음
+    box.innerHTML = cardHtml(b, day);   // 창 안 카드는 눌러도 아무 일 없음 (누르기는 #main 안에서만 들음)
     fixDigits(box);
     $("acDel").disabled = false;
     $("actbg").querySelector(".sheet").classList.toggle("ended", isDone(b));   // 끝난 일정: 버튼 대신 닫기
@@ -4012,7 +4011,6 @@
     // 끄는 중이면 손가락 위치(raw), 아니면 고른 칸
     var f = el._raw != null ? el._raw : on ? nsF(n) : n > NS_MAX ? nsF(NS_MAX) : 0;
     el.classList.toggle("none", !on && el._raw == null);
-    el.classList.toggle("zero", on && n === 0 && el._raw == null);
     var th = el.querySelector(".ns-thumb");
     th.style.left = nsCalc(f);
     th.textContent = on ? nsLabel(n) : "";
@@ -4287,11 +4285,12 @@
 
   // ---------- 자동 갱신 ----------
   function canRefresh() { return !!window.PENSION_KEY && document.visibilityState === "visible" && !state.act && !state.edit && !state.pending && !state.calBusy; }
-  setInterval(function () { if (canRefresh()) load(); }, REFRESH_MS);
-  // 자정이 지나면 서버 내용이 같아도 다시 그림 (오늘 · 지난 날 · 머무는 중 표시)
+  //  · 자정이 지났으면 먼저 다시 그림 (오늘 · 지난 날 · 머무는 중 표시) — 인터넷이 끊겨 있어도 날짜는 바뀌게
   setInterval(function () {
-    if (canRefresh() && state.all && state.drawnDay !== todayKey()) onAll(state.all, true);
-  }, 30000);
+    if (!canRefresh()) return;
+    if (state.all && state.drawnDay !== todayKey()) renderPage();
+    load();
+  }, REFRESH_MS);
   document.addEventListener("visibilitychange", function () { if (canRefresh()) load(); });   // 다른 앱에서 돌아오면 바로
   // 인터넷이 끊기면 위 시각 자리에 "인터넷 없음" / 다시 연결되면 바로 새로 받음
   window.addEventListener("offline", function () { state.err = "offline"; updateStatus(); });
@@ -4577,7 +4576,7 @@
       "float petal(float t) { return .80 + .20 * pow(abs(cos(t * 2.5)), .7); }",                                  // 꽃잎 다섯 장
       "void main() {",
       "  vec2 p = gl_FragCoord.xy / K, v = p - O, f = R / K; float d = length(v), m = length(max(O, f - O)), t = atan(v.y, v.x + .0001);",
-      "  float ea = A * 1.46 - .02, ez = Z * 1.40 - .08, e = 1.5 / m, g = 0.;",
+      "  float ea = A * 1.46 - .02, ez = Z * 1.40 - .08, e = 1.5 / m;",
       "  float s = d / (m * petal(t + T * .5)), da = ea - s, dz = s - ez, in1 = smoothstep(0., e * 1.5, da) * smoothstep(0., e * 1.5, dz);",
       // 겹겹이 다른 각도의 꽃잎: 짙은 분홍 → 옅은 분홍 → 흰색
       "  vec3 c = vec3(1., .46, .58);",

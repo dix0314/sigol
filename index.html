@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.18.1", UPD_NOTE = "달력이 더 가벼워지고, 별 헤는 밤 달력에 별빛이 비쳐요";</script>
+<script>var APP_VERSION = "2026.12.18.2", UPD_NOTE = "달력이 더 가벼워지고, 달력 뒤로 바탕이 살짝 비쳐요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1907,10 +1907,16 @@
   html.gl #sky { display: block; animation: skyIn .7s ease both; }
   html.gl:where([data-theme="dark"]) body { background: transparent; }
   /* 별 헤는 밤: 달력이 살짝 비쳐서 뒤의 별빛 · 오로라가 보이게 (WebGL 바탕이 있을 때만 — 없으면 원래 색 그대로) */
-  html.gl:where([data-theme="dark"]) .cal { background: rgba(21, 29, 44, .64); }
-  html.gl:where([data-theme="dark"]) .cal > .cal-head { background: linear-gradient(180deg, rgba(30, 38, 57, .82) 0%, rgba(26, 33, 52, .82) 100%); }
-  html.gl:where([data-theme="dark"]) .cday.past, html.gl:where([data-theme="dark"]) .cday.out.past { background: rgba(4, 7, 12, .36); }
+  html.gl:where([data-theme="dark"]) .cal { background: rgba(21, 29, 44, .5); }
+  html.gl:where([data-theme="dark"]) .cal > .cal-head { background: linear-gradient(180deg, rgba(30, 38, 57, .72) 0%, rgba(26, 33, 52, .72) 100%); }
+  html.gl:where([data-theme="dark"]) .cday.past, html.gl:where([data-theme="dark"]) .cday.out.past { background: rgba(4, 7, 12, .3); }
   html.gl:where([data-theme="dark"]) .cday.sel { background: rgba(52, 38, 66, .78); }
+  /* 영주 마을: 달력이 살짝 비쳐서 뒤의 햇살 · 나뭇잎이 보이게 (WebGL 바탕이 있을 때만) */
+  html.gl:where([data-theme="forest"]) .cal { background: rgba(255, 255, 255, .68); }
+  html.gl:where([data-theme="forest"]) .cal > .cal-head { background: linear-gradient(180deg, rgba(255, 251, 243, .82) 0%, rgba(255, 244, 223, .82) 100%); }
+  html.gl:where([data-theme="forest"]) .cday.past, html.gl:where([data-theme="forest"]) .cday.out.past { background: rgba(214, 196, 168, .26); }
+  html.gl:where([data-theme="forest"]) .cday.sel { background: rgba(255, 236, 186, .62); }
+  html.gl:where([data-theme="forest"]) .cday.past.sel, html.gl:where([data-theme="forest"]) .cday.out.past.sel { background: rgba(196, 178, 150, .45); }
   html.gl:where([data-theme="dark"]) .cday.past.sel, html.gl:where([data-theme="dark"]) .cday.out.past.sel { background: rgba(38, 48, 72, .85); }
   @keyframes skyIn { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { html.gl #sky { animation: none; } }

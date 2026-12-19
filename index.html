@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.18.2", UPD_NOTE = "달력이 더 가벼워지고, 달력 뒤로 바탕이 살짝 비쳐요";</script>
+<script>var APP_VERSION = "2026.12.19.1", UPD_NOTE = "달력 뒤로 바탕이 살짝 비치고, 단체 카드 색이 매끄러워졌어요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -1525,7 +1525,8 @@
   }
   :where(html[data-theme="forest"]) .bk.mix.live {
     background: linear-gradient(180deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, 0) 50%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M10 54C8 30 26 10 56 8c2 28-18 48-46 46z' fill='%23fff' opacity='.55'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' opacity='.9'%3E%3Cpath d='M12 52L50 14'/%3E%3Cpath d='M22 42l-2-12M30 34l-1-12M38 26l0-9M22 42l12 1M30 34l12 1M38 26l9 1'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ffdfd6 0%, #fff0c4 25%, #dcf2d0 50%, #fff0c4 75%, #ffdfd6 100%);
-    background-repeat: no-repeat; background-position: 0 0, right -6px bottom -10px, 0% 0; background-size: auto, 62px 62px, 300% 100%;
+    background-repeat: no-repeat, no-repeat, repeat-x;   /* 흐르는 무지개만 옆으로 이어 붙임 → 한 바퀴 끝에서 오른쪽이 비지 않게 */
+    background-position: 0 0, right -6px bottom -10px, 0% 0; background-size: auto, 62px 62px, 300% 100%;
     animation-name: bkMixLeaf;
   }
   /* 흐르는 무지개 바탕만 움직이고 윤기 · 나뭇잎은 제자리 */

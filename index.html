@@ -9,7 +9,7 @@
 <title>영주 할매</title>
 <!-- ★ 앱 버전: 앱을 고칠 때마다 바꿔 주세요 (sw.js 의 CACHE 숫자도 하나 올리기) · 새 버전 확인이 파일 앞부분만 읽고 알아채도록 맨 위에 둠
      · UPD_NOTE: 새 버전으로 처음 열 때 위에 내려오는 알림의 한 줄 설명 (버전을 올릴 때 같이 바꾸기) -->
-<script>var APP_VERSION = "2026.12.22.2", UPD_NOTE = "뒤로 가기가 더 안정적이에요";</script>
+<script>var APP_VERSION = "2026.12.23.2", UPD_NOTE = "지난달 빗금이 다시 보이고, 날짜를 누를 때 더 가벼워요";</script>
 <!-- 초대 열쇠(?k=)가 주소에 붙어 있어도 다른 사이트(글꼴 등)로 주소가 넘어가지 않게 -->
 <meta name="referrer" content="no-referrer">
 <!-- 상단(시계 · 배터리 줄) 색 · 휴대폰 다크모드 처리: 아래 스크립트가 테마에 맞춰 바꿈
@@ -111,9 +111,7 @@
     --sub: #9a9aa5;
     --line: #ececf0;
     --grey: #f3f3f5;
-    --dh: 48px;           /* 달력 칸 위 날짜 영역 높이 */
     --bar: 21px;          /* 일정 막대 높이 */
-    --bgap: 3px;          /* 막대 사이 간격 */
     --maxw: 470px;        /* 넓은 화면에서 최대 폭 (폴더블 · 태블릿 · PC) */
     /* 아래에서 올라오는 창(예약 정보 · 예약하기 · 예약 수정 · 업데이트) 간격: 여기만 바꾸면 모든 창에 같이 적용 */
     --sh-pad: 19px;       /* 창 위 가장자리 ↔ 제목 (모든 창 같음) */
@@ -655,9 +653,7 @@
     width: 100%; min-width: 0; height: 46px; padding: 0 13px 1px; border: 1px solid #dedee6; border-radius: 12px; outline: none;
     background: #fff; color: var(--ink); font: 700 16px var(--font-body);
   }
-  .frow input { flex: 1; font-family: var(--font-num); }
-  .frow input[type=text] { font-family: var(--font-body); }
-  .frow input:disabled { background: var(--grey); color: #c4c4cc; }
+  .frow input { flex: 1; }
   .frow input::placeholder { color: #cdcdd5; opacity: 1; font-weight: 500; }   /* 빈 칸 안내 글씨: 옅게 */
   .sheet input:focus { border-color: var(--hot); }
   /* 예약하기 · 예약 수정: 누른 칸(이름 칸 · 오는 날 · 오는 시간 · 가는 날)에 닌텐도 스위치 2 고른 버튼처럼
@@ -1367,7 +1363,6 @@
     box-shadow: inset 0 1.5px 3px rgba(110, 66, 24, .07);
   }
   :where(html[data-theme="forest"]) .frow input::placeholder { color: #cfc3b2; }
-  :where(html[data-theme="forest"]) .frow input:disabled { background: var(--grey); color: #c9bdad; }
   :where(html[data-theme="forest"]) #sheetbg .frow, :where(html[data-theme="forest"]) .pk-f { --g1: #ff6150; --g2: #ffcf4d; --g3: #7cc35a; }
   :where(html[data-theme="forest"]) .pk-f[data-pf="go"].on { --g1: #d9422f; --g2: #ffb347; --g3: #5cae3e; }
   :where(html[data-theme="forest"]) .pk-pair, :where(html[data-theme="forest"]) .pk-go { background: linear-gradient(180deg, #f8f1e5, #f5ecde); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 72, 28, .08); }
@@ -1764,7 +1759,6 @@
   :where(html[data-theme="dark"]) .acnote b { color: #c9d1e4; }
   :where(html[data-theme="dark"]) .sheet input[type=text], :where(html[data-theme="dark"]) .frow input { border-color: #2b3550; background: #0f1522; color: var(--ink); }
   :where(html[data-theme="dark"]) .frow input::placeholder { color: #4d5872; }
-  :where(html[data-theme="dark"]) .frow input:disabled { background: #1b2436; color: #4d5872; }
   :where(html[data-theme="dark"]) .pk-pair, :where(html[data-theme="dark"]) .pk-go { background: var(--s2); }
   :where(html[data-theme="dark"]) .pk-arrow { color: #4d5872; }
   :where(html[data-theme="dark"]) .pk-pair .pk-f + .pk-f::before { background: #2f3a54; }
@@ -1910,15 +1904,16 @@
   /* 별 헤는 밤: 달력이 살짝 비쳐서 뒤의 별빛 · 오로라가 보이게 (WebGL 바탕이 있을 때만 — 없으면 원래 색 그대로) */
   html.gl:where([data-theme="dark"]) .cal { background: rgba(21, 29, 44, .5); }
   html.gl:where([data-theme="dark"]) .cal > .cal-head { background: linear-gradient(180deg, rgba(30, 38, 57, .72) 0%, rgba(26, 33, 52, .72) 100%); }
-  html.gl:where([data-theme="dark"]) .cday.past, html.gl:where([data-theme="dark"]) .cday.out.past { background: rgba(4, 7, 12, .3); }
+  /* 지난 날 칸은 background-color 로만 바꿈: background 로 쓰면 다른 달 빗금(--outhatch)까지 지워짐 */
+  html.gl:where([data-theme="dark"]) .cday.past, html.gl:where([data-theme="dark"]) .cday.out.past { background-color: rgba(4, 7, 12, .3); }
   html.gl:where([data-theme="dark"]) .cday.sel { background: rgba(52, 38, 66, .78); }
   /* 영주 마을: 달력이 살짝 비쳐서 뒤의 햇살 · 나뭇잎이 보이게 (WebGL 바탕이 있을 때만) */
   html.gl:where([data-theme="forest"]) .cal { background: rgba(255, 255, 255, .68); }
   html.gl:where([data-theme="forest"]) .cal > .cal-head { background: linear-gradient(180deg, rgba(255, 251, 243, .82) 0%, rgba(255, 244, 223, .82) 100%); }
-  html.gl:where([data-theme="forest"]) .cday.past, html.gl:where([data-theme="forest"]) .cday.out.past { background: rgba(214, 196, 168, .26); }
+  html.gl:where([data-theme="forest"]) .cday.past, html.gl:where([data-theme="forest"]) .cday.out.past { background-color: rgba(214, 196, 168, .26); }
   html.gl:where([data-theme="forest"]) .cday.sel { background: rgba(255, 236, 186, .62); }
-  html.gl:where([data-theme="forest"]) .cday.past.sel, html.gl:where([data-theme="forest"]) .cday.out.past.sel { background: rgba(196, 178, 150, .45); }
-  html.gl:where([data-theme="dark"]) .cday.past.sel, html.gl:where([data-theme="dark"]) .cday.out.past.sel { background: rgba(38, 48, 72, .85); }
+  html.gl:where([data-theme="forest"]) .cday.past.sel, html.gl:where([data-theme="forest"]) .cday.out.past.sel { background-color: rgba(196, 178, 150, .45); }
+  html.gl:where([data-theme="dark"]) .cday.past.sel, html.gl:where([data-theme="dark"]) .cday.out.past.sel { background-color: rgba(38, 48, 72, .85); }
   @keyframes skyIn { from { opacity: 0; } to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { html.gl #sky { animation: none; } }
 </style>
@@ -1934,7 +1929,12 @@
     (function () {
       var g = document.querySelector("#main .sk-grid");
       if (!g) return;
-      var d = new Date(), y = d.getFullYear(), m = d.getMonth(), t = new Date(y, m, d.getDate()).getTime();
+      var d = new Date();
+      try {   // 오늘 = 한국 시간 (아래 todayKey 와 같은 기준)
+        var s = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { s = s.split("-"); d = new Date(+s[0], +s[1] - 1, +s[2]); }
+      } catch (e) {}
+      var y = d.getFullYear(), m = d.getMonth(), t = new Date(y, m, d.getDate()).getTime();
       var f = new Date(y, m, 1).getDay(), n = Math.ceil((f + new Date(y, m + 1, 0).getDate()) / 7), h = "";
       for (var i = 0; i < n; i++) h += '<i class="sk-wk' + (new Date(y, m, 7 * i + 6 - f + 1).getTime() < t ? " f" : "") + '"></i>';
       g.innerHTML = h;
@@ -2042,7 +2042,7 @@
   // =============================================================
   // 서버 부르기: Apps Script doPost 에 fetch
   //  · 요청: { k: 초대 링크 열쇠, fn: 함수명, args: [인자] } / 응답: { ok, data } 또는 { ok: false, error, auth }
-  //  · api("getAll").then(성공, 실패) — 실패의 e.auth: 열쇠가 막힘 / e.net: 인터넷 연결 문제 (안 됨 · 20초 동안 응답 없음)
+  //  · api("getAll").then(성공, 실패) — 실패의 e.auth: 열쇠가 막힘 / e.code: 오류 종류 (WebApp.gs 의 webErr_) / e.net: 인터넷 연결 문제 (안 됨 · 20초 동안 응답 없음)
   // =============================================================
   function api(fn) {
     var args = [].slice.call(arguments, 1);
@@ -2058,7 +2058,7 @@
       return r.json();
     }, function () { clearTimeout(to); var x = new Error("인터넷 연결 문제"); x.net = true; throw x; }).then(function (j) {
       if (j && j.ok) return j.data;
-      var e = new Error((j && j.error) || "서버 오류"); e.auth = !!(j && j.auth); throw e;
+      var e = new Error((j && j.error) || "서버 오류"); e.auth = !!(j && j.auth); e.code = (j && j.code) || ""; throw e;
     });
   }
 </script>
@@ -2287,6 +2287,7 @@
     fixDigits(m);
     alignLines();
     ringCards();
+    ringWatch();
   }
 
   // 처음 화면으로 되돌리기
@@ -2310,12 +2311,13 @@
     if (window.pensionDenied) window.pensionDenied();
     return true;
   }
+  // 서버 오류 종류: 코드(e.code)로 구분 — 코드가 없는 예전 서버(v29 이하)면 문구로 구분
+  function isErr(e, code, re) { return e && e.code ? e.code === code : re.test(errMsg(e)); }
   function saveErr(e) {
-    var m = errMsg(e);
     if (denied(e)) return "관리자한테 문의해 주세요";
-    if (/이미 쓰는 색/.test(m)) return "다른 색상을 선택해 주세요";
-    if (/끝난 일정/.test(m)) return "끝난 일정은 수정 · 삭제할 수 없어요";
-    if (/지난 날짜/.test(m)) return "지난 날짜는 선택할 수 없어요";
+    if (isErr(e, "COLOR_USED", /이미 쓰는 색/)) return "다른 색상을 선택해 주세요";
+    if (isErr(e, "ENDED", /끝난 일정/)) return "끝난 일정은 수정 · 삭제할 수 없어요";
+    if (isErr(e, "PAST_DATE", /지난 날짜/)) return "지난 날짜는 선택할 수 없어요";
     if (isConflict(e)) return "다른 곳에서 예약이 바뀌었어요. 확인 후 다시 해 주세요";
     if (e && e.net) return NET_MSG;
     return "재시도 해주세요";
@@ -2329,7 +2331,7 @@
     return true;
   }
   // 서버: "시트 내용이 바뀌었어요" — 다른 가족이 먼저 고쳤거나 지운 예약 (같은 창으로 다시 저장해도 계속 실패)
-  function isConflict(e) { return /시트 내용이 바뀌었/.test(errMsg(e)); }
+  function isConflict(e) { return isErr(e, "CONFLICT", /시트 내용이 바뀌었/); }
 
   function keyOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function keyMs(k) { var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
@@ -2712,10 +2714,7 @@
     marqueeBars();
     ringCards();
     // 테두리 빛 카드: 크기가 나중에 바뀌면(글꼴 · 선 위치 맞춤 등) 테두리를 다시 그림
-    if (ringRO) {
-      ringRO.disconnect();
-      $("main").querySelectorAll(".bk .ring").forEach(function (s) { ringRO.observe(s.parentNode); });
-    }
+    ringWatch();
     // 글꼴이 늦게 바뀌어 이름 폭이 달라지면(언제든) 다시 판단: 안 보이는 복사본의 크기 변화를 지켜봄
     if (mqRO) {
       mqRO.disconnect();
@@ -2774,6 +2773,11 @@
     clearTimeout(ringRO._t);
     ringRO._t = setTimeout(ringCards, 30);
   }) : null;
+  function ringWatch() {   // 지금 화면의 카드들을 지켜봄 (목록을 새로 그릴 때마다)
+    if (!ringRO) return;
+    ringRO.disconnect();
+    $("main").querySelectorAll(".bk .ring").forEach(function (s) { ringRO.observe(s.parentNode); });
+  }
   // 왼쪽 · 오른쪽 둥글기가 다른 사각형 테두리 (시계 방향, 왼쪽 위 모서리 끝에서 시작)
   function ringPath(w, h, l, r) {
     var x = 1, y = 1;
@@ -3093,7 +3097,10 @@
       state.sel = k;
       state.mode = "day";
       // 앞뒤 달 회색 날짜 → 그 달로 넘어감 (넘어가는 동안에도 그 날짜가 바로 골라져 보이게)
-      if (p !== state.page) { markSel(k); listPreview(); goPage(p); } else renderPage();
+      if (p !== state.page) { markSel(k); listPreview(); goPage(p); return; }
+      // 같은 달: 달력은 그대로 두고 고른 표시 · 오늘 버튼 · 아래 목록만 바꿈 (자정이 지났거나 밀린 새 내용이 있으면 전체를 다시 그림)
+      if (state.redraw || state.drawnDay !== todayKey()) { renderPage(); return; }
+      markSel(k); navToday(p); listPreview();
       return;
     }
     state.mode = t.getAttribute("data-mode");
